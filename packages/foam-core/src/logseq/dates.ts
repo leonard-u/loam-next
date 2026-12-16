@@ -117,3 +117,27 @@ export function parseJournalDate(text: string, format: string): Date | null {
     ? date
     : null;
 }
+
+/**
+ * Writes a time in a format of date tokens plus `HH`, `H`, `hh`, `h`, `mm`,
+ * `ss` and `a`. Text in single quotes is taken as it is: `HH:mm 'Uhr'`.
+ */
+export function formatTimestamp(date: Date, format: string): string {
+  const hours = date.getHours();
+  const time: Record<string, string> = {
+    HH: pad(hours),
+    H: String(hours),
+    hh: pad(hours % 12 || 12),
+    h: String(hours % 12 || 12),
+    mm: pad(date.getMinutes()),
+    ss: pad(date.getSeconds()),
+    a: hours < 12 ? 'AM' : 'PM',
+  };
+  return format.replace(
+    new RegExp(`'([^']*)'|HH|H|hh|h|mm|ss|a|${TOKEN.source}`, 'g'),
+    (token, quoted) =>
+      quoted !== undefined
+        ? quoted || "'"
+        : time[token] ?? formatJournalDate(date, token)
+  );
+}

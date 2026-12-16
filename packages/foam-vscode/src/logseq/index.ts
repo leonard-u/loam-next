@@ -7,6 +7,7 @@ import { registerOutline } from './outline';
 import { QueryLensProvider } from './queries';
 import { registerSearch } from './search';
 import { registerTables } from './tables';
+import { registerTimestamp } from './timestamp';
 
 export default async function activate(
   context: ExtensionContext,
@@ -25,6 +26,7 @@ export default async function activate(
     ...registerJournal(foam, graph),
     ...registerOutline(graph),
     ...registerTables(),
+    ...registerTimestamp(),
     languages.registerCodeLensProvider(
       { language: 'markdown' },
       new QueryLensProvider(index)

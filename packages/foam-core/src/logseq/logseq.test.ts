@@ -6,7 +6,7 @@ import { createMarkdownParser } from '../services/markdown-parser';
 import { MarkdownResourceProvider } from '../services/markdown-provider';
 import { blockAt, markerAt, nextMarker, parseBlocks } from './blocks';
 import { parseLogseqConfig } from './config';
-import { formatJournalDate, parseJournalDate } from './dates';
+import { formatJournalDate, formatTimestamp, parseJournalDate } from './dates';
 import { LogseqGraph } from './graph';
 import { fileNameToPageName, pageKey, pageNameToFileName } from './page-name';
 import { createLogseqParserPlugin, parsePageProperties } from './parser-plugin';
@@ -83,6 +83,27 @@ describe('journal dates', () => {
     expect(parseJournalDate('2026-02-31', 'yyyy-MM-dd')).toBeNull();
     expect(parseJournalDate('2026-12-16 Monday', 'yyyy-MM-dd EEEE')).toBeNull();
     expect(parseJournalDate('Projekt', 'MMM do, yyyy')).toBeNull();
+  });
+});
+
+describe('timestamps', () => {
+  it.each([
+    ['HH:mm', '09:05'],
+    ['**HH:mm**', '**09:05**'],
+    ['[H:mm:ss]', '[9:05:07]'],
+    ['hh:mm a', '09:05 AM'],
+    ["HH:mm 'Uhr'", '09:05 Uhr'],
+    ['dd.MM.yyyy HH:mm', '16.12.2026 09:05'],
+    ['### HH:mm', '### 09:05'],
+  ])('writes %s', (format, text) => {
+    expect(formatTimestamp(new Date(2026, 11, 16, 9, 5, 7), format)).toEqual(
+      text
+    );
+  });
+  it('knows noon and midnight', () => {
+    const at = (hour: number) =>
+      formatTimestamp(new Date(2026, 0, 1, hour), 'h a');
+    expect([at(0), at(12), at(23)]).toEqual(['12 AM', '12 PM', '11 PM']);
   });
 });
 

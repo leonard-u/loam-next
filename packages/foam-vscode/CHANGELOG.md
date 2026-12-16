@@ -1,5 +1,9 @@
 # Change Log
 
+## 0.1.1
+
+- `Ctrl+T` inserts the current time, in the format set with `logseq.timestamp.format`
+
 ## 0.1.0
 
 First preview, based on Foam 0.51.0.

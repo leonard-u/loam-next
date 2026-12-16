@@ -3,7 +3,7 @@
   "displayName": "Loam Next (preview)",
   "description": "Logseq graphs in VS Code: pages, namespaces, journals, tasks, queries and tables. Built on Foam.",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "publisher": "loam-next-dev",
   "engines": {
@@ -470,6 +470,10 @@
         {
           "command": "logseq.table.previous-cell",
           "when": "logseq.active && editorLangId == markdown && logseq.inTable"
+        },
+        {
+          "command": "logseq.insert-timestamp",
+          "when": "logseq.active && editorLangId == markdown"
         }
       ]
     },
@@ -769,6 +773,11 @@
       {
         "command": "logseq.table.previous-cell",
         "title": "Previous Table Cell",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.insert-timestamp",
+        "title": "Insert Timestamp",
         "category": "Logseq"
       }
     ],
@@ -1094,6 +1103,11 @@
           "type": "boolean",
           "default": true,
           "description": "Treat a folder that holds logseq/config.edn as a Logseq graph. Reload the window after changing this."
+        },
+        "logseq.timestamp.format": {
+          "type": "string",
+          "default": "HH:mm",
+          "markdownDescription": "What `Ctrl+T` inserts, e.g. `**HH:mm**`, `[HH:mm]` or `dd.MM.yyyy HH:mm`. Put plain letters in single quotes: `HH:mm 'Uhr'`."
         }
       }
     },
@@ -1138,6 +1152,12 @@
         "command": "logseq.table.previous-cell",
         "key": "shift+tab",
         "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && logseq.inTable && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+      },
+      {
+        "command": "logseq.insert-timestamp",
+        "key": "ctrl+t",
+        "mac": "cmd+t",
+        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown"
       }
     ]
   },

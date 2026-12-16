@@ -4,7 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { vi } from 'vitest';
-import { Foam, URI, parseBlocks, runQuery } from '@foam/core';
+import { Foam, parseBlocks, runQuery } from '@foam/core';
 import { activate } from '../extension';
 import { createNote } from '../vscode/features/notes/create-note';
 import { createDailyNoteIfNotExists } from '../vscode/features/daily-notes/daily-note-service';
@@ -23,6 +23,7 @@ import { foldCollapsed, setMarkers, toggleCollapsed } from './outline';
 import { QueryLensProvider } from './queries';
 import { searchItems, taskItems } from './search';
 import { formatTableAtCursor, moveCell } from './tables';
+import { insertTimestamp } from './timestamp';
 
 const FILES = {
   'logseq/config.edn': '{:journal/page-title-format "yyyy-MM-dd EEEE"}',
@@ -299,6 +300,19 @@ describe('a Logseq graph', () => {
     expect(editor.document.lineAt(0).text).toEqual('- CANCELLED a');
     await setMarkers(editor, () => undefined);
     expect(editor.document.getText()).toEqual('- a\n  zweite Zeile\n- DOING b');
+  });
+
+  it('inserts the time and leaves the cursor behind it', async () => {
+    const now = new Date(2026, 11, 16, 9, 5);
+    const insert = async (text: string, character: number) => {
+      const editor = await edit(text, 0, character);
+      await insertTimestamp(editor, now);
+      return [editor.document.getText(), editor.selection.active.character];
+    };
+    expect(await insert('- ', 2)).toEqual(['- 09:05 ', 8]);
+    expect(await insert('-', 1)).toEqual(['- 09:05 ', 8]);
+    expect(await insert('- Anruf', 2)).toEqual(['- 09:05 Anruf', 8]);
+    expect(await insert('- um herum', 4)).toEqual(['- um09:05 herum', 9]);
   });
 
   it('formats tables and moves between cells', async () => {
