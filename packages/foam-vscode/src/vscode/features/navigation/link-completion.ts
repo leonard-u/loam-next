@@ -7,6 +7,7 @@ import { FoamWorkspace } from '@foam/core';
 import { fromVsCodeUri, toVsCodeUri } from '../../utils/vsc-utils';
 import { getNoteTooltip, getFoamDocSelectors } from '../../services/editor';
 import { getContentCacheFor } from '../../services/content-cache';
+import { getLogseqGraph } from '../../../logseq/active-graph';
 import { CONVERT_WIKILINK_TO_MDLINK } from '../editing/convert-links';
 import { Config, completionAt, withFoldedForm } from '@foam/core';
 
@@ -179,9 +180,10 @@ export class WikilinkCompletionProvider
       return null;
     }
 
-    const labelStyle = Config.getCompletionLabel();
+    const isLogseq = getLogseqGraph() !== undefined;
+    const labelStyle = isLogseq ? 'title' : Config.getCompletionLabel();
     const aliasSetting = Config.getCompletionUseAlias();
-    const linkFormat = Config.getCompletionLinkFormat();
+    const linkFormat = isLogseq ? 'wikilink' : Config.getCompletionLinkFormat();
 
     // Use safe range that VS Code accepts - replace content inside brackets only
     const replacementRange = new vscode.Range(
@@ -247,6 +249,7 @@ export class WikilinkCompletionProvider
       }
 
       const useAlias =
+        !isLogseq &&
         resourceIsDocument &&
         linkFormat !== 'link' &&
         aliasSetting !== 'never' &&
@@ -277,7 +280,8 @@ export class WikilinkCompletionProvider
 
         const identifier = this.ws.getIdentifier(resource.uri);
 
-        const insertText = `${identifier}|${a.title}`;
+        // Logseq links to an alias by the alias alone
+        const insertText = isLogseq ? a.title : `${identifier}|${a.title}`;
         item.insertText = insertText;
         const filterText = withFoldedForm(a.title);
         if (filterText !== a.title) {

@@ -111,6 +111,20 @@ export class MarkdownResourceProvider implements ResourceProvider {
           if (definedUri.fragment) {
             targetUri = targetUri.with({ fragment: definedUri.fragment });
           }
+        } else if (
+          workspace.naming &&
+          !link.isTag &&
+          link.rawText.includes('#') &&
+          workspace.naming.findPage(
+            workspace,
+            link.rawText.replace(/^!?\[\[|\]\]$/g, '')
+          )
+        ) {
+          // `[[C#]]` names a page, not an empty section of `C`
+          targetUri = workspace.naming.findPage(
+            workspace,
+            link.rawText.replace(/^!?\[\[|\]\]$/g, '')
+          ).uri;
         } else {
           targetUri =
             target === ''

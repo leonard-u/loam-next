@@ -1,5 +1,9 @@
 import * as vscode from 'vscode';
-import { toVsCodeRange, toVsCodeUri, fromVsCodeUri } from '../../utils/vsc-utils';
+import {
+  toVsCodeRange,
+  toVsCodeUri,
+  fromVsCodeUri,
+} from '../../utils/vsc-utils';
 import { Foam } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
 import {
@@ -104,7 +108,10 @@ export class NavigationProvider
     const targetTag = resource.tags.find(tag =>
       Range.containsPosition(tag.range, position)
     );
-    if (targetTag) {
+    const isPageLink = resource.links.some(
+      l => l.isTag && Range.containsPosition(l.range, position)
+    );
+    if (targetTag && !isPageLink) {
       return this.getTagReferences(targetTag.label);
     }
 
@@ -240,10 +247,10 @@ export class NavigationProvider
       originSelectionRange: new vscode.Range(
         targetLink.range.start.line,
         targetLink.range.start.character +
-          (targetLink.type === 'wikilink' ? 2 : 0),
+          (targetLink.type === 'wikilink' && !targetLink.isTag ? 2 : 0),
         targetLink.range.end.line,
         targetLink.range.end.character -
-          (targetLink.type === 'wikilink' ? 2 : 0)
+          (targetLink.type === 'wikilink' && !targetLink.isTag ? 2 : 0)
       ),
       targetUri: toVsCodeUri(uri.asPlain()),
       targetRange: toVsCodeRange(targetRange),
@@ -284,7 +291,7 @@ export class NavigationProvider
     // reference links ([text][ref]) the reference label, and for collapsed
     // ([text][]) and shortcut ([text]) reference links the text itself.
     const linkRange = (link: ResourceLink) => {
-      if (link.type === 'wikilink') {
+      if (link.type === 'wikilink' && !link.isTag) {
         return new vscode.Range(
           link.range.start.line,
           link.range.start.character + 2,
@@ -334,9 +341,9 @@ export class NavigationProvider
 
     // Wikilinks and reference-style links to attachments (PDFs, docs, etc.)
     // and images are surfaced as DocumentLinks that invoke the `vscode.open`
-    // command (the same mechanism used by the built-in Markdown extension) 
+    // command (the same mechanism used by the built-in Markdown extension)
     // resolves the editor correctly at every settings scope.
-    // Direct markdown links ([text](file.pdf)) are handled by the built-in Markdown 
+    // Direct markdown links ([text](file.pdf)) are handled by the built-in Markdown
     // extension
     // See: https://github.com/foambubble/foam/issues/1675
     const attachmentLinks: vscode.DocumentLink[] = targets
@@ -385,12 +392,14 @@ export class NavigationProvider
           );
 
           const documentLink = new vscode.DocumentLink(
-            new vscode.Range(
-              o.link.range.start.line,
-              o.link.range.start.character + 2,
-              o.link.range.end.line,
-              o.link.range.end.character - 2
-            ),
+            o.link.type === 'wikilink'
+              ? linkRange(o.link)
+              : new vscode.Range(
+                  o.link.range.start.line,
+                  o.link.range.start.character + 2,
+                  o.link.range.end.line,
+                  o.link.range.end.character - 2
+                ),
             commandAsURI(command)
           );
           documentLink.tooltip = `Create note for '${o.target.path}'`;
@@ -399,7 +408,11 @@ export class NavigationProvider
       )
     ).filter(Boolean);
 
-    const tags: vscode.DocumentLink[] = resource.tags.map(tag => {
+    // A tag that links to a page goes there instead of to the tag explorer
+    const isPageLink = (range: Range) =>
+      resource.links.some(l => l.isTag && Range.isEqual(l.range, range));
+    const plainTags = resource.tags.filter(tag => !isPageLink(tag.range));
+    const tags: vscode.DocumentLink[] = plainTags.map(tag => {
       const command = {
         name: 'foam-vscode.views.tags-explorer.focus',
         params: [tag.label, documentUri],

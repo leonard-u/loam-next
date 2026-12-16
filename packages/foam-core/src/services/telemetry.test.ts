@@ -289,11 +289,8 @@ describe('parseAppInsightsConnectionString', () => {
     );
   });
 
-  it('parses the constant TELEMETRY_CONNECTION_STRING successfully', () => {
-    // Smoke test: the value we ship must always parse.
-    const parsed = parseAppInsightsConnectionString(TELEMETRY_CONNECTION_STRING);
-    expect(parsed.instrumentationKey).toMatch(/^[0-9a-f-]+$/);
-    expect(parsed.ingestionEndpoint).toMatch(/^https:\/\//);
+  it('has no address to report to in this fork', () => {
+    expect(TELEMETRY_CONNECTION_STRING).toEqual('');
   });
 });
 

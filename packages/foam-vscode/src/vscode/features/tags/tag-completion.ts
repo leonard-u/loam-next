@@ -3,6 +3,7 @@ import { Foam } from '@foam/core';
 import { FoamTags } from '@foam/core';
 import { completionAt, withFoldedForm } from '@foam/core';
 import { getFoamDocSelectors } from '../../services/editor';
+import { getLogseqGraph } from '../../../logseq/active-graph';
 
 export default async function activate(
   context: vscode.ExtensionContext,
@@ -12,16 +13,29 @@ export default async function activate(
   context.subscriptions.push(
     vscode.languages.registerCompletionItemProvider(
       getFoamDocSelectors(),
-      new TagCompletionProvider(foam.tags),
+      new TagCompletionProvider(foam.tags, () => pageNames(foam)),
       '#'
     )
   );
 }
 
+/** In a Logseq graph, every page and alias can follow a `#` */
+function pageNames(foam: Foam): string[] {
+  return getLogseqGraph()
+    ? foam.workspace
+        .list()
+        .filter(r => r.type === 'note')
+        .flatMap(r => [r.title, ...r.aliases.map(a => a.title)])
+    : [];
+}
+
 export class TagCompletionProvider
   implements vscode.CompletionItemProvider<vscode.CompletionItem>
 {
-  constructor(private foamTags: FoamTags) {}
+  constructor(
+    private foamTags: FoamTags,
+    private otherNames: () => string[] = () => []
+  ) {}
 
   provideCompletionItems(
     document: vscode.TextDocument,
@@ -52,22 +66,24 @@ export class TagCompletionProvider
 
   private createCompletionTagItems(): vscode.CompletionItem[] {
     const completionTags = [];
-    [...this.foamTags.tags].forEach(([tag]) => {
-      const item = new vscode.CompletionItem(
-        tag,
-        vscode.CompletionItemKind.Text
-      );
+    new Set([...this.foamTags.tags.keys(), ...this.otherNames()]).forEach(
+      tag => {
+        const item = new vscode.CompletionItem(
+          tag,
+          vscode.CompletionItemKind.Text
+        );
 
-      item.insertText = `${tag}`;
-      item.documentation = tag;
-      // VS Code's filter ignores case but not accents
-      const filterText = withFoldedForm(tag);
-      if (filterText !== tag) {
-        item.filterText = filterText;
+        item.insertText = /[\s,.#]/.test(tag) ? `[[${tag}]]` : tag;
+        item.documentation = tag;
+        // VS Code's filter ignores case but not accents
+        const filterText = withFoldedForm(tag);
+        if (filterText !== tag) {
+          item.filterText = filterText;
+        }
+
+        completionTags.push(item);
       }
-
-      completionTags.push(item);
-    });
+    );
     return completionTags;
   }
 }

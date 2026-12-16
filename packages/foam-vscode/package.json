@@ -1,25 +1,20 @@
 {
-  "name": "foam-vscode",
-  "displayName": "Foam",
-  "description": "VS Code + Markdown + Wikilinks for your note taking and knowledge base",
+  "name": "loam-next",
+  "displayName": "Loam Next (preview)",
+  "description": "Logseq graphs in VS Code: pages, namespaces, journals, tasks, queries and tables. Built on Foam.",
   "private": true,
-  "repository": {
-    "url": "https://github.com/foambubble/foam",
-    "type": "git"
-  },
-  "homepage": "https://github.com/foambubble/foam",
-  "version": "0.51.0",
+  "version": "0.1.0",
   "license": "MIT",
-  "publisher": "foam",
+  "publisher": "loam-next-dev",
   "engines": {
     "vscode": "^1.110.0"
   },
-  "icon": "assets/icon/FOAM_ICON_256.png",
   "categories": [
     "Other"
   ],
   "activationEvents": [
-    "onWebviewPanel:foam-graph"
+    "onWebviewPanel:foam-graph",
+    "workspaceContains:logseq/config.edn"
   ],
   "main": "./out/bundles/extension-node.js",
   "browser": "./out/bundles/extension-web.js",
@@ -427,14 +422,58 @@
         {
           "command": "foam-vscode.views.smart-folders.refresh",
           "when": "false"
+        },
+        {
+          "command": "logseq.search",
+          "when": "logseq.active"
+        },
+        {
+          "command": "logseq.show-tasks",
+          "when": "logseq.active"
+        },
+        {
+          "command": "logseq.previous-journal",
+          "when": "logseq.active"
+        },
+        {
+          "command": "logseq.next-journal",
+          "when": "logseq.active"
+        },
+        {
+          "command": "logseq.toggle-collapsed",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
+          "command": "logseq.cycle-task",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
+          "command": "logseq.set-task",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
+          "command": "logseq.table.insert",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
+          "command": "logseq.table.format",
+          "when": "logseq.active && editorLangId == markdown && logseq.inTable"
+        },
+        {
+          "command": "logseq.table.add-column",
+          "when": "logseq.active && editorLangId == markdown && logseq.inTable"
+        },
+        {
+          "command": "logseq.table.next-cell",
+          "when": "logseq.active && editorLangId == markdown && logseq.inTable"
+        },
+        {
+          "command": "logseq.table.previous-cell",
+          "when": "logseq.active && editorLangId == markdown && logseq.inTable"
         }
       ]
     },
     "commands": [
-      {
-        "command": "foam-vscode.show-whats-new",
-        "title": "Foam: Show What's New"
-      },
       {
         "command": "foam-vscode.create-note",
         "title": "Foam: Create New Note"
@@ -671,6 +710,66 @@
         "command": "foam-vscode.views.smart-folders.group-by:off",
         "title": "Flat list",
         "icon": "$(list-flat)"
+      },
+      {
+        "command": "logseq.search",
+        "title": "Search Pages and Blocks",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.show-tasks",
+        "title": "Show Open Tasks",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.previous-journal",
+        "title": "Previous Journal",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.next-journal",
+        "title": "Next Journal",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.toggle-collapsed",
+        "title": "Toggle Collapsed",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.cycle-task",
+        "title": "Cycle Task Marker",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.set-task",
+        "title": "Set Task Marker…",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.table.insert",
+        "title": "Insert Table",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.table.format",
+        "title": "Format Table",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.table.add-column",
+        "title": "Add Table Column",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.table.next-cell",
+        "title": "Next Table Cell",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.table.previous-cell",
+        "title": "Previous Table Cell",
+        "category": "Logseq"
       }
     ],
     "configuration": {
@@ -990,6 +1089,11 @@
           "type": "boolean",
           "default": false,
           "description": "When clicking a node in the graph, open the markdown preview instead of the source editor."
+        },
+        "logseq.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Treat a folder that holds logseq/config.edn as a Logseq graph. Reload the window after changing this."
         }
       }
     },
@@ -1006,6 +1110,34 @@
         "command": "foam-vscode.go-to-note",
         "key": "ctrl+alt+p",
         "mac": "cmd+alt+p"
+      },
+      {
+        "command": "logseq.search",
+        "key": "ctrl+alt+k",
+        "mac": "cmd+alt+k",
+        "when": "logseq.active"
+      },
+      {
+        "command": "logseq.cycle-task",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown"
+      },
+      {
+        "command": "logseq.toggle-collapsed",
+        "key": "alt+c",
+        "mac": "alt+c",
+        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown"
+      },
+      {
+        "command": "logseq.table.next-cell",
+        "key": "tab",
+        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && logseq.inTable && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+      },
+      {
+        "command": "logseq.table.previous-cell",
+        "key": "shift+tab",
+        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && logseq.inTable && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
       }
     ]
   },
@@ -1035,7 +1167,8 @@
     "release": "node release.js",
     "open-in-browser": "vscode-test-web --quality=stable --browser=chromium --extensionDevelopmentPath=. ",
     "install-extension": "code --install-extension ./foam-vscode-$npm_package_version.vsix",
-    "vscode:start-debugging": "yarn clean && yarn watch"
+    "vscode:start-debugging": "yarn clean && yarn watch",
+    "vscode:prepublish": "node esbuild.js --platform=node --production && node esbuild.js --platform=web --production"
   },
   "devDependencies": {
     "@foam/core": "*",
@@ -1065,8 +1198,6 @@
     "wait-for-expect": "^3.0.2"
   },
   "dependencies": {
-    "@microsoft/applicationinsights-common": "3.4.1",
-    "@vscode/extension-telemetry": "1.5.1",
     "dayjs": "^1.11.13",
     "detect-newline": "^3.1.0",
     "github-slugger": "^1.4.0",
@@ -1085,11 +1216,5 @@
     "unified": "^9.0.0",
     "unist-util-visit": "^2.0.2",
     "yaml": "^2.2.2"
-  },
-  "__metadata": {
-    "id": "b85c6625-454b-4b61-8a22-c42f3d0f2e1e",
-    "publisherDisplayName": "Foam",
-    "publisherId": "34339645-24f0-4619-9917-12157fd92446",
-    "isPreReleaseVersion": false
   }
 }

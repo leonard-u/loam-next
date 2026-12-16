@@ -280,13 +280,16 @@ export const Uri = {
     query?: string;
     fragment?: string;
   }): Uri {
-    // Create URI from components
-    const uriString = `${components.scheme}://${components.authority || ''}${
-      components.path || ''
-    }${components.query ? '?' + components.query : ''}${
-      components.fragment ? '#' + components.fragment : ''
-    }`;
-    return createVSCodeUri(URI.parse(uriString, 'file'));
+    // Like VS Code, takes the components as they are, without decoding them
+    return createVSCodeUri(
+      new URI({
+        scheme: components.scheme,
+        authority: components.authority ?? '',
+        path: components.path ?? '',
+        query: components.query ?? '',
+        fragment: components.fragment ?? '',
+      })
+    );
   },
 
   joinPath(base: Uri, ...pathSegments: string[]): Uri {
@@ -404,6 +407,19 @@ export class Selection extends Range {
 export enum EndOfLine {
   LF = 1,
   CRLF = 2,
+}
+
+export enum QuickPickItemKind {
+  Separator = -1,
+  Default = 0,
+}
+
+export class CodeLens {
+  constructor(public range: Range, public command?: any) {}
+}
+
+export class FoldingRange {
+  constructor(public start: number, public end: number) {}
 }
 
 export enum ViewColumn {
@@ -1108,8 +1124,13 @@ function resolveSnippet(text: string, uri: Uri): string {
 
 class MockTextEditor implements TextEditor {
   public readonly document: TextDocument;
-  public selection: Selection;
   public selections: Selection[];
+  get selection(): Selection {
+    return this.selections[0];
+  }
+  set selection(value: Selection) {
+    this.selections = [value];
+  }
   public readonly visibleRanges: Range[] = [];
   public readonly viewColumn: ViewColumn | undefined;
 
@@ -1126,6 +1147,12 @@ class MockTextEditor implements TextEditor {
     const editBuilder = {
       replace: (range: Range, newText: string) => {
         edits.push({ range, newText });
+      },
+      insert: (position: Position, newText: string) => {
+        edits.push({ range: new Range(position, position), newText });
+      },
+      delete: (range: Range) => {
+        edits.push({ range, newText: '' });
       },
     };
     callback(editBuilder);
@@ -1914,6 +1941,25 @@ export const window = {
     return undefined;
   },
 
+  registerWebviewPanelSerializer(_type: string, _serializer: any): Disposable {
+    return { dispose: () => {} };
+  },
+
+  onDidChangeTextEditorSelection(_listener: (e: any) => any): Disposable {
+    return { dispose: () => {} };
+  },
+
+  createOutputChannel(_name: string): any {
+    const nothing = () => {};
+    return {
+      append: nothing,
+      appendLine: nothing,
+      clear: nothing,
+      show: nothing,
+      dispose: nothing,
+    };
+  },
+
   async showQuickPick(items: any[], options?: any): Promise<any> {
     throw new Error(
       'showQuickPick not implemented - should be mocked in tests'
@@ -2057,6 +2103,14 @@ function applyTextEdits(document: MockTextDocument, edits: TextEdit[]): void {
 }
 
 export const workspace = {
+  onDidGrantWorkspaceTrust(_listener: (e: any) => any): Disposable {
+    return { dispose: () => {} };
+  },
+
+  onDidSaveTextDocument(_listener: (e: any) => any): Disposable {
+    return { dispose: () => {} };
+  },
+
   get workspaceFolders(): WorkspaceFolder[] | undefined {
     return mockState.workspaceFolders.length > 0
       ? mockState.workspaceFolders
@@ -2454,6 +2508,15 @@ export const commands = {
     };
   },
 
+  registerTextEditorCommand(
+    command: string,
+    callback: (...args: any[]) => any
+  ): { dispose(): void } {
+    return commands.registerCommand(command, (...args) =>
+      callback(window.activeTextEditor, ...args)
+    );
+  },
+
   async executeCommand<T = unknown>(
     command: string,
     ...args: any[]
@@ -2492,6 +2555,10 @@ export const languages = {
     provider: any,
     ...triggerChars: string[]
   ): Disposable {
+    return { dispose: () => {} };
+  },
+
+  registerFoldingRangeProvider(selector: any, provider: any): Disposable {
     return { dispose: () => {} };
   },
 

@@ -16,7 +16,19 @@ import { IDisposable } from '../common/lifecycle';
 import { IDataStore, IMatcher } from '../services/datastore';
 import TrieMap from 'mnemonist/trie-map';
 
+/** Names notes by something other than their path, as Logseq does */
+export interface PageNaming {
+  findPage(workspace: FoamWorkspace, name: string): Resource | null;
+  identifierOf(workspace: FoamWorkspace, uri: URI): string | null;
+}
+
 export class FoamWorkspace implements IDisposable {
+  /** When set, decides what a note's name is before its path does */
+  public naming?: PageNaming;
+
+  /** Changes whenever a resource is set or deleted */
+  public revision = 0;
+
   private onDidAddEmitter = new Emitter<Resource>();
   private onDidUpdateEmitter = new Emitter<{ old: Resource; new: Resource }>();
   private onDidDeleteEmitter = new Emitter<Resource>();
@@ -164,6 +176,7 @@ export class FoamWorkspace implements IDisposable {
   }
 
   set(resource: Resource) {
+    this.revision++;
     const key = this.getTrieIdentifier(resource.uri.path);
     const bucket = this._resources.get(key) ?? [];
     // Only an exact-case path match is an update: a resource whose path
@@ -185,6 +198,7 @@ export class FoamWorkspace implements IDisposable {
   }
 
   delete(uri: URI) {
+    this.revision++;
     const key = this.getTrieIdentifier(uri);
     const bucket = this._resources.get(key) ?? [];
     let index = bucket.findIndex(r => r.uri.path === uri.path);
@@ -206,6 +220,7 @@ export class FoamWorkspace implements IDisposable {
   }
 
   clear() {
+    this.revision++;
     const resources = Array.from(this._resources.values()).flat();
     this._resources.clear();
     this._directoryIndex.clear();
@@ -360,6 +375,10 @@ export class FoamWorkspace implements IDisposable {
    * @param forResource the resource to compute the identifier for
    */
   public getIdentifier(forResource: URI, exclude?: URI[]): string {
+    const named = this.naming?.identifierOf(this, forResource);
+    if (named) {
+      return named;
+    }
     const amongst = [];
     const basename = forResource.getBasename();
 
@@ -389,6 +408,9 @@ export class FoamWorkspace implements IDisposable {
    * @param forResources the resources to compute the identifiers for
    */
   public getIdentifiers(forResources: URI[]): string[] {
+    if (this.naming) {
+      return forResources.map(uri => this.getIdentifier(uri));
+    }
     // Ordered by reversed segments, the paths sharing the longest suffix with
     // a path are adjacent to it, so only those can lengthen its identifier.
     const adjacentPaths = new Map<string, Map<string, string[]>>();
@@ -492,6 +514,19 @@ export class FoamWorkspace implements IDisposable {
     }
     let resource: Resource | null = null;
     const [path, fragment] = reference.split('#');
+    if (this.naming && path && !isAbsolute(path) && !path.startsWith('.')) {
+      // `C#` is a page name too, so the whole reference is tried first
+      const whole = this.naming.findPage(this, reference);
+      if (whole) {
+        return whole;
+      }
+      const page = this.naming.findPage(this, path);
+      if (page) {
+        return fragment
+          ? { ...page, uri: page.uri.with({ fragment }) }
+          : page;
+      }
+    }
     if (FoamWorkspace.isIdentifier(path)) {
       resource = this.listByIdentifier(path)[0];
     } else {

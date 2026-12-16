@@ -20,3 +20,7 @@ vsc-extension-quickstart.md
 **/*.ts
 assets/screenshots
 node_modules
+WHATS_NEW.md
+release.js
+vitest.*.mts
+assets/icon/FOAM_ICON_256.png

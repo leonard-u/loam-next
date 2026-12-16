@@ -98,6 +98,14 @@ function parseDirectLink(text: string) {
   };
 }
 
+/** The text of a tag link naming `page`, written the way `link` is */
+function tagText(link: ResourceLink, page: string): string {
+  if (!link.rawText.startsWith('#')) {
+    return page;
+  }
+  return /^[\p{L}\p{N}/_-]+$/u.test(page) ? `#${page}` : `#[[${page}]]`;
+}
+
 export abstract class MarkdownLink {
   /** A link Foam parses lies on one line, so an offset into it is a column */
   private static rangeOf(link: ResourceLink, span: [number, number]): Range {
@@ -107,6 +115,14 @@ export abstract class MarkdownLink {
 
   public static analyzeLink(link: ResourceLink) {
     try {
+      if (link.isTag) {
+        return {
+          target: link.rawText.replace(/^#/, ''),
+          section: '',
+          blockId: '',
+          alias: '',
+        };
+      }
       if (link.type === 'wikilink') {
         // Wikilinks are always parsed from rawText. Any resolved definition is a
         // Foam-generated rendering artifact, not authoritative content — the user's
@@ -199,6 +215,10 @@ export abstract class MarkdownLink {
     if (link.type !== 'wikilink') {
       return undefined;
     }
+    if (link.isTag) {
+      const start = link.rawText.startsWith('#') ? 1 : 0;
+      return MarkdownLink.rangeOf(link, [start, link.rawText.length]);
+    }
     const wikilink = parseWikilink(link.rawText);
     if (!wikilink?.target) {
       return undefined;
@@ -251,6 +271,13 @@ export abstract class MarkdownLink {
   ): TextEdit {
     if (link.type === 'external') {
       throw new Error('Cannot update an external link');
+    }
+    if (link.isTag) {
+      const { target } = MarkdownLink.analyzeLink(link);
+      return {
+        newText: tagText(link, delta.target ?? target),
+        range: link.range,
+      };
     }
     const { target, section, blockId, alias, title } =
       MarkdownLink.analyzeLink(link);

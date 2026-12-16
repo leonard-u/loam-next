@@ -1,5 +1,17 @@
 import * as vscode from 'vscode';
-import { Foam, Logger, MarkdownLink, Position, Range, URI } from '@foam/core';
+import {
+  Foam,
+  Logger,
+  LogseqGraph,
+  MarkdownLink,
+  Position,
+  Range,
+  TITLE_PROPERTY,
+  URI,
+  pageKey,
+  pageNameToFileName,
+} from '@foam/core';
+import { getLogseqGraph } from '../../../logseq/active-graph';
 import {
   fromVsCodeUri,
   toVsCodeRange,
@@ -55,7 +67,10 @@ export class NoteRenameProvider implements vscode.RenameProvider {
       throw new Error('Cannot rename: cursor is not on a note');
     }
 
-    const newUri = target.uri.withName(newName);
+    const graph = getLogseqGraph();
+    const newUri = graph
+      ? this.renamedPageUri(graph, target.uri, newName)
+      : target.uri.withName(newName);
     Logger.info(
       `Renaming note "${target.uri.toFsPath()}" to "${newUri.toFsPath()}"`
     );
@@ -63,6 +78,32 @@ export class NoteRenameProvider implements vscode.RenameProvider {
     const edit = new vscode.WorkspaceEdit();
     edit.renameFile(toVsCodeUri(target.uri), toVsCodeUri(newUri));
     return edit;
+  }
+
+  /** Where a page goes under its new name, which may hold a namespace */
+  private renamedPageUri(graph: LogseqGraph, uri: URI, newName: string): URI {
+    const resource = this.foam.workspace.find(uri);
+    if (graph.journalDate(uri)) {
+      throw new Error('Journals are named by their date and cannot be renamed');
+    }
+    if (resource.properties[TITLE_PROPERTY]) {
+      throw new Error('This page is named by its title:: property. Edit that.');
+    }
+    const name = newName.trim();
+    const existing = name && graph.findPage(this.foam.workspace, name);
+    if (!name || (existing && !existing.uri.isEqual(uri))) {
+      throw new Error(`There already is a page named "${name}"`);
+    }
+    const prefix = graph.pageName(resource) + '/';
+    const below = this.foam.workspace
+      .list()
+      .filter(r => r.type === 'note' && r.title.startsWith(prefix)).length;
+    if (below) {
+      vscode.window.showWarningMessage(
+        `${below} page(s) below "${prefix}" keep their names.`
+      );
+    }
+    return uri.getDirectory().joinPath(pageNameToFileName(name) + '.md');
   }
 
   /**
@@ -99,6 +140,16 @@ export class NoteRenameProvider implements vscode.RenameProvider {
     // being renamed, and would otherwise end up in the new path and in every
     // link rewritten to it
     const target = resolved.with({ fragment: '' });
+    const graph = getLogseqGraph();
+    if (graph) {
+      const page = this.foam.workspace.find(target);
+      // Not by an alias: the box would offer it as the page's name
+      return page &&
+        pageKey(graph.pageName(page)) ===
+          pageKey(document.getText(toVsCodeRange(targetRange)))
+        ? { uri: target, range: targetRange }
+        : undefined;
+    }
     const range = nameRange(document, targetRange, target);
     // The box offers the link's own text to edit, so it can only stand for a
     // file that text names. A link reaching its note another way — a folder's

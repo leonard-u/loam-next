@@ -10,6 +10,8 @@ export interface ResourceLink {
   range: Range;
   isEmbed: boolean;
   definition?: string | NoteLinkDefinition;
+  /** A wikilink written as a tag, without brackets: Logseq's `#page` */
+  isTag?: boolean;
 }
 
 export abstract class ResourceLink {

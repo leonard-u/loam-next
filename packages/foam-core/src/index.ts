@@ -403,3 +403,7 @@ export {
   removeTagsFromFrontmatter,
 } from './commands/frontmatter';
 export type { FrontmatterResult } from './commands/frontmatter';
+
+// Logseq
+export * from './logseq';
+export type { PageNaming } from './model/workspace';

@@ -72,6 +72,7 @@ async function convertWikilinkToMarkdown(
     const targetLink = resource.links.find(
       link =>
         link.type === 'wikilink' &&
+        !link.isTag &&
         Range.containsPosition(link.range, foamPosition)
     );
 

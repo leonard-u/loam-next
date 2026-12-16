@@ -24,6 +24,8 @@ import { ResourceLink } from '@foam/core';
 import { toVsCodeRange, toVsCodeUri } from '../../utils/vsc-utils';
 import { Logger } from '@foam/core';
 import { getTelemetry } from '../../services/telemetry';
+import { getLogseqGraph } from '../../../logseq/active-graph';
+import { openOrCreatePage } from '../../../logseq/journal';
 
 export default async function activate(
   context: ExtensionContext,
@@ -104,6 +106,18 @@ function forceLocalDate(dateString: string): Date {
 
 export async function createNote(args: CreateNoteArgs, foam: Foam) {
   args = args ?? {};
+  const graph = getLogseqGraph();
+  if (graph && args.sourceLink) {
+    // What the link says is the page's name, so the link needs no update
+    const { data } = args.sourceLink;
+    const page = data.isTag
+      ? MarkdownLink.analyzeLink(data).target
+      : data.rawText.replace(/^!?\[\[|\]\]$/g, '');
+    const uri = graph.uriForNewPage(page);
+    const didCreateFile = !(await fileExists(uri));
+    await openOrCreatePage(uri);
+    return { didCreateFile, uri };
+  }
   const foamDate =
     typeof args.date === 'string'
       ? forceLocalDate(args.date)

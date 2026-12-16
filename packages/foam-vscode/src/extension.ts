@@ -8,6 +8,7 @@ import {
   RelativePattern,
   FileType,
   Uri,
+  extensions,
 } from 'vscode';
 import {
   MarkdownResourceProvider,
@@ -16,6 +17,7 @@ import {
   LoadProfiler,
   EventLoopMonitor,
   formatMemoryUsage,
+  createLogseqParserPlugin,
 } from '@foam/core';
 import { bootstrap } from './core/model/foam';
 import { fromVsCodeUri } from './vscode/utils/vsc-utils';
@@ -32,6 +34,7 @@ import { createMatcherAndDataStore } from './vscode/services/editor';
 import { buildWorkspaceWatchGlob } from './vscode/utils/watch-glob';
 import { OllamaEmbeddingProvider } from './ai/providers/ollama/ollama-provider';
 import { initTelemetry } from './vscode/services/telemetry';
+import { detectLogseqGraph, excludesOf } from './logseq/active-graph';
 
 // Injected by esbuild's `define` (and the vitest config), so telemetry can
 // attach version dimensions without a runtime package.json read
@@ -44,6 +47,15 @@ export async function activate(context: ExtensionContext) {
   exposeLogger(context, logger);
 
   Config.setDefaultConfig(new VsCodeFoamConfig());
+  // Both register the same commands, so the second one to start would fail
+  const foamId = 'foam.foam-vscode';
+  const ownId = context.extension?.id ?? foamId;
+  if (ownId !== foamId && extensions.getExtension(foamId)) {
+    window.showErrorMessage(
+      'This extension contains Foam and cannot run next to it. Disable the Foam extension for this workspace, then reload the window.'
+    );
+    return;
+  }
   try {
     const telemetry = initTelemetry({
       foamVersion: __FOAM_VSCODE_VERSION__,
@@ -69,7 +81,11 @@ export async function activate(context: ExtensionContext) {
 
     // Prepare Foam
     const includes = Config.getFilesInclude();
-    const excludes = Config.getFilesExclude();
+    const graph = await detectLogseqGraph();
+    const excludes = [
+      ...Config.getFilesExclude(),
+      ...(graph ? excludesOf(graph) : []),
+    ];
     const {
       matcher,
       dataStore: rawDataStore,
@@ -135,17 +151,24 @@ export async function activate(context: ExtensionContext) {
     const parserCache = await VsCodeBasedParserCache.create(context);
     context.subscriptions.push(parserCache);
     // A change to `markdown.math.enabled` applies from the next activation
-    const parser = createMarkdownParser([], parserCache, profiler.onParse, {
-      math: workspace
-        .getConfiguration('markdown')
-        .get<boolean>('math.enabled', true),
-    });
+    const parser = createMarkdownParser(
+      graph ? [createLogseqParserPlugin(graph)] : [],
+      parserCache,
+      profiler.onParse,
+      {
+        variant: graph ? `logseq:1:${JSON.stringify(graph.config)}` : undefined,
+        math: workspace
+          .getConfiguration('markdown')
+          .get<boolean>('math.enabled', true),
+      }
+    );
 
     const workspaceRoots =
       workspace.workspaceFolders?.map(folder => fromVsCodeUri(folder.uri)) ??
       [];
 
-    const directoryMode = Config.getLinksDirectoryMode();
+    // In a graph, `[[A/B]]` is a page name and never a folder
+    const directoryMode = graph ? 'disabled' : Config.getLinksDirectoryMode();
     const markdownProvider = new MarkdownResourceProvider(
       dataStore,
       parser,
@@ -173,6 +196,7 @@ export async function activate(context: ExtensionContext) {
       dataStore,
       parser,
       providers: [markdownProvider, attachmentProvider],
+      naming: graph,
       defaultExtension,
       embeddingProvider,
     });

@@ -131,12 +131,15 @@ export function createMarkdownParser(
      * Defaults to true.
      */
     math?: boolean;
+    /** Anything else that changes how a note is parsed, for the cache */
+    variant?: string;
   } = {}
 ): ResourceParser {
   const math = options.math ?? true;
   const processor = createProcessor(math);
   // A cached resource is only valid for the options it was parsed with
-  const checksumSuffix = math ? '' : ':no-math';
+  const checksumSuffix =
+    (math ? '' : ':no-math') + (options.variant ? `:${options.variant}` : '');
   const plugins = [
     titlePlugin,
     wikilinkPlugin,

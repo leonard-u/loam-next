@@ -2,7 +2,7 @@ import { IDisposable } from '../common/lifecycle';
 import { Event } from '../common/event';
 import { IDataStore, IMatcher, IWatcher } from '../services/datastore';
 import { URI } from './uri';
-import { FoamWorkspace } from './workspace';
+import { FoamWorkspace, PageNaming } from './workspace';
 import { FoamGraph } from './graph';
 import { ResourceParser } from './note';
 import { ResourceProvider } from './provider';
@@ -57,6 +57,8 @@ export interface BootstrapOptions {
    * {@link defaultAttachmentExtensions} as attachments
    */
   providers?: ResourceProvider[];
+  /** Names notes by something other than their path */
+  naming?: PageNaming;
   /** Extension given to new notes. Defaults to `.md` */
   defaultExtension?: string;
   /** Level at which load timings are logged. Defaults to `info` */
@@ -77,6 +79,7 @@ export const bootstrap = async ({
     new MarkdownResourceProvider(dataStore, parser),
     new AttachmentResourceProvider(defaultAttachmentExtensions),
   ],
+  naming,
   defaultExtension = '.md',
   timingLogLevel = 'info',
   fetchConcurrency = 256,
@@ -93,6 +96,8 @@ export const bootstrap = async ({
       ),
     ms => (timingLogLevel === 'off' ? null : Logger[timingLogLevel](`Workspace loaded in ${ms}ms`))
   );
+
+  workspace.naming = naming;
 
   const graph = withTiming(
     () => FoamGraph.fromWorkspace(workspace, true),

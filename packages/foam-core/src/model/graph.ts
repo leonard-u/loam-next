@@ -164,6 +164,13 @@ export class FoamGraph implements IDisposable {
    * notes resolve to it does not change). Reconnect just this note's links.
    */
   private onResourceUpdated(old: Resource, updated: Resource) {
+    // With names read from the content, incoming links can change as well
+    const names = (r: Resource) =>
+      JSON.stringify([r.title, r.aliases.map(a => a.title)]);
+    if (this.workspace.naming && names(old) !== names(updated)) {
+      this.update();
+      return;
+    }
     this.disconnectResource(old.uri);
     this.connectResource(updated);
     this.onDidUpdateEmitter.fire();

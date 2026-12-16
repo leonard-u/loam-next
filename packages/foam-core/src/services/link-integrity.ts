@@ -15,6 +15,7 @@ function buildFutureWorkspace(
   renames: Array<{ oldResource: Resource; newUri: URI }>
 ): FoamWorkspace {
   const future = new FoamWorkspace(workspace.roots, workspace.defaultExtension);
+  future.naming = workspace.naming;
   for (const resource of workspace.list()) {
     future.set(resource);
   }
@@ -76,6 +77,13 @@ function computeRenameEditsForPairs(
         const { target: linkTarget } = MarkdownLink.analyzeLink(
           connection.link
         );
+        // A link by an alias or a fixed title still works after the rename
+        if (
+          workspace.naming &&
+          futureWorkspace.naming.findPage(futureWorkspace, linkTarget)
+        ) {
+          continue;
+        }
         let identifier: string;
         if (
           oldDirIdentifier &&

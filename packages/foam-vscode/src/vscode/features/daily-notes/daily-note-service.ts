@@ -14,7 +14,14 @@ import {
   getTemplatesDir,
 } from '../../../vscode/services/template-service';
 import { NoteFactory } from '../../../vscode/services/note-factory';
-import { focusNote, readFile, writeFile } from '../../services/editor';
+import {
+  fileExists,
+  focusNote,
+  readFile,
+  writeFile,
+} from '../../services/editor';
+import { getLogseqGraph } from '../../../logseq/active-graph';
+import { openOrCreatePage } from '../../../logseq/journal';
 import { TemplateLoader } from '@foam/core/scripting';
 
 // ─── Public API ───────────────────────────────────────────────────────────────
@@ -24,6 +31,10 @@ import { TemplateLoader } from '@foam/core/scripting';
  * named the way the daily-note template names it.
  */
 export async function getDailyNoteLinks(dates: Date[]): Promise<string[]> {
+  const graph = getLogseqGraph();
+  if (graph) {
+    return dates.map(date => `[[${graph.journalTitle(date)}]]`);
+  }
   const templateUri = await getDailyNoteTemplateUri();
   // Loading a JavaScript template runs it, and its notes are assumed to be
   // named the default way anyway
@@ -63,6 +74,13 @@ export const OPEN_DAILY_NOTE_TEMPLATE_RESPONSE = 'Open daily note template';
  * create a template that keeps them.
  */
 export async function createDailyNoteIfNotExists(targetDate: Date, foam: Foam) {
+  const graph = getLogseqGraph();
+  if (graph) {
+    const uri = graph.journalUri(targetDate);
+    const didCreateFile = !(await fileExists(uri));
+    await openOrCreatePage(uri);
+    return { didCreateFile, uri };
+  }
   const templateUri = await getDailyNoteTemplateUri();
   const loader = new TemplateLoader(readFile, workspace.isTrusted);
   let template = templateUri && (await loader.loadTemplate(templateUri));

@@ -1,9 +1,7 @@
-import { TelemetryReporter } from '@vscode/extension-telemetry';
 import { Disposable, TreeView, workspace } from 'vscode';
 import {
   IDisposable,
   Logger,
-  TELEMETRY_CONNECTION_STRING,
   bucketNoteCount,
 } from '@foam/core';
 
@@ -17,40 +15,27 @@ export interface TelemetryServiceOptions {
 }
 
 /**
- * VS Code telemetry adapter. Wraps the Azure App Insights client from
- * `@vscode/extension-telemetry` and prefixes every event with `vscode.`
- * so the same App Insights resource can host events from CLI and MCP
- * without collision.
- *
- * Attaches Foam's common dimensions (`foam.component`, `foam.version`,
- * `foam.coreVersion`) to every event via the library's `commonProperties`
- * hook, so CLI / MCP / VS Code events can be filtered by the same
- * dimension names. The library additionally attaches its own `common.*`
- * set (extension name/version, OS, VS Code version, machine ID) — see
- * `docs/user/tools/telemetry.md` for the full list.
+ * Sends nothing. Foam's telemetry is removed from this fork; the calls that
+ * fed it stay, so that changes from Foam keep merging cleanly.
  */
 export class TelemetryService implements IDisposable {
-  private reporter: TelemetryReporter;
+  private reporter = {
+    sendTelemetryEvent: (
+      _name: string,
+      _properties?: Record<string, string>
+    ): void => undefined,
+    sendTelemetryErrorEvent: (
+      _name: string,
+      _properties?: Record<string, string>
+    ): void => undefined,
+    dispose: async (): Promise<void> => undefined,
+  };
   private sessionWithCommandFired = false;
   private sessionWithNoteFired = false;
   private panelVisibleFired = new Set<string>();
   private panelInteractionFired = new Set<string>();
 
-  constructor(opts: TelemetryServiceOptions) {
-    this.reporter = new TelemetryReporter(
-      TELEMETRY_CONNECTION_STRING,
-      undefined,
-      undefined,
-      undefined,
-      {
-        commonProperties: {
-          'foam.component': 'vscode',
-          'foam.version': opts.foamVersion,
-          'foam.coreVersion': opts.coreVersion,
-        },
-      }
-    );
-  }
+  constructor(_opts: TelemetryServiceOptions) {}
 
   trackEvent(name: string, properties?: Record<string, string>): void {
     const fullName = EVENT_PREFIX + name;
