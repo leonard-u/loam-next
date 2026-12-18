@@ -2,5 +2,9 @@
 [default.extend-words]
 ons = "ons" # add-ons
 pallette = "pallette"
+edn = "edn" # Logseq's config.edn format
+nd = "nd" # ordinals such as 2nd
+Titel = "Titel" # German, in Logseq test data
+offen = "offen" # German, in Logseq test data
 [files]
 extend-exclude = ["CHANGELOG.md", "d3.v6.min.js", "force-graph.1.49.5.min.js", "dat.gui.min.js"]
