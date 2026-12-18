@@ -1,0 +1,50 @@
+{
+  "name": "foam",
+  "version": "0.2.0",
+  "description": "Foam",
+  "repository": "git@github.com:foambubble/foam.git",
+  "license": "MIT",
+  "private": "true",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "tag-release": "node scripts/tag-release.js",
+    "package-extension": "yarn workspace foam-vscode package",
+    "install-extension": "yarn workspace foam-vscode install-extension",
+    "publish:docs-site": "yarn build && node packages/foam-cli/out/index.js export ./docs --out ./.tmp/foam-docs-site --title \"Foam\" --description \"Using Foam\" --content-root user --site-url https://docs.foam.md",
+    "reset": "yarn && yarn clean && yarn build",
+    "clean": "lerna run clean",
+    "build": "lerna run build",
+    "test": "lerna run test",
+    "test:unit": "lerna run test:unit",
+    "test:e2e": "lerna run test:e2e",
+    "bench": "yarn workspaces run bench",
+    "lint": "lerna run lint",
+    "format": "prettier --write \"**/*.ts\"",
+    "watch": "lerna run watch --concurrency 20",
+    "foam": "yarn workspace @foam/cli foam",
+    "agent-loop": "yarn workspace @foam/agent-loop start",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^0.7.0",
+    "@changesets/cli": "^2.31.0",
+    "all-contributors-cli": "^6.16.1",
+    "husky": "^9.1.7",
+    "lerna": "^8.2.2",
+    "vite-tsconfig-paths": "^6.1.1"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "prettier": {
+    "arrowParens": "avoid",
+    "printWidth": 80,
+    "semi": true,
+    "singleQuote": true,
+    "trailingComma": "es5"
+  }
+}
