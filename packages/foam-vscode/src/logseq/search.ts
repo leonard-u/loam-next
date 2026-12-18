@@ -1,6 +1,12 @@
 import * as vscode from 'vscode';
-import { TASK_MARKERS, URI, foldForMatching } from '@foam/core';
-import { toVsCodeUri } from '../vscode/utils/vsc-utils';
+import {
+  TASK_MARKERS,
+  URI,
+  foldForMatching,
+  fuzzyScore,
+  pageKey,
+} from '@foam/core';
+import { fromVsCodeUri, toVsCodeUri } from '../vscode/utils/vsc-utils';
 import { BlockIndex, IndexedPage, blockLabel } from './block-index';
 
 const MAX_PAGES = 20;
@@ -12,6 +18,8 @@ const ORDER = ['DOING', 'NOW', 'IN-PROGRESS', 'STARTED', 'TODO', 'LATER'];
 export interface SearchItem extends vscode.QuickPickItem {
   uri?: URI;
   line?: number;
+  /** A page to create, by name */
+  create?: string;
 }
 
 const separator = (label: string): SearchItem => ({
@@ -24,52 +32,108 @@ const byRelevance = (a: IndexedPage, b: IndexedPage) =>
   (b.journalDate?.getTime() ?? 0) - (a.journalDate?.getTime() ?? 0) ||
   a.name.localeCompare(b.name);
 
-/** Pages whose name, and blocks whose text, hold every word of `query` */
-export function searchItems(pages: IndexedPage[], query: string): SearchItem[] {
-  const words = foldForMatching(query.toLowerCase())
-    .split(/\s+/)
-    .filter(Boolean);
-  const matches = (text: string) => {
-    const folded = foldForMatching(text.toLowerCase());
-    return words.every(w => folded.includes(w));
-  };
-  const sorted = [...pages].sort(byRelevance);
-  const joined = words.join(' ');
-  const rank = (page: IndexedPage) => {
-    const name = foldForMatching(page.name.toLowerCase());
-    return name === joined ? 0 : name.startsWith(joined) ? 1 : 2;
-  };
-  const found = sorted
-    .filter(p => matches([p.name, ...p.keys].join(' ')))
-    .sort((a, b) => (words.length ? rank(a) - rank(b) : 0))
-    .slice(0, MAX_PAGES);
-  const items: SearchItem[] = found.length
-    ? [
-        separator('Pages'),
-        ...found.map(p => ({
-          label: `$(file) ${p.name}`,
-          uri: p.uri,
-          alwaysShow: true,
-        })),
-      ]
-    : [];
-  if (!words.length) {
-    return items;
+/** Every word typed, folded, as a block's text must hold them */
+const wordsOf = (query: string) =>
+  foldForMatching(query).split(/\s+/).filter(Boolean);
+
+/** The texts of a block's parents, outermost first, for context */
+const breadcrumb = (block: IndexedPage['blocks'][number]) => {
+  const parts: string[] = [];
+  for (let p = block.parent; p; p = p.parent) {
+    const text = blockLabel(p);
+    if (text) {
+      parts.unshift(text.length > 40 ? text.slice(0, 39) + '…' : text);
+    }
   }
-  const blocks: SearchItem[] = [];
-  for (const page of sorted) {
+  return parts.join(' › ');
+};
+
+/**
+ * Pages ranked by how well their name or an alias matches, then blocks that
+ * hold every word typed. A name nothing has yet can become a new page.
+ */
+export function searchItems(
+  pages: IndexedPage[],
+  query: string,
+  recent: URI[] = []
+): SearchItem[] {
+  const words = wordsOf(query);
+  if (!words.length) {
+    const byPath = new Map(pages.map(p => [p.uri.path, p]));
+    const shown = recent
+      .map(uri => byPath.get(uri.path))
+      .filter(Boolean)
+      .map(p => pageItem(p));
+    return shown.length ? [separator('Recent'), ...shown] : [];
+  }
+  const ranked = pages
+    .map(page => {
+      let best: { score: number; alias?: string } | null = null;
+      for (const name of [page.name, ...page.keys]) {
+        const score = fuzzyScore(query, name);
+        if (score !== null && (!best || score > best.score)) {
+          best = {
+            score,
+            alias: pageKey(name) === pageKey(page.name) ? undefined : name,
+          };
+        }
+      }
+      return best && { page, ...best };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score || byRelevance(a.page, b.page))
+    .slice(0, MAX_PAGES);
+  const items: SearchItem[] = [];
+  const exact = pages.some(p => p.keys.has(pageKey(query)));
+  if (!exact) {
+    items.push({
+      label: `$(add) New page: ${query.trim()}`,
+      create: query.trim(),
+      alwaysShow: true,
+    });
+  }
+  if (ranked.length) {
+    items.push(
+      separator('Pages'),
+      ...ranked.map(r => pageItem(r.page, r.alias))
+    );
+  }
+  const blocks: Array<{ item: SearchItem; score: number }> = [];
+  for (const page of [...pages].sort(byRelevance)) {
     for (const block of page.blocks) {
       if (blocks.length >= MAX_BLOCKS) {
         break;
       }
-      const text = `${block.marker ?? ''} ${block.content}`;
-      if (!block.isPageProperties && matches(text)) {
-        blocks.push(itemFor(page, block));
+      const text = foldForMatching(`${block.marker ?? ''} ${block.content}`);
+      if (block.isPageProperties || !words.every(w => text.includes(w))) {
+        continue;
       }
+      // A phrase found whole, and found early, comes first
+      const phrase = text.indexOf(words.join(' '));
+      blocks.push({
+        item: itemFor(page, block),
+        score: phrase >= 0 ? 1000 - Math.min(phrase, 900) : 0,
+      });
     }
   }
-  return blocks.length ? [...items, separator('Blocks'), ...blocks] : items;
+  if (blocks.length) {
+    items.push(
+      separator('Blocks'),
+      ...blocks
+        .map((b, i) => ({ ...b, i }))
+        .sort((a, b) => b.score - a.score || a.i - b.i)
+        .map(b => b.item)
+    );
+  }
+  return items;
 }
+
+const pageItem = (page: IndexedPage, alias?: string): SearchItem => ({
+  label: `$(${page.journalDate ? 'calendar' : 'file'}) ${page.name}`,
+  description: alias ? `alias: ${alias}` : undefined,
+  uri: page.uri,
+  alwaysShow: true,
+});
 
 const itemFor = (
   page: IndexedPage,
@@ -77,6 +141,7 @@ const itemFor = (
 ): SearchItem => ({
   label: blockLabel(block) || '(empty)',
   description: page.name,
+  detail: breadcrumb(block) || undefined,
   uri: page.uri,
   line: block.line,
   alwaysShow: true,
@@ -113,22 +178,48 @@ export async function openItem(item: SearchItem | undefined) {
   });
 }
 
-export function registerSearch(index: BlockIndex): vscode.Disposable[] {
+const RECENT_KEY = 'logseq.recentPages';
+
+export function registerSearch(
+  index: BlockIndex,
+  state: vscode.Memento,
+  openPage: (name: string) => Promise<unknown>,
+  isPage: (uri: vscode.Uri) => boolean
+): vscode.Disposable[] {
+  const recent = (): URI[] =>
+    (state.get<string[]>(RECENT_KEY) ?? []).map(p => URI.file(p));
+  const remember = (editor: vscode.TextEditor | undefined) => {
+    const uri = editor?.document.uri;
+    if (uri && isPage(uri)) {
+      const path = fromVsCodeUri(uri).path;
+      const list = (state.get<string[]>(RECENT_KEY) ?? []).filter(
+        p => p !== path
+      );
+      void state.update(RECENT_KEY, [path, ...list].slice(0, 12));
+    }
+  };
+  remember(vscode.window.activeTextEditor);
   return [
+    vscode.window.onDidChangeActiveTextEditor(remember),
     vscode.commands.registerCommand('logseq.search', async () => {
       const pick = vscode.window.createQuickPick<SearchItem>();
-      pick.placeholder = 'Search pages and blocks';
+      pick.placeholder = 'Search pages and blocks, or type a new page name';
+      pick.matchOnDescription = false;
       pick.busy = true;
       pick.show();
       let pages: IndexedPage[] = [];
       const update = () => {
-        pick.items = searchItems(pages, pick.value);
+        pick.items = searchItems(pages, pick.value, recent());
       };
       pick.onDidChangeValue(update);
       pick.onDidAccept(() => {
         const [item] = pick.selectedItems;
         pick.hide();
-        openItem(item);
+        if (item?.create) {
+          void openPage(item.create);
+        } else {
+          void openItem(item);
+        }
       });
       pick.onDidHide(() => pick.dispose());
       pages = await index.getPages();

@@ -3,7 +3,6 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { vi } from 'vitest';
 import { Foam, parseBlocks, runQuery } from '@foam/core';
 import { activate } from '../extension';
 import { createNote } from '../vscode/features/notes/create-note';
@@ -204,20 +203,13 @@ describe('a Logseq graph', () => {
     expect([at(-1), at(1)]).toEqual(['2026_12_14.md', '2026_12_16.md']);
   });
 
-  it('offers page renames with a namespace', async () => {
+  it('offers page renames on links, not on aliases', async () => {
     const { document } = await open('pages/Index.md');
     const provider = new NoteRenameProvider(foam);
     const onPage = new vscode.Position(0, 6);
     expect(
       (await provider.prepareRename(document, onPage, null)).placeholder
     ).toEqual('Projekt/Alpha/Notizen');
-    const spy = vi.spyOn(vscode.WorkspaceEdit.prototype, 'renameFile');
-    await provider.provideRenameEdits(document, onPage, 'X/Y', null);
-    expect(spy.mock.calls[0][1].path).toMatch(/pages\/X___Y\.md$/);
-    spy.mockRestore();
-    expect(() =>
-      provider.provideRenameEdits(document, onPage, 'Projekt/Alpha', null)
-    ).toThrow('already');
     const onAlias = new vscode.Position(0, 32);
     await expect(
       provider.prepareRename(document, onAlias, null)
@@ -238,6 +230,17 @@ describe('a Logseq graph', () => {
     expect(labels('schreiben konzept')).toEqual([
       ['TODO [#A] Konzept schreiben', 'Projekt/Alpha', 2],
     ]);
+    // Fuzzy page names, aliases, a new page, and context for blocks
+    const all = searchItems(pages, 'prj alp');
+    expect(all[0]).toMatchObject({ create: 'prj alp' });
+    expect(all.filter(i => i.uri)[0].label).toEqual('$(file) Projekt/Alpha');
+    expect(searchItems(pages, 'Alpha')[0].label).toEqual('Pages');
+    expect(searchItems(pages, 'Alpha')[1].description).toEqual('alias: alpha');
+    expect(searchItems(pages, 'entwurf').find(i => i.uri).detail).toEqual(
+      'TODO [#A] Konzept schreiben'
+    );
+    const recent = searchItems(pages, '', [uri('pages/C%23.md')]);
+    expect(recent.map(i => i.label)).toEqual(['Recent', '$(file) C#']);
     expect(taskItems(pages).map(i => i.label)).toEqual([
       'DOING',
       'DOING Überarbeiten',

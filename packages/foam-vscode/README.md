@@ -8,9 +8,11 @@ It starts when the folder you open holds `logseq/config.edn`. The journal title 
 
 | | |
 |---|---|
-| Links | `[[Page]]`, `[[A/B/C]]` (stored as `A___B___C.md`), `#tag`, `#[[long tag]]`, `alias::`, `title::` and journal dates. Click to open or create a page, F2 to rename it with its links |
+| Editing | Outliner keys: `Tab`/`Shift+Tab` indent and outdent a block with its children, `Enter` starts or splits a block, `Shift+Enter` breaks a line within it, `Alt+Shift+Up`/`Down` move blocks, `Backspace` removes an empty block. Live preview hides Markdown syntax outside the block you edit (**Logseq: Toggle Live Preview**) |
+| Links | `[[Page]]`, `[[A/B/C]]` (stored as `A___B___C.md`), `#tag`, `#[[long tag]]`, `alias::`, `title::` and journal dates. Click to open or create a page |
+| Renaming | F2 on a link, **Logseq: Rename Page…**, or the pen in the sidebar. Pages below it in the namespace go along; a name that is taken merges the two pages after asking; pages with `title::` change that |
 | Journal | Today's journal with `Alt+D`, plus previous and next journal |
-| Search | Pages and blocks with `Ctrl+Alt+K` |
+| Search | `Ctrl+Alt+K`: pages ranked by fuzzy match (aliases too), blocks with their parents, recent pages, and a new page from what you typed |
 | Tasks | `Ctrl+Enter` goes through TODO, DOING, DONE (or LATER, NOW, DONE). **Logseq: Set Task Marker…** sets any other, such as WAITING or CANCELLED. **Logseq: Show Open Tasks** lists them |
 | Collapsing | Blocks marked `collapsed:: true` are folded on opening. `Alt+C` sets or removes the mark |
 | Queries | The number of results stands above each `{{query …}}`. Click it to list them |
@@ -20,6 +22,7 @@ It starts when the folder you open holds `logseq/config.edn`. The journal title 
 | Agenda | The **Logseq** sidebar lists open `SCHEDULED:` and `DEADLINE:` blocks: overdue, then by day |
 | Calendar | A month in the Logseq sidebar. Days with a journal have a dot; a click opens or creates that journal |
 | Namespaces | A tree of all `A/B/C` pages in the Logseq sidebar |
+| Pages | **All Pages** with references and last change, sorted by name, change or references, with orphans and journals as filters. **Linked References** shows the blocks that refer to the open page, with their parents and children |
 | Tags | Foam's Tag Explorer lists `#tags` and `tags::` |
 | Pomodoro | A timer in the status bar. Click to start or pause. Lengths are set with `logseq.pomodoro.workMinutes` and `breakMinutes` |
 
@@ -32,7 +35,8 @@ Supported: page references, `"text"`, `and`, `or`, `not`, `task`/`todo`, `priori
 ## Known limits
 
 - `((block references))` are not resolved yet.
-- Renaming a page leaves the pages in its namespace as they are.
+- The live preview hides syntax with a styling trick. Turn it off with `logseq.livePreview` if anything looks wrong.
+- `Alt+Shift+Up`/`Down` replace VS Code's copy-line keys in a graph; `logseq.outliner` turns all outliner keys off.
 - Templates only fill in the dynamic variables listed above, not Logseq's full natural-language dates.
 - The agenda shows repeating tasks on their next date only.
 - Folding with the arrow in the margin is not written to the file. Only `Alt+C` is.

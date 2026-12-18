@@ -2,16 +2,14 @@ import * as vscode from 'vscode';
 import {
   Foam,
   Logger,
-  LogseqGraph,
   MarkdownLink,
   Position,
   Range,
-  TITLE_PROPERTY,
   URI,
   pageKey,
-  pageNameToFileName,
 } from '@foam/core';
 import { getLogseqGraph } from '../../../logseq/active-graph';
+import { renamePage } from '../../../logseq/rename';
 import {
   fromVsCodeUri,
   toVsCodeRange,
@@ -68,9 +66,14 @@ export class NoteRenameProvider implements vscode.RenameProvider {
     }
 
     const graph = getLogseqGraph();
-    const newUri = graph
-      ? this.renamedPageUri(graph, target.uri, newName)
-      : target.uri.withName(newName);
+    if (graph) {
+      // Renamed, moved or merged as Logseq does; nothing is left for VS Code
+      const page = this.foam.workspace.find(target.uri);
+      return renamePage(this.foam, graph, graph.pageName(page), newName).then(
+        () => new vscode.WorkspaceEdit()
+      );
+    }
+    const newUri = target.uri.withName(newName);
     Logger.info(
       `Renaming note "${target.uri.toFsPath()}" to "${newUri.toFsPath()}"`
     );
@@ -78,32 +81,6 @@ export class NoteRenameProvider implements vscode.RenameProvider {
     const edit = new vscode.WorkspaceEdit();
     edit.renameFile(toVsCodeUri(target.uri), toVsCodeUri(newUri));
     return edit;
-  }
-
-  /** Where a page goes under its new name, which may hold a namespace */
-  private renamedPageUri(graph: LogseqGraph, uri: URI, newName: string): URI {
-    const resource = this.foam.workspace.find(uri);
-    if (graph.journalDate(uri)) {
-      throw new Error('Journals are named by their date and cannot be renamed');
-    }
-    if (resource.properties[TITLE_PROPERTY]) {
-      throw new Error('This page is named by its title:: property. Edit that.');
-    }
-    const name = newName.trim();
-    const existing = name && graph.findPage(this.foam.workspace, name);
-    if (!name || (existing && !existing.uri.isEqual(uri))) {
-      throw new Error(`There already is a page named "${name}"`);
-    }
-    const prefix = graph.pageName(resource) + '/';
-    const below = this.foam.workspace
-      .list()
-      .filter(r => r.type === 'note' && r.title.startsWith(prefix)).length;
-    if (below) {
-      vscode.window.showWarningMessage(
-        `${below} page(s) below "${prefix}" keep their names.`
-      );
-    }
-    return uri.getDirectory().joinPath(pageNameToFileName(name) + '.md');
   }
 
   /**

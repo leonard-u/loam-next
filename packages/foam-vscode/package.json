@@ -3,7 +3,7 @@
   "displayName": "Loam Next (preview)",
   "description": "Logseq graphs in VS Code: pages, namespaces, journals, tasks, queries and tables. Built on Foam.",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "publisher": "loam-next-dev",
   "engines": {
@@ -112,9 +112,20 @@
           "when": "logseq.active"
         },
         {
+          "id": "logseq.references",
+          "name": "Linked References",
+          "when": "logseq.active"
+        },
+        {
           "id": "logseq.namespaces",
           "name": "Namespaces",
           "when": "logseq.active"
+        },
+        {
+          "id": "logseq.pages",
+          "name": "All Pages",
+          "when": "logseq.active",
+          "visibility": "collapsed"
         }
       ]
     },
@@ -180,6 +191,16 @@
           "when": "view == foam-vscode.smart-folders && (viewItem == smart-folder || viewItem == smart-folder-error)",
           "group": "inline@2",
           "icon": "$(trash)"
+        },
+        {
+          "command": "logseq.rename-page",
+          "when": "view == logseq.namespaces",
+          "group": "inline"
+        },
+        {
+          "command": "logseq.rename-page",
+          "when": "view == logseq.pages && viewItem == page",
+          "group": "inline"
         }
       ],
       "editor/context": [
@@ -340,6 +361,21 @@
           "command": "logseq.namespaces.reveal",
           "when": "view == logseq.namespaces",
           "group": "navigation"
+        },
+        {
+          "command": "logseq.pages.sort",
+          "when": "view == logseq.pages",
+          "group": "navigation@1"
+        },
+        {
+          "command": "logseq.pages.toggle-orphans",
+          "when": "view == logseq.pages",
+          "group": "navigation@2"
+        },
+        {
+          "command": "logseq.pages.toggle-journals",
+          "when": "view == logseq.pages",
+          "group": "navigation@3"
         }
       ],
       "commandPalette": [
@@ -525,6 +561,54 @@
         },
         {
           "command": "logseq.open-page",
+          "when": "false"
+        },
+        {
+          "command": "logseq.rename-page",
+          "when": "logseq.active"
+        },
+        {
+          "command": "logseq.toggle-live-preview",
+          "when": "logseq.active"
+        },
+        {
+          "command": "logseq.pages.sort",
+          "when": "logseq.active"
+        },
+        {
+          "command": "logseq.pages.toggle-orphans",
+          "when": "logseq.active"
+        },
+        {
+          "command": "logseq.pages.toggle-journals",
+          "when": "logseq.active"
+        },
+        {
+          "command": "logseq.outliner.indent",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
+          "command": "logseq.outliner.outdent",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
+          "command": "logseq.outliner.move-up",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
+          "command": "logseq.outliner.move-down",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
+          "command": "logseq.outliner.enter",
+          "when": "false"
+        },
+        {
+          "command": "logseq.outliner.soft-break",
+          "when": "false"
+        },
+        {
+          "command": "logseq.outliner.backspace",
           "when": "false"
         }
       ]
@@ -863,6 +947,70 @@
       {
         "command": "logseq.open-page",
         "title": "Open Page",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.rename-page",
+        "title": "Rename Page…",
+        "category": "Logseq",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "logseq.toggle-live-preview",
+        "title": "Toggle Live Preview",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.pages.sort",
+        "title": "Sort Pages…",
+        "category": "Logseq",
+        "icon": "$(list-ordered)"
+      },
+      {
+        "command": "logseq.pages.toggle-orphans",
+        "title": "Show Only Orphan Pages / All Pages",
+        "category": "Logseq",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "logseq.pages.toggle-journals",
+        "title": "Include Journals in All Pages",
+        "category": "Logseq",
+        "icon": "$(calendar)"
+      },
+      {
+        "command": "logseq.outliner.indent",
+        "title": "Indent Block",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.outliner.outdent",
+        "title": "Outdent Block",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.outliner.move-up",
+        "title": "Move Block Up",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.outliner.move-down",
+        "title": "Move Block Down",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.outliner.enter",
+        "title": "New Block",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.outliner.soft-break",
+        "title": "New Line in Block",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.outliner.backspace",
+        "title": "Delete Empty Block",
         "category": "Logseq"
       }
     ],
@@ -1205,6 +1353,16 @@
           "default": 5,
           "minimum": 1,
           "description": "Length of a pomodoro break, in minutes."
+        },
+        "logseq.outliner": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Outliner keys in a Logseq graph: `Tab`/`Shift+Tab` indent blocks with their children, `Enter` starts a new block, `Alt+Shift+Up`/`Down` move blocks."
+        },
+        "logseq.livePreview": {
+          "type": "boolean",
+          "default": true,
+          "description": "Hide Markdown syntax outside the block being edited, as Logseq does."
         }
       }
     },
@@ -1255,6 +1413,41 @@
         "key": "ctrl+t",
         "mac": "cmd+t",
         "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown"
+      },
+      {
+        "command": "logseq.outliner.indent",
+        "key": "tab",
+        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner && !logseq.inTable && !editorTabMovesFocus && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+      },
+      {
+        "command": "logseq.outliner.outdent",
+        "key": "shift+tab",
+        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner && !logseq.inTable && !editorTabMovesFocus && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+      },
+      {
+        "command": "logseq.outliner.enter",
+        "key": "enter",
+        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner && !logseq.inTable && !editorHasSelection && !editorHasMultipleSelections && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+      },
+      {
+        "command": "logseq.outliner.soft-break",
+        "key": "shift+enter",
+        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+      },
+      {
+        "command": "logseq.outliner.move-up",
+        "key": "alt+shift+up",
+        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner"
+      },
+      {
+        "command": "logseq.outliner.move-down",
+        "key": "alt+shift+down",
+        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner"
+      },
+      {
+        "command": "logseq.outliner.backspace",
+        "key": "backspace",
+        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner && !editorHasSelection && !editorHasMultipleSelections && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
       }
     ],
     "viewsContainers": {

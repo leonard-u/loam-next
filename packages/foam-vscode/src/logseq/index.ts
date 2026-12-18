@@ -1,5 +1,6 @@
 import { ExtensionContext, commands, languages } from 'vscode';
 import { Foam } from '@foam/core';
+import { fromVsCodeUri } from '../vscode/utils/vsc-utils';
 import { getLogseqGraph } from './active-graph';
 import { BlockIndex } from './block-index';
 import { registerJournal } from './journal';
@@ -13,6 +14,10 @@ import { registerCalendar } from './calendar-view';
 import { openOrCreatePage, setJournalText } from './journal';
 import { registerNamespaces } from './namespace-view';
 import { registerPomodoro } from './pomodoro';
+import { registerRename } from './rename';
+import { registerOutliner } from './outliner-keys';
+import { registerLivePreview } from './live-preview';
+import { registerPageViews } from './page-views';
 import { journalText, registerTemplates } from './templates';
 
 export default async function activate(
@@ -34,7 +39,12 @@ export default async function activate(
   const openJournal = (date: Date) => openOrCreatePage(graph.journalUri(date));
   context.subscriptions.push(
     index,
-    ...registerSearch(index),
+    ...registerSearch(
+      index,
+      context.workspaceState,
+      openPage,
+      uri => foam.workspace.find(fromVsCodeUri(uri))?.type === 'note'
+    ),
     ...registerJournal(foam, graph),
     ...registerOutline(graph),
     ...registerTables(),
@@ -44,6 +54,10 @@ export default async function activate(
     ...registerCalendar(foam, graph, openJournal),
     ...registerNamespaces(foam, graph, openPage),
     ...registerPomodoro(),
+    ...registerRename(foam, graph),
+    ...registerOutliner(),
+    ...registerLivePreview(),
+    ...registerPageViews(foam, graph, index, context.workspaceState),
     languages.registerCodeLensProvider(
       { language: 'markdown' },
       new QueryLensProvider(index)

@@ -19,6 +19,9 @@ import { BlockIndex } from './block-index';
 import { CalendarViewProvider, calendarModel } from './calendar-view';
 import { NamespaceProvider, buildNamespaceTree } from './namespace-view';
 import { Pomodoro } from './pomodoro';
+import { indentOrOutdent } from './outliner-keys';
+import { previewRanges, rawLines } from './live-preview';
+import { AllPagesProvider, ReferencesProvider, ago } from './page-views';
 import { insertTemplate, listTemplates } from './templates';
 
 const FILES = {
@@ -268,5 +271,101 @@ describe('plugin features in a Logseq graph', () => {
     expect(pomodoro.phase).toEqual('work');
     pomodoro.dispose();
     shown.mockRestore();
+  });
+
+  it('runs outliner keys in the editor, and the usual key elsewhere', async () => {
+    const editor = await edit('- a\n- b\n\t- b1\n- c', 1);
+    await indentOrOutdent(editor, 1);
+    expect(editor.document.getText()).toEqual('- a\n\t- b\n\t\t- b1\n- c');
+    expect(editor.selection.active).toMatchObject({ line: 1, character: 4 });
+    await indentOrOutdent(editor, -1);
+    expect(editor.document.getText()).toEqual('- a\n- b\n\t- b1\n- c');
+    await vscode.commands.executeCommand('logseq.outliner.move-down');
+    expect(editor.document.getText()).toEqual('- a\n- c\n- b\n\t- b1');
+    expect(editor.selection.active.line).toEqual(2);
+    await vscode.commands.executeCommand('logseq.outliner.enter');
+    expect(editor.document.getText()).toEqual('- a\n- c\n- b\n\t- \n\t- b1');
+    const typed: string[] = [];
+    const fallback = vscode.commands.registerCommand('default:type', a => {
+      typed.push(a.text);
+    });
+    const fence = await edit('- ```\n  code\n  ```', 1);
+    await vscode.commands.executeCommand('logseq.outliner.enter');
+    expect(typed).toEqual(['\n']);
+    expect(fence.document.getText()).toEqual('- ```\n  code\n  ```');
+    fallback.dispose();
+  });
+
+  it('shows the block being edited as written, the rest as a preview', () => {
+    const lines = [
+      '- **fett** [[Seite]]',
+      '  weiter **mehr**',
+      '- `x`',
+      '- ```',
+      '  **code**',
+      '  ```',
+    ];
+    const raw = rawLines(lines, [new vscode.Selection(1, 2, 1, 2)]);
+    expect([...raw]).toEqual([0, 1]);
+    const ranges = previewRanges(lines, raw);
+    const at = (kind: string) =>
+      (ranges.get(kind as any) ?? []).map(
+        r => `${r.start.line}:${r.start.character}`
+      );
+    expect(at('bold')).toEqual([]);
+    expect(at('code')).toEqual(['2:3']);
+    expect(at('bullet')).toEqual(['2:0', '3:0']);
+  });
+
+  it('lists all pages with references, sorted and filtered', async () => {
+    const state = new Map<string, any>();
+    const memento = {
+      get: (k: string) => state.get(k),
+      update: async (k: string, v: any) => void state.set(k, v),
+    } as any;
+    const provider = new AllPagesProvider(foam, getLogseqGraph(), memento);
+    const names = async () => (await provider.getChildren()).map(e => e.name);
+    expect((await names()).slice(0, 3)).toEqual([
+      'Bereich/Gesundheit',
+      'Einzeln',
+      'Projekt',
+    ]);
+    expect(await names()).not.toContain('2026-12-17 Thursday');
+    provider.journals = true;
+    expect(await names()).toContain('2026-12-17 Thursday');
+    provider.setSort('references');
+    const refs = (await provider.getChildren()).map(e => e.references);
+    expect(refs).toEqual([...refs].sort((a, b) => b - a));
+    provider.orphansOnly = true;
+    expect((await provider.getChildren()).every(e => e.references === 0)).toBe(
+      true
+    );
+    expect(await names()).toContain('Einzeln');
+    const item = provider.getTreeItem((await provider.getChildren())[0]);
+    expect(item.description).toMatch(/^0 refs · /);
+    expect(ago(Date.now() - 3 * 86400000)).toEqual('3 d ago');
+  });
+
+  it('shows linked references with their context', async () => {
+    write(
+      'pages/Bezug.md',
+      '- Woche\n\t- Treffen zu [[Einzeln]]\n\t\t- Detail\n\t\t\t- auch #Einzeln\n- nichts'
+    );
+    await foam.workspace.fetchAndSet(uri('pages/Bezug.md'));
+    const index = new BlockIndex(foam, getLogseqGraph());
+    const provider = new ReferencesProvider(index, foam, getLogseqGraph());
+    provider.show(uri('pages/Einzeln.md'));
+    const [group] = await provider.getChildren();
+    expect(provider.getTreeItem(group).label).toEqual('Bezug');
+    const [block] = await provider.getChildren(group);
+    const item = provider.getTreeItem(block);
+    expect([item.label, item.description]).toEqual([
+      'Treffen zu [[Einzeln]]',
+      'Woche',
+    ]);
+    const [child] = await provider.getChildren(block);
+    expect(provider.getTreeItem(child).label).toEqual('Detail');
+    expect(provider.total).toEqual(1);
+    index.dispose();
   });
 });

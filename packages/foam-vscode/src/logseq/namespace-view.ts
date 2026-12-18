@@ -108,6 +108,7 @@ export class NamespaceProvider
     );
     item.id = pageKey(node.name);
     item.tooltip = node.name;
+    item.contextValue = node.uri ? 'page' : 'namespace';
     item.iconPath = new vscode.ThemeIcon(node.uri ? 'file' : 'circle-outline');
     if (node.children.length) {
       item.description = String(node.children.length);

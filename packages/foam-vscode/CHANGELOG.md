@@ -1,5 +1,13 @@
 # Change Log
 
+## 0.3.0
+
+- Outliner keys: indent, outdent, move, new and split blocks
+- Live preview: Markdown syntax hidden outside the block being edited
+- Search ranks pages by fuzzy match, shows block context and recent pages, and creates pages
+- Renaming takes the namespace along, merges into an existing page, and works from a command and the sidebar
+- All Pages and Linked References views
+
 ## 0.2.0
 
 - Templates: insert any `template::` block; new journals start from the journal template

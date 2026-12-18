@@ -14,6 +14,16 @@ import { findQueries, LogseqPage, runQuery } from './query';
 import { cellAtPosition, findTable, formatTable } from './table';
 import { buildAgenda, monthWeeks } from './agenda';
 import { expandDynamicVariables, templateLines } from './templates';
+import { fuzzyScore } from './fuzzy';
+import { previewSpans } from './preview';
+import {
+  backspaceInBlock,
+  enterInBlock,
+  indentUnit,
+  moveBlock,
+  shiftBlocks,
+  softBreak,
+} from './outliner';
 
 const ROOT = URI.file('/graph');
 
@@ -570,6 +580,217 @@ describe('templates', () => {
     expect(templateLines(text, meeting, '')).toEqual([
       '- Meeting',
       '\t- Teilnehmer',
+    ]);
+  });
+});
+
+describe('outliner', () => {
+  const doc = (text: string) => text.split('\n');
+  const run = (
+    edit: ReturnType<typeof shiftBlocks>,
+    lines: string[]
+  ): [string, number, number] | null => {
+    if (!edit) {
+      return null;
+    }
+    const out = [...lines];
+    out.splice(edit.start, edit.end - edit.start + 1, ...edit.lines);
+    return [out.join('\n'), edit.cursor.line, edit.cursor.character];
+  };
+  const page = doc(
+    'tags:: x\n\n- a\n- b\n  more\n\t- b1\n\t\t- b11\n- c\n\t- c1\n\t- c2'
+  );
+  const at = (line: number, character = 3) => ({ line, character });
+
+  it('indents a block with its children below the sibling before it', () => {
+    expect(run(shiftBlocks(page, 3, 3, 1, at(3)), page)).toEqual([
+      'tags:: x\n\n- a\n\t- b\n\t  more\n\t\t- b1\n\t\t\t- b11\n- c\n\t- c1\n\t- c2',
+      3,
+      4,
+    ]);
+    // The first block has no sibling before it, the first child neither
+    expect(shiftBlocks(page, 2, 2, 1, at(2))).toBeNull();
+    expect(shiftBlocks(page, 8, 8, 1, at(8))).toBeNull();
+  });
+
+  it('outdents a block, so that later siblings become its children', () => {
+    expect(run(shiftBlocks(page, 8, 8, -1, at(8)), page)).toEqual([
+      'tags:: x\n\n- a\n- b\n  more\n\t- b1\n\t\t- b11\n- c\n- c1\n\t- c2',
+      8,
+      2,
+    ]);
+    expect(shiftBlocks(page, 2, 2, -1, at(2))).toBeNull();
+  });
+
+  it('shifts several selected blocks at once', () => {
+    const both = run(shiftBlocks(page, 3, 7, 1, at(7)), page);
+    expect(both[0].split('\n').slice(2, 5)).toEqual([
+      '- a',
+      '\t- b',
+      '\t  more',
+    ]);
+    expect(both[0].split('\n')[7]).toEqual('\t- c');
+    const out = run(shiftBlocks(page, 8, 9, -1, at(9)), page);
+    expect(out[0].split('\n').slice(-2)).toEqual(['- c1', '- c2']);
+  });
+
+  it('moves a block with its children past its siblings', () => {
+    expect(run(moveBlock(page, 7, 7, -1, at(7)), page)).toEqual([
+      'tags:: x\n\n- a\n- c\n\t- c1\n\t- c2\n- b\n  more\n\t- b1\n\t\t- b11',
+      3,
+      3,
+    ]);
+    expect(run(moveBlock(page, 2, 2, 1, at(2)), page)).toEqual([
+      'tags:: x\n\n- b\n  more\n\t- b1\n\t\t- b11\n- a\n- c\n\t- c1\n\t- c2',
+      6,
+      3,
+    ]);
+    // Not past the page properties, nor past the last sibling
+    expect(moveBlock(page, 2, 2, -1, at(2))).toBeNull();
+    expect(moveBlock(page, 9, 9, 1, at(9))).toBeNull();
+  });
+
+  it('starts, splits and leaves blocks with Enter', () => {
+    const lines = doc(
+      '- eins zwei\n- DONE drei\n\t- kind\n- ```\n  code\n  ```'
+    );
+    expect(run(enterInBlock(lines, at(0, 11)), lines)[0]).toEqual(
+      '- eins zwei\n- \n- DONE drei\n\t- kind\n- ```\n  code\n  ```'
+    );
+    expect(run(enterInBlock(lines, at(0, 6)), lines)).toEqual([
+      '- eins\n- zwei\n- DONE drei\n\t- kind\n- ```\n  code\n  ```',
+      1,
+      2,
+    ]);
+    // A block with children gets a first child
+    expect(run(enterInBlock(lines, at(1, 11)), lines)).toEqual([
+      '- eins zwei\n- DONE drei\n\t- \n\t- kind\n- ```\n  code\n  ```',
+      2,
+      3,
+    ]);
+    // At the start of a block, a new one goes above
+    expect(run(enterInBlock(lines, at(0, 2)), lines)).toEqual([
+      '- \n- eins zwei\n- DONE drei\n\t- kind\n- ```\n  code\n  ```',
+      1,
+      2,
+    ]);
+    expect(enterInBlock(lines, at(4, 6))).toBeNull();
+    const empty = doc('- a\n\t- ');
+    expect(run(enterInBlock(empty, at(1, 3)), empty)).toEqual([
+      '- a\n- ',
+      1,
+      2,
+    ]);
+    const prop = doc('- a\n  collapsed:: true');
+    expect(enterInBlock(prop, at(1, 20))).toBeNull();
+  });
+
+  it('breaks a line within a block, and removes empty blocks', () => {
+    const lines = doc('\t- eins zwei');
+    expect(run(softBreak(lines, at(0, 7)), lines)).toEqual([
+      '\t- eins\n\t  zwei',
+      1,
+      3,
+    ]);
+    const empty = doc('- a\n\t- ');
+    expect(run(backspaceInBlock(empty, at(1, 3)), empty)).toEqual([
+      '- a',
+      0,
+      3,
+    ]);
+    expect(backspaceInBlock(doc('- a\n- b'), at(1, 2))).toBeNull();
+  });
+
+  it('indents with what the page uses', () => {
+    expect(indentUnit(doc('- a\n  - b'))).toEqual('  ');
+    expect(indentUnit(doc('- a'))).toEqual('\t');
+  });
+});
+
+describe('fuzzy search', () => {
+  const rank = (query: string, names: string[]) =>
+    names
+      .map(n => [n, fuzzyScore(query, n)] as const)
+      .filter(([, s]) => s !== null)
+      .sort((a, b) => b[1] - a[1])
+      .map(([n]) => n);
+  const names = [
+    'Projekt/Alpha',
+    'Alpha',
+    'Alphabet',
+    'Kalpha',
+    'Prozess/Planung',
+    'Überblick Alpha-Projekt',
+  ];
+  it('ranks whole, leading and word matches first', () => {
+    expect(rank('alpha', names)).toEqual([
+      'Alpha',
+      'Alphabet',
+      'Projekt/Alpha',
+      'Überblick Alpha-Projekt',
+      'Kalpha',
+    ]);
+  });
+  it('finds letters in order, words in any order, without accents', () => {
+    expect(rank('prj alp', names)[0]).toEqual('Projekt/Alpha');
+    expect(rank('alpha projekt', names)).toEqual([
+      'Projekt/Alpha',
+      'Überblick Alpha-Projekt',
+    ]);
+    expect(rank('uberbl', names)).toEqual(['Überblick Alpha-Projekt']);
+    expect(rank('ppl', names)).toEqual(['Prozess/Planung']);
+    expect(fuzzyScore('xyz', 'Alpha')).toBeNull();
+  });
+});
+
+describe('live preview', () => {
+  const show = (line: string) =>
+    previewSpans(line).map(s => `${s.kind}:${line.slice(s.start, s.end)}`);
+  it('hides marks and styles what they mark', () => {
+    expect(
+      show('- **fett** und *schräg* mit [[Seite]] #tag #[[Lang Tag]]')
+    ).toEqual([
+      'bullet:-',
+      'hide:**',
+      'bold:fett',
+      'hide:**',
+      'hide:*',
+      'italic:schräg',
+      'hide:*',
+      'hide:[[',
+      'link:Seite',
+      'hide:]]',
+      'tag:#tag',
+      'hide:#[[',
+      'tag:Lang Tag',
+      'hide:]]',
+    ]);
+  });
+  it('handles headings, links, highlights and properties', () => {
+    expect(show('\t- ## Titel ==wichtig==')).toEqual([
+      'bullet:-',
+      'hide:## ',
+      'heading:Titel ==wichtig==',
+      'hide:==',
+      'highlight:wichtig',
+      'hide:==',
+    ]);
+    expect(show('  [Docs](https://x.org) ~~alt~~')).toEqual([
+      'hide:[',
+      'link:Docs',
+      'hide:](https://x.org)',
+      'hide:~~',
+      'strike:alt',
+      'hide:~~',
+    ]);
+    expect(show('  status:: offen')).toEqual(['property:status::']);
+  });
+  it('leaves code and lone marks alone', () => {
+    expect(show('- `**nicht** [[fett]]` a * b snake_case_name 2*3*4')).toEqual([
+      'bullet:-',
+      'hide:`',
+      'code:**nicht** [[fett]]',
+      'hide:`',
     ]);
   });
 });
