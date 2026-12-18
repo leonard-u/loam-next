@@ -15,7 +15,7 @@ import { Foam, bootstrap } from '@foam/core';
 import { createMarkdownParser } from '@foam/core';
 import { GenericDataStore, AlwaysIncludeMatcher, IWatcher } from '@foam/core';
 import { MarkdownResourceProvider } from '@foam/core';
-import { randomString } from './test-utils';
+import { EXTENSION_ID, randomString } from './test-utils';
 import micromatch from 'micromatch';
 import markdownItKatex from '@vscode/markdown-it-katex';
 import { Emitter } from '@foam/core';
@@ -1616,7 +1616,7 @@ export function createMockExtensionContext(): ExtensionContext {
     logPath: '/mock/logs',
     extensionMode: 1,
     extension: {
-      id: 'foam.foam-vscode',
+      id: EXTENSION_ID,
       packageJSON: {},
     },
     languageModelAccessInformation: {
@@ -2653,7 +2653,7 @@ export const extensions = {
     if (extensionId === 'vscode.markdown-math') {
       return new MockExtension<any>(extensionId, markdownMath) as Extension<T>;
     }
-    if (extensionId === 'foam.foam-vscode') {
+    if (extensionId === EXTENSION_ID) {
       return new MockExtension<any>(
         extensionId,
         {

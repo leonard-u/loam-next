@@ -10,7 +10,7 @@ import { fromVsCodeUri, toVsCodeUri } from '../vscode/utils/vsc-utils';
 import { Logger } from '@foam/core';
 import { URI } from '@foam/core';
 import { Resource } from '@foam/core';
-import { randomString, wait } from './test-utils';
+import { EXTENSION_ID, randomString, wait } from './test-utils';
 import { Foam } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
 
@@ -91,8 +91,7 @@ export const getUriInWorkspace = (...filepath: string[]) => {
 };
 
 export const getFoamFromVSCode = async (): Promise<Foam> => {
-  // In test environment, try different extension IDs
-  const extension = vscode.extensions.getExtension('foam.foam-vscode');
+  const extension = vscode.extensions.getExtension(EXTENSION_ID);
 
   const exports = extension.isActive
     ? extension.exports

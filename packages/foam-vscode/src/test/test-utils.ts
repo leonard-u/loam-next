@@ -5,6 +5,8 @@
  * them here so existing imports keep working, and override the few values
  * that need to be foam-vscode-specific (e.g. TEST_DATA_DIR).
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { createMarkdownParser, FoamGraph, URI } from '@foam/core';
 import { createTestWorkspace } from '@foam/core/test';
 
@@ -38,6 +40,17 @@ export {
  * foam-vscode's test-data directory. This file is at `src/test/test-utils.ts`,
  * so test-data lives two levels up.
  */
+/**
+ * The extension's ID as VS Code knows it, `publisher.name` from package.json.
+ * Read rather than written out, so that it follows a change of either.
+ */
+export const EXTENSION_ID: string = (() => {
+  const pkg = JSON.parse(
+    readFileSync(join(__dirname, '..', '..', 'package.json'), 'utf8')
+  );
+  return `${pkg.publisher}.${pkg.name}`;
+})();
+
 export const TEST_DATA_DIR = URI.file(__dirname).joinPath(
   '..',
   '..',

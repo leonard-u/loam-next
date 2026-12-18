@@ -9,6 +9,7 @@ import {
 import { NoteItem } from '../../../go-to-note/note-items';
 import { deleteFile } from '../../services/editor';
 import { GO_TO_NOTE_COMMAND } from './go-to-note';
+import { EXTENSION_ID } from '../../../test/test-utils';
 
 describe('go-to-note command', () => {
   beforeEach(async () => {
@@ -21,7 +22,7 @@ describe('go-to-note command', () => {
   });
 
   it('is contributed to the command palette, bound to ctrl+alt+p / cmd+alt+p', () => {
-    const pkg = extensions.getExtension('foam.foam-vscode').packageJSON;
+    const pkg = extensions.getExtension(EXTENSION_ID).packageJSON;
 
     expect(pkg.contributes.commands).toEqual(
       expect.arrayContaining([

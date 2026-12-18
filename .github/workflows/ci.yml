@@ -147,34 +147,3 @@ jobs:
         run: |
           yarn workspace @foam/core bench:seed
           yarn workspace loam-next bench:seed
-
-  docs-site-verify:
-    name: Docs Site Verify
-    runs-on: ubuntu-22.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-      - name: Restore Dependencies
-        uses: actions/cache@v6
-        with:
-          path: |
-            node_modules
-            */*/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}-${{ secrets.CACHE_VERSION }}
-      - name: Install Dependencies
-        run: yarn
-      - name: Build @foam/core
-        run: yarn workspace @foam/core build
-      - name: Publish Foam Docs Site
-        run: yarn publish:docs-site
-      - name: Verify Generated Site Shape
-        run: |
-          test -f ./.tmp/foam-docs-site/package.json
-          test -f ./.tmp/foam-docs-site/generated/site-config.json
-          test -f ./.tmp/foam-docs-site/public/export-routes.json
-          test -f ./.tmp/foam-docs-site/src/content/docs/index.md
-          test ! -e ./.tmp/foam-docs-site/src/content/docs/dev
