@@ -12,6 +12,8 @@ import { fileNameToPageName, pageKey, pageNameToFileName } from './page-name';
 import { createLogseqParserPlugin, parsePageProperties } from './parser-plugin';
 import { findQueries, LogseqPage, runQuery } from './query';
 import { cellAtPosition, findTable, formatTable } from './table';
+import { buildAgenda, monthWeeks } from './agenda';
+import { expandDynamicVariables, templateLines } from './templates';
 
 const ROOT = URI.file('/graph');
 
@@ -121,6 +123,8 @@ describe('config.edn', () => {
       pagesDirectory: 'notes',
       hidden: ['private', '../x;y'],
       workflow: ['TODO', 'DOING', 'DONE'],
+      journalTemplate: undefined,
+      startOfWeek: 0,
     });
   });
 });
@@ -445,5 +449,127 @@ describe('tables', () => {
     expect(formatTable(findTable(once, 0)).lines).toEqual(once);
     expect(findTable(lines, 0)).toBeNull();
     expect(findTable(lines, 5)).toBeNull();
+  });
+});
+
+describe('agenda', () => {
+  const page = (name: string, text: string) =>
+    ({
+      name,
+      keys: new Set([name]),
+      journalDate: null,
+      properties: {},
+      blocks: parseBlocks(text),
+    } as LogseqPage);
+  const pages = [
+    page(
+      'A',
+      [
+        '- TODO Steuer',
+        '  DEADLINE: <2026-12-10 Thu>',
+        '- TODO Anruf',
+        '  SCHEDULED: <2026-12-18 Fri 14:30 .+1w>',
+        '- Termin',
+        '  SCHEDULED: <2026-12-18 Fri 09:00>',
+        '- DONE Erledigt',
+        '  SCHEDULED: <2026-12-17 Thu>',
+        '- LATER Urlaub',
+        '  SCHEDULED: <2027-03-01 Mon>',
+        '- ```',
+        '  SCHEDULED: <2026-12-18 Fri>',
+        '  ```',
+      ].join('\n')
+    ),
+    page(
+      'B',
+      '- NOW Bericht\n  SCHEDULED: <2026-12-19 Sat> DEADLINE: <2026-12-21 Mon>'
+    ),
+  ];
+
+  it('reads planning lines out of the content', () => {
+    const [block] = pages[1].blocks;
+    expect(block.content).toEqual('Bericht');
+    expect(block.scheduled).toEqual({ date: new Date(2026, 11, 19) });
+    expect(block.deadline.date).toEqual(new Date(2026, 11, 21));
+    expect(pages[0].blocks[1].scheduled.time).toEqual('14:30');
+  });
+
+  it('groups open blocks by day', () => {
+    const groups = buildAgenda(pages, new Date(2026, 11, 18, 8)).map(g => [
+      g.kind,
+      g.date?.getDate(),
+      g.entries.map(e => `${e.kind[0]} ${e.block.content}`),
+    ]);
+    expect(groups).toEqual([
+      ['overdue', undefined, ['d Steuer']],
+      ['day', 18, ['s Termin', 's Anruf']],
+      ['day', 19, ['s Bericht']],
+      ['day', 21, ['d Bericht']],
+      ['later', undefined, ['s Urlaub']],
+    ]);
+  });
+});
+
+describe('calendar', () => {
+  const days = (weeks: Date[][]) => weeks.map(w => w.map(d => d.getDate()));
+  it('lays out a month from Monday or Sunday', () => {
+    const monday = monthWeeks(2026, 11, 0);
+    expect(days(monday)[0]).toEqual([30, 1, 2, 3, 4, 5, 6]);
+    expect(days(monday)).toHaveLength(5);
+    expect(days(monthWeeks(2026, 11, 6))[0]).toEqual([29, 30, 1, 2, 3, 4, 5]);
+    expect(days(monthWeeks(2021, 1, 0))).toHaveLength(4);
+  });
+  it('reads the start of the week and the journal template', () => {
+    const config = parseLogseqConfig(
+      '{:start-of-week 6 :default-templates {:journals "Daily"}}'
+    );
+    expect([config.startOfWeek, config.journalTemplate]).toEqual([6, 'Daily']);
+  });
+});
+
+describe('templates', () => {
+  const ctx = {
+    now: new Date(2026, 11, 18, 9, 5),
+    currentPage: 'Projekt/A',
+    journalTitle: (d: Date) => formatJournalDate(d, 'yyyy-MM-dd EEEE'),
+  };
+  it('fills in dynamic variables', () => {
+    expect(
+      expandDynamicVariables(
+        '<% today %> <%Yesterday%> <% time %> <% current page %> <% next monday %> <% last friday %> <% foo %>',
+        ctx
+      )
+    ).toEqual(
+      '[[2026-12-18 Friday]] [[2026-12-17 Thursday]] 09:05 [[Projekt/A]] [[2026-12-21 Monday]] [[2026-12-11 Friday]] <% foo %>'
+    );
+  });
+  const text = [
+    '- Vorlagen',
+    '\t- Tag',
+    '\t  template:: Tag',
+    '\t  template-including-parent:: false',
+    '\t\t- ## Plan',
+    '\t\t\t- TODO <% today %>',
+    '\t\t  zweite Zeile',
+    '\t\t- Notizen',
+    '\t- Meeting',
+    '\t  template:: Meeting',
+    '\t  id:: 6570a1b2-1111-4222-8333-abcdefabcdef',
+    '\t\t- Teilnehmer',
+  ].join('\n');
+  it('takes the children, or the block with them', () => {
+    const blocks = parseBlocks(text);
+    const tag = blocks.find(b => b.properties.template === 'Tag');
+    expect(templateLines(text, tag, '  ')).toEqual([
+      '  - ## Plan',
+      '  \t- TODO <% today %>',
+      '    zweite Zeile',
+      '  - Notizen',
+    ]);
+    const meeting = blocks.find(b => b.properties.template === 'Meeting');
+    expect(templateLines(text, meeting, '')).toEqual([
+      '- Meeting',
+      '\t- Teilnehmer',
+    ]);
   });
 });

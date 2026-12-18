@@ -1,8 +1,20 @@
 import * as vscode from 'vscode';
 import { Foam, LogseqGraph, URI } from '@foam/core';
 import { fromVsCodeUri, toVsCodeUri } from '../vscode/utils/vsc-utils';
+import { getLogseqGraph } from './active-graph';
 
-/** Opens a page's file, creating it with an empty block when it is missing */
+type JournalText = (date: Date) => Promise<string | undefined>;
+let journalText: JournalText = async () => undefined;
+
+/** Sets what new journals start with */
+export const setJournalText = (provider: JournalText) => {
+  journalText = provider;
+};
+
+/**
+ * Opens a page's file. A missing one is created with an empty block, or for
+ * a journal with the journal template.
+ */
 export async function openOrCreatePage(uri: URI) {
   const target = toVsCodeUri(uri);
   let isNew = false;
@@ -10,11 +22,13 @@ export async function openOrCreatePage(uri: URI) {
     await vscode.workspace.fs.stat(target);
   } catch {
     isNew = true;
-    await vscode.workspace.fs.writeFile(target, new TextEncoder().encode('- '));
+    const date = getLogseqGraph()?.journalDate(uri);
+    const text = (date && (await journalText(date))) || '- ';
+    await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(text));
   }
   const editor = await vscode.window.showTextDocument(target);
   if (isNew) {
-    const end = new vscode.Position(0, 2);
+    const end = editor.document.lineAt(0).range.end;
     editor.selection = new vscode.Selection(end, end);
   }
   return editor;

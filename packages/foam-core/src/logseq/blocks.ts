@@ -15,6 +15,13 @@ export const TASK_MARKERS = [
   'STARTED',
 ];
 
+/** A date from a `SCHEDULED:` or `DEADLINE:` line */
+export interface PlanningDate {
+  date: Date;
+  /** `HH:mm`, when a time is given */
+  time?: string;
+}
+
 export interface LogseqBlock {
   /** Line of the bullet, or of the first text for a page's opening lines */
   line: number;
@@ -34,6 +41,8 @@ export interface LogseqBlock {
   /** Keys of the pages the block itself refers to */
   refs: Set<string>;
   collapsed: boolean;
+  scheduled?: PlanningDate;
+  deadline?: PlanningDate;
   /** The lines a page starts with that set its properties */
   isPageProperties: boolean;
 }
@@ -49,6 +58,24 @@ const MARKER_POSITION = new RegExp(
     '|'
   )})(?=\\s|$))?`
 );
+const PLANNING =
+  /(SCHEDULED|DEADLINE):\s*<(\d{4})-(\d{2})-(\d{2})(?:\s+[A-Za-z]+)?(?:\s+(\d{1,2}):(\d{2}))?[^>]*>/g;
+
+/** The dates of a line made of `SCHEDULED:` and `DEADLINE:` only */
+function planningOf(
+  line: string
+): Partial<Record<'scheduled' | 'deadline', PlanningDate>> | null {
+  const found: Partial<Record<'scheduled' | 'deadline', PlanningDate>> = {};
+  const rest = line.replace(PLANNING, (_m, kind, y, mo, d, h, mi) => {
+    found[kind === 'SCHEDULED' ? 'scheduled' : 'deadline'] = {
+      date: new Date(Number(y), Number(mo) - 1, Number(d)),
+      time: h ? `${h.padStart(2, '0')}:${mi}` : undefined,
+    };
+    return '';
+  });
+  return rest.trim() === '' && Object.keys(found).length ? found : null;
+}
+
 const PRIORITY = /^\[#([A-C])\]\s*/;
 const TAG = /(?:^|[\s,])#([^\s#,[\]"'`]+)/g;
 
@@ -169,6 +196,11 @@ export function parseBlocks(text: string): LogseqBlock[] {
         continue;
       }
       const isFence = FENCE.test(line);
+      const planning = inFence || isFence ? null : planningOf(line);
+      if (planning) {
+        Object.assign(block, planning);
+        continue;
+      }
       const property =
         inFence || isFence ? null : parsePropertyLine(line, block.line);
       if (property) {

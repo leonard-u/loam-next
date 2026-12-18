@@ -422,6 +422,11 @@ export class FoldingRange {
   constructor(public start: number, public end: number) {}
 }
 
+export enum StatusBarAlignment {
+  Left = 1,
+  Right = 2,
+}
+
 export enum ViewColumn {
   Active = -1,
   Beside = -2,
@@ -1943,6 +1948,21 @@ export const window = {
 
   registerWebviewPanelSerializer(_type: string, _serializer: any): Disposable {
     return { dispose: () => {} };
+  },
+
+  registerWebviewViewProvider(_viewId: string, _provider: any): Disposable {
+    return { dispose: () => {} };
+  },
+
+  createStatusBarItem(_alignment?: any, _priority?: number): any {
+    return {
+      text: '',
+      tooltip: undefined,
+      command: undefined,
+      show: () => {},
+      hide: () => {},
+      dispose: () => {},
+    };
   },
 
   onDidChangeTextEditorSelection(_listener: (e: any) => any): Disposable {

@@ -8,6 +8,12 @@ import { QueryLensProvider } from './queries';
 import { registerSearch } from './search';
 import { registerTables } from './tables';
 import { registerTimestamp } from './timestamp';
+import { registerAgenda } from './agenda-view';
+import { registerCalendar } from './calendar-view';
+import { openOrCreatePage, setJournalText } from './journal';
+import { registerNamespaces } from './namespace-view';
+import { registerPomodoro } from './pomodoro';
+import { journalText, registerTemplates } from './templates';
 
 export default async function activate(
   context: ExtensionContext,
@@ -20,6 +26,12 @@ export default async function activate(
     return;
   }
   const index = new BlockIndex(foam, graph);
+  setJournalText(date => journalText(foam, graph, index, date));
+  const openPage = (name: string) =>
+    openOrCreatePage(
+      graph.findPage(foam.workspace, name)?.uri ?? graph.uriForNewPage(name)
+    );
+  const openJournal = (date: Date) => openOrCreatePage(graph.journalUri(date));
   context.subscriptions.push(
     index,
     ...registerSearch(index),
@@ -27,6 +39,11 @@ export default async function activate(
     ...registerOutline(graph),
     ...registerTables(),
     ...registerTimestamp(),
+    ...registerTemplates(foam, graph, index),
+    ...registerAgenda(index, graph),
+    ...registerCalendar(foam, graph, openJournal),
+    ...registerNamespaces(foam, graph, openPage),
+    ...registerPomodoro(),
     languages.registerCodeLensProvider(
       { language: 'markdown' },
       new QueryLensProvider(index)

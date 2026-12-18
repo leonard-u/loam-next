@@ -1,5 +1,12 @@
 # Change Log
 
+## 0.2.0
+
+- Templates: insert any `template::` block; new journals start from the journal template
+- Logseq sidebar with an agenda of scheduled tasks, a journal calendar and a namespace tree
+- `tags:: [[page]]` entries show in the Tag Explorer
+- Pomodoro timer in the status bar
+
 ## 0.1.2
 
 - The time is bold by default: `**HH:mm**`

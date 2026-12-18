@@ -16,6 +16,12 @@ It starts when the folder you open holds `logseq/config.edn`. The journal title 
 | Queries | The number of results stands above each `{{query …}}`. Click it to list them |
 | Time | `Ctrl+T` inserts the current time, bold by default. The format is set with `logseq.timestamp.format` |
 | Tables | `Tab` and `Shift+Tab` move between cells and align the table. `Tab` in the last cell adds a row |
+| Templates | **Logseq: Insert Template…** puts in any block marked `template::`, with `<% today %>`, `<% time %>`, `<% current page %>` and the like filled in. New journals start from the template set as `:default-templates {:journals …}` in `config.edn` |
+| Agenda | The **Logseq** sidebar lists open `SCHEDULED:` and `DEADLINE:` blocks: overdue, then by day |
+| Calendar | A month in the Logseq sidebar. Days with a journal have a dot; a click opens or creates that journal |
+| Namespaces | A tree of all `A/B/C` pages in the Logseq sidebar |
+| Tags | Foam's Tag Explorer lists `#tags` and `tags::` |
+| Pomodoro | A timer in the status bar. Click to start or pause. Lengths are set with `logseq.pomodoro.workMinutes` and `breakMinutes` |
 
 Backlinks, the graph and the panels come from Foam.
 
@@ -27,7 +33,8 @@ Supported: page references, `"text"`, `and`, `or`, `not`, `task`/`todo`, `priori
 
 - `((block references))` are not resolved yet.
 - Renaming a page leaves the pages in its namespace as they are.
-- Journals are created empty, without Logseq's journal template.
+- Templates only fill in the dynamic variables listed above, not Logseq's full natural-language dates.
+- The agenda shows repeating tasks on their next date only.
 - Folding with the arrow in the margin is not written to the file. Only `Alt+C` is.
 - It cannot run next to the Foam extension.
 

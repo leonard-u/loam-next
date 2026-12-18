@@ -8,6 +8,10 @@ export interface LogseqConfig {
   hidden: string[];
   /** The markers a task goes through */
   workflow: string[];
+  /** Name of the template new journals start from */
+  journalTemplate?: string;
+  /** First day of a week, 0 for Monday to 6 for Sunday, as in Logseq */
+  startOfWeek: number;
 }
 
 export const DEFAULT_LOGSEQ_CONFIG: LogseqConfig = {
@@ -17,6 +21,7 @@ export const DEFAULT_LOGSEQ_CONFIG: LogseqConfig = {
   pagesDirectory: 'pages',
   hidden: [],
   workflow: ['TODO', 'DOING', 'DONE'],
+  startOfWeek: 0,
 };
 
 /** Blanks `;` comments, leaving those inside strings alone */
@@ -48,5 +53,9 @@ export function parseLogseqConfig(edn: string): LogseqConfig {
     workflow: /:preferred-workflow\s+:now\b/.test(text)
       ? ['LATER', 'NOW', 'DONE']
       : d.workflow,
+    journalTemplate:
+      /:default-templates\s*\{[^}]*:journals\s+"([^"]+)"/.exec(text)?.[1] ??
+      undefined,
+    startOfWeek: Number(/:start-of-week\s+([0-6])\b/.exec(text)?.[1] ?? 0),
   };
 }

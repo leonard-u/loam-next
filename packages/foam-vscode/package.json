@@ -3,7 +3,7 @@
   "displayName": "Loam Next (preview)",
   "description": "Logseq graphs in VS Code: pages, namespaces, journals, tasks, queries and tables. Built on Foam.",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.2.0",
   "license": "MIT",
   "publisher": "loam-next-dev",
   "engines": {
@@ -97,6 +97,24 @@
           "name": "Related Notes (AI)",
           "icon": "$(sparkle)",
           "contextualTitle": "Foam"
+        }
+      ],
+      "logseq": [
+        {
+          "type": "webview",
+          "id": "logseq.calendar",
+          "name": "Calendar",
+          "when": "logseq.active"
+        },
+        {
+          "id": "logseq.agenda",
+          "name": "Agenda",
+          "when": "logseq.active"
+        },
+        {
+          "id": "logseq.namespaces",
+          "name": "Namespaces",
+          "when": "logseq.active"
         }
       ]
     },
@@ -312,6 +330,16 @@
           "command": "foam-vscode.views.smart-folders.refresh",
           "when": "view == foam-vscode.smart-folders",
           "group": "navigation@3"
+        },
+        {
+          "command": "logseq.agenda.refresh",
+          "when": "view == logseq.agenda",
+          "group": "navigation"
+        },
+        {
+          "command": "logseq.namespaces.reveal",
+          "when": "view == logseq.namespaces",
+          "group": "navigation"
         }
       ],
       "commandPalette": [
@@ -474,6 +502,30 @@
         {
           "command": "logseq.insert-timestamp",
           "when": "logseq.active && editorLangId == markdown"
+        },
+        {
+          "command": "logseq.insert-template",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
+          "command": "logseq.agenda.refresh",
+          "when": "logseq.active"
+        },
+        {
+          "command": "logseq.namespaces.reveal",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
+          "command": "logseq.pomodoro.toggle",
+          "when": "logseq.active"
+        },
+        {
+          "command": "logseq.pomodoro.stop",
+          "when": "logseq.active"
+        },
+        {
+          "command": "logseq.open-page",
+          "when": "false"
         }
       ]
     },
@@ -778,6 +830,39 @@
       {
         "command": "logseq.insert-timestamp",
         "title": "Insert Timestamp",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.insert-template",
+        "title": "Insert Template…",
+        "category": "Logseq",
+        "icon": "$(note)"
+      },
+      {
+        "command": "logseq.agenda.refresh",
+        "title": "Refresh Agenda",
+        "category": "Logseq",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "logseq.namespaces.reveal",
+        "title": "Show Current Page in Namespaces",
+        "category": "Logseq",
+        "icon": "$(target)"
+      },
+      {
+        "command": "logseq.pomodoro.toggle",
+        "title": "Start or Pause Pomodoro",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.pomodoro.stop",
+        "title": "Stop Pomodoro",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.open-page",
+        "title": "Open Page",
         "category": "Logseq"
       }
     ],
@@ -1108,6 +1193,18 @@
           "type": "string",
           "default": "**HH:mm**",
           "markdownDescription": "What `Ctrl+T` inserts, e.g. `**HH:mm**`, `[HH:mm]` or `dd.MM.yyyy HH:mm`. Put plain letters in single quotes: `HH:mm 'Uhr'`."
+        },
+        "logseq.pomodoro.workMinutes": {
+          "type": "number",
+          "default": 25,
+          "minimum": 1,
+          "description": "Length of a pomodoro focus round, in minutes."
+        },
+        "logseq.pomodoro.breakMinutes": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "description": "Length of a pomodoro break, in minutes."
         }
       }
     },
@@ -1159,7 +1256,16 @@
         "mac": "cmd+t",
         "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown"
       }
-    ]
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "logseq",
+          "title": "Logseq",
+          "icon": "assets/logseq-views.svg"
+        }
+      ]
+    }
   },
   "scripts": {
     "build:node": "node esbuild.js --platform=node",

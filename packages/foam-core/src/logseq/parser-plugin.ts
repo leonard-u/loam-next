@@ -133,6 +133,17 @@ export function createLogseqParserPlugin(graph: LogseqGraph): ParserPlugin {
         };
       });
       note.links.push(...links);
+      // `tags:: [[long tag]]` is a link already, and a tag as well
+      for (const property of parsePageProperties(source)) {
+        if (property.key === 'tags') {
+          for (const part of splitPropertyValue(property)) {
+            const { line, character } = part.range.start;
+            if (lines[line][character] === '[') {
+              note.tags.push({ label: part.text, range: part.range });
+            }
+          }
+        }
+      }
     },
   };
 }

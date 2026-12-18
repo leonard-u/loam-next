@@ -109,7 +109,9 @@ export class NavigationProvider
       Range.containsPosition(tag.range, position)
     );
     const isPageLink = resource.links.some(
-      l => l.isTag && Range.containsPosition(l.range, position)
+      l =>
+        (l.isTag || l.type === 'wikilink') &&
+        Range.containsPosition(l.range, position)
     );
     if (targetTag && !isPageLink) {
       return this.getTagReferences(targetTag.label);
@@ -410,7 +412,9 @@ export class NavigationProvider
 
     // A tag that links to a page goes there instead of to the tag explorer
     const isPageLink = (range: Range) =>
-      resource.links.some(l => l.isTag && Range.isEqual(l.range, range));
+      resource.links.some(
+        l => (l.isTag || l.type === 'wikilink') && Range.isEqual(l.range, range)
+      );
     const plainTags = resource.tags.filter(tag => !isPageLink(tag.range));
     const tags: vscode.DocumentLink[] = plainTags.map(tag => {
       const command = {
