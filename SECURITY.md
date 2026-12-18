@@ -1,7 +1,9 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
-Foam is supported on a reasonable endeavours basis. Patches will be applied to the latest version rather than retroactively to older versions. To ensure you are using the most secure version of Foam, please make sure you have the latest release.
+Loam Next is maintained on a best-effort basis. Fixes go into the latest version only.
 
-## Reporting a Vulnerability
-In most scenarios, the most appropriate way to report a vulnerability is to raise a new issue describing the problem in as much detail as possible, ideally with examples. This will obviously be public. If you feel that the vulnerability is significant enough to warrant a private disclosure, please email security@foam.md
+## Reporting a vulnerability
+
+Please report it privately on GitHub: open the **Security** tab of this repository and choose **Report a vulnerability**. If that option is missing, open an issue saying that you found a security problem, without details, and you will be contacted.
+
+A problem in Foam itself, which Loam Next is built on, can also be reported to Foam as its [security policy](https://github.com/foambubble/foam/blob/main/SECURITY.md) describes.

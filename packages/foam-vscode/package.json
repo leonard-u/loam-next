@@ -6,6 +6,14 @@
   "version": "0.3.0",
   "license": "MIT",
   "publisher": "loam-next-dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonard-u/loam-next"
+  },
+  "bugs": {
+    "url": "https://github.com/leonard-u/loam-next/issues"
+  },
+  "homepage": "https://github.com/leonard-u/loam-next#readme",
   "engines": {
     "vscode": "^1.110.0"
   },
