@@ -309,10 +309,10 @@ describe('a Logseq graph', () => {
       await insertTimestamp(editor, now);
       return [editor.document.getText(), editor.selection.active.character];
     };
-    expect(await insert('- ', 2)).toEqual(['- 09:05 ', 8]);
-    expect(await insert('-', 1)).toEqual(['- 09:05 ', 8]);
-    expect(await insert('- Anruf', 2)).toEqual(['- 09:05 Anruf', 8]);
-    expect(await insert('- um herum', 4)).toEqual(['- um09:05 herum', 9]);
+    expect(await insert('- ', 2)).toEqual(['- **09:05** ', 12]);
+    expect(await insert('-', 1)).toEqual(['- **09:05** ', 12]);
+    expect(await insert('- Anruf', 2)).toEqual(['- **09:05** Anruf', 12]);
+    expect(await insert('- um herum', 4)).toEqual(['- um**09:05** herum', 13]);
   });
 
   it('formats tables and moves between cells', async () => {

@@ -9,7 +9,7 @@ export async function insertTimestamp(
   const format =
     vscode.workspace
       .getConfiguration('logseq')
-      .get<string>('timestamp.format') || 'HH:mm';
+      .get<string>('timestamp.format') || '**HH:mm**';
   const { start, end } = editor.selection;
   const before = editor.document
     .lineAt(start.line)

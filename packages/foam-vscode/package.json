@@ -3,7 +3,7 @@
   "displayName": "Loam Next (preview)",
   "description": "Logseq graphs in VS Code: pages, namespaces, journals, tasks, queries and tables. Built on Foam.",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "publisher": "loam-next-dev",
   "engines": {
@@ -1106,7 +1106,7 @@
         },
         "logseq.timestamp.format": {
           "type": "string",
-          "default": "HH:mm",
+          "default": "**HH:mm**",
           "markdownDescription": "What `Ctrl+T` inserts, e.g. `**HH:mm**`, `[HH:mm]` or `dd.MM.yyyy HH:mm`. Put plain letters in single quotes: `HH:mm 'Uhr'`."
         }
       }

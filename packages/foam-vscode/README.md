@@ -14,7 +14,7 @@ It starts when the folder you open holds `logseq/config.edn`. The journal title 
 | Tasks | `Ctrl+Enter` goes through TODO, DOING, DONE (or LATER, NOW, DONE). **Logseq: Set Task Marker…** sets any other, such as WAITING or CANCELLED. **Logseq: Show Open Tasks** lists them |
 | Collapsing | Blocks marked `collapsed:: true` are folded on opening. `Alt+C` sets or removes the mark |
 | Queries | The number of results stands above each `{{query …}}`. Click it to list them |
-| Time | `Ctrl+T` inserts the current time. The format is set with `logseq.timestamp.format` |
+| Time | `Ctrl+T` inserts the current time, bold by default. The format is set with `logseq.timestamp.format` |
 | Tables | `Tab` and `Shift+Tab` move between cells and align the table. `Tab` in the last cell adds a row |
 
 Backlinks, the graph and the panels come from Foam.
