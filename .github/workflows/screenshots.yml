@@ -60,7 +60,6 @@ jobs:
           mkdir -p /tmp/failed
           find packages/foam-vscode/out/ui-test-results -name '*.png' -exec cp {} /tmp/failed/ \;
           git switch --orphan screenshots-failed
-          git rm -rfq . > /dev/null
           cp /tmp/failed/*.png .
           git add -- *.png
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Screenshots of a failed run"
