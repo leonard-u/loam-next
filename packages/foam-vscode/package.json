@@ -1,6 +1,7 @@
 {
   "name": "loam-next",
   "displayName": "Loam Next (preview)",
+  "icon": "assets/icon/loam-next.png",
   "description": "Logseq graphs in VS Code: pages, namespaces, journals, tasks, queries and tables. Built on Foam.",
   "private": true,
   "version": "0.3.0",

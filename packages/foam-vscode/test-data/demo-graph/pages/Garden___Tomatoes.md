@@ -1,0 +1,3 @@
+- Sungold and San Marzano this year
+- TODO Build the [[Garden]] trellis
+- Water at the base, in the morning

@@ -1,0 +1,2 @@
+- Neighbour two doors down, lends tools
+- Knows a lot about [[Garden/Tomatoes]]

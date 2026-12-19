@@ -1,0 +1,4 @@
+{:meta/version 1
+ :preferred-format :markdown
+ :journal/page-title-format "MMM do, yyyy"
+ :start-of-week 0}
