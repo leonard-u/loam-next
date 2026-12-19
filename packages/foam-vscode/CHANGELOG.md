@@ -1,5 +1,13 @@
 # Change Log
 
+## 0.4.0
+
+- Block references: `((id))` shows the block's text, hover shows the block, `F12` jumps to it; `{{embed}}` in the preview; `((` searches blocks; Copy Block Reference
+- Advanced queries (`#+BEGIN_QUERY`) run: simple queries and common Datalog
+- Schedule and Set Deadline commands with a date picker
+- Pasted and dropped images go to `assets/`
+- An icon of its own
+
 ## 0.3.0
 
 - Outliner keys: indent, outdent, move, new and split blocks

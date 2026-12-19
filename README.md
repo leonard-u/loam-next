@@ -4,11 +4,13 @@ Work on a Logseq graph of Markdown files in VS Code: pages and namespaces, journ
 
 Built on [Foam](https://github.com/foambubble/foam) and a successor in spirit to [Loam](https://github.com/CiceroIsBack/loam). Not affiliated with Logseq, Foam or Loam.
 
+![A journal with the live preview, the calendar and the agenda](https://raw.githubusercontent.com/leonard-u/loam-next/main/packages/foam-vscode/assets/screenshots/loam-next-journal.png)
+
 What the extension does, and its limits: [packages/foam-vscode/README.md](packages/foam-vscode/README.md).
 
 ## Layout
 
-The repository keeps Foam's structure, so that changes from Foam can still be merged.
+The repository still has Foam's structure. Fixes from newer Foam releases are brought over by hand: [docs/dev/foam-updates.md](docs/dev/foam-updates.md).
 
 | Folder | What is in it |
 |---|---|
@@ -24,10 +26,12 @@ Needs Node.js and Yarn 1.
 yarn install
 yarn build
 cd packages/foam-vscode
-npx @vscode/vsce package --yarn --allow-missing-repository
+yarn package
 ```
 
 Tests: `yarn test` in `packages/foam-core` and `packages/foam-vscode`.
+
+Releases: Actions → Release → Run workflow builds, tests and publishes the `.vsix` for the version in `packages/foam-vscode/package.json`.
 
 ## License
 

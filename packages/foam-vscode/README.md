@@ -4,6 +4,8 @@ Work on a Logseq graph of Markdown files in VS Code. Built on [Foam](https://git
 
 It starts when the folder you open holds `logseq/config.edn`. The journal title format, folders, hidden files and task workflow are read from there. Graphs of the Logseq database version are not supported.
 
+![A journal with the live preview, the calendar and the agenda](https://raw.githubusercontent.com/leonard-u/loam-next/main/packages/foam-vscode/assets/screenshots/loam-next-journal.png)
+
 ## What it does
 
 | | |
@@ -29,6 +31,10 @@ It starts when the folder you open holds `logseq/config.edn`. The journal title 
 | Pomodoro | A timer in the status bar. Click to start or pause. Lengths are set with `logseq.pomodoro.workMinutes` and `breakMinutes` |
 
 Backlinks, the graph and the panels come from Foam.
+
+![Search across pages and blocks](https://raw.githubusercontent.com/leonard-u/loam-next/main/packages/foam-vscode/assets/screenshots/loam-next-search.png)
+
+![A page with a query, block properties and its linked references](https://raw.githubusercontent.com/leonard-u/loam-next/main/packages/foam-vscode/assets/screenshots/loam-next-page.png)
 
 ## Queries
 

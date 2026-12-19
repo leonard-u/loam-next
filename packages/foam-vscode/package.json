@@ -4,7 +4,7 @@
   "icon": "assets/icon/loam-next.png",
   "description": "Logseq graphs in VS Code: pages, namespaces, journals, tasks, queries and tables. Built on Foam.",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "publisher": "loam-next-dev",
   "repository": {
