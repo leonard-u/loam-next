@@ -40,16 +40,28 @@ export function findAdvancedQueries(
 
 // ---- EDN, as far as queries use it ----
 
+interface Coll<T extends string> {
+  t: T;
+  items: Edn[];
+  start: number;
+  end: number;
+}
+interface Atom<T extends string, V> {
+  t: T;
+  v: V;
+  start: number;
+  end: number;
+}
+type Sym = Atom<'sym', string>;
 type Edn =
-  | {
-      t: 'list' | 'vector' | 'map' | 'set';
-      items: Edn[];
-      start: number;
-      end: number;
-    }
-  | { t: 'str'; v: string; start: number; end: number }
-  | { t: 'num'; v: number; start: number; end: number }
-  | { t: 'kw' | 'sym'; v: string; start: number; end: number };
+  | Coll<'list'>
+  | Coll<'vector'>
+  | Coll<'map'>
+  | Coll<'set'>
+  | Atom<'str', string>
+  | Atom<'num', number>
+  | Atom<'kw', string>
+  | Sym;
 
 function readEdn(src: string): Edn {
   const tokens =
@@ -89,7 +101,7 @@ function readEdn(src: string): Edn {
         items: top.items,
         start: top.start,
         end,
-      });
+      } as Edn);
     } else if (m[1] !== undefined) {
       top.items.push({ t: 'str', v: m[1].replace(/\\(.)/g, '$1'), start, end });
     } else if (/^[+-]?\d+(\.\d+)?$/.test(tok)) {
@@ -263,8 +275,8 @@ const clean = (v: string) => v.trim().replace(/^#?\[\[|\]\]$|^#|^"|"$/g, '');
 
 type Binding = Map<string, Value>;
 
-const isVar = (e: Edn) => e.t === 'sym' && e.v.startsWith('?');
-const isBlank = (e: Edn) => e.t === 'sym' && e.v === '_';
+const isVar = (e: Edn): boolean => e.t === 'sym' && e.v.startsWith('?');
+const isBlank = (e: Edn): boolean => e.t === 'sym' && e.v === '_';
 
 function same(a: unknown, b: unknown): boolean {
   if (typeof a === 'string' && typeof b === 'string') {
@@ -308,18 +320,19 @@ class Evaluator {
       return b;
     }
     if (isVar(e)) {
-      if (b.has(e.v)) {
-        return same(b.get(e.v), v) ? b : null;
+      const name = (e as Sym).v;
+      if (b.has(name)) {
+        return same(b.get(name), v) ? b : null;
       }
-      return new Map(b).set(e.v, v);
+      return new Map(b).set(name, v);
     }
     return same(this.value(e, b), v) ? b : null;
   }
 
   /** The entities `e` may stand for: its binding, or all of `pool` */
   private candidates(e: Edn, b: Binding, pool: Entity[]): Entity[] {
-    if (isVar(e) && b.has(e.v)) {
-      const v = b.get(e.v);
+    if (isVar(e) && b.has((e as Sym).v)) {
+      const v = b.get((e as Sym).v);
       return isEntity(v) ? [v] : [];
     }
     return pool;
