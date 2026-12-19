@@ -292,6 +292,14 @@ export class VSCodeWindow {
     await this.page.keyboard.press('Enter');
     await this.page.waitForTimeout(1500);
     await this.screenshot('failure-log');
+    await this.page.keyboard.press('F1');
+    await this.page.keyboard.type('Logseq');
+    await this.page.waitForTimeout(1500);
+    await this.screenshot('failure-palette');
+    await this.page.keyboard.press('Escape');
+    await this.page.mouse.click(24, 298);
+    await this.page.waitForTimeout(1500);
+    await this.screenshot('failure-sidebar');
     for (const word of ['Logseq', 'fail']) {
       await this.page.getByPlaceholder(/^Filter/).fill(word);
       await this.page.waitForTimeout(1000);
