@@ -78,7 +78,7 @@ test('takes the README screenshots', async () => {
   await settle();
   await vscode.screenshot('journal');
 
-  await vscode.runCommand('Logseq: Search');
+  await vscode.runCommand('Logseq: Search Pages and Blocks');
   await page.keyboard.type('tomato');
   await settle();
   await vscode.screenshot('search');

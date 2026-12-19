@@ -143,7 +143,7 @@ export class VSCodeWindow {
    * window as it started.
    */
   async activateFoam() {
-    await this.runCommand('Logseq: Search');
+    await this.runCommand('Logseq: Search Pages and Blocks');
     const search = this.page.getByRole('textbox', {
       name: /^Search pages and blocks/,
     });
