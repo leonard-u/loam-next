@@ -65,12 +65,14 @@ export function previewRanges(
 export function registerLivePreview(index: BlockIndex): vscode.Disposable[] {
   const link = new vscode.ThemeColor('textLink.foreground');
   const styles: Record<Kind, vscode.TextEditorDecorationType> = {
-    // Hidden from view; the text stays as it is written
+    // Hidden from view; the text stays as it is written. Shrunk rather than
+    // taken out of the layout, so that VS Code can still place things by it,
+    // such as a code lens above the bullet.
     hide: vscode.window.createTextEditorDecorationType({
-      textDecoration: 'none; display: none;',
+      textDecoration: 'none; font-size: 0;',
     }),
     bullet: vscode.window.createTextEditorDecorationType({
-      textDecoration: 'none; display: none;',
+      textDecoration: 'none; font-size: 0;',
       before: {
         contentText: '•',
         color: new vscode.ThemeColor('editorLineNumber.activeForeground'),
@@ -105,7 +107,7 @@ export function registerLivePreview(index: BlockIndex): vscode.Disposable[] {
     }),
     // The block's text stands in for `((id))`
     blockref: vscode.window.createTextEditorDecorationType({
-      textDecoration: 'none; display: none;',
+      textDecoration: 'none; font-size: 0;',
       before: {
         color: link,
         textDecoration: 'underline dotted',
