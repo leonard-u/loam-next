@@ -94,13 +94,4 @@ test('takes the README screenshots', async () => {
   await settle();
   await settle();
   await vscode.screenshot('page');
-  console.log(
-    'Code lenses:',
-    JSON.stringify(
-      await page.locator('.contentWidgets .codelens-decoration').allInnerTexts()
-    ),
-    await page
-      .locator('.codelens-decoration')
-      .evaluateAll(els => els.map(e => e.outerHTML))
-  );
 });
