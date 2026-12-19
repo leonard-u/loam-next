@@ -140,11 +140,22 @@ export class VSCodeWindow {
    * Loam Next activates when the workspace is a Logseq graph, and VS Code
    * runs one of its commands only once it has finished activating, which
    * includes loading the workspace. So it is ready when the Logseq search
-   * opens. The search and any notification are then put away, leaving the
-   * window as it started.
+   * opens. Its command shows in the palette once the graph is found, so the
+   * palette may need opening again. The search and any notification are
+   * then put away, leaving the window as it started.
    */
   async activateFoam() {
-    await this.runCommand('Logseq: Search Pages and Blocks');
+    const deadline = Date.now() + 60_000;
+    for (;;) {
+      try {
+        await this.runCommand('Logseq: Search Pages and Blocks', 5_000);
+        break;
+      } catch (error) {
+        if (Date.now() > deadline) throw error;
+        await this.page.keyboard.press('Escape');
+        await this.page.waitForTimeout(1_000);
+      }
+    }
     const search = this.page.getByRole('textbox', {
       name: /^Search pages and blocks/,
     });
@@ -155,7 +166,7 @@ export class VSCodeWindow {
   }
 
   /** Runs a command from the palette, by its title. */
-  async runCommand(title: string) {
+  async runCommand(title: string, timeout?: number) {
     const name = 'Type the name of a command to run.';
     const input = this.page.getByRole('textbox', { name });
     await this.openQuickInput('F1', input);
@@ -165,7 +176,7 @@ export class VSCodeWindow {
       .getByRole('listbox', { name })
       .getByRole('option', { name: new RegExp(`^${escapeRegExp(title)}`) })
       .first()
-      .click();
+      .click({ timeout });
   }
 
   /** Opens a workspace file in the editor through Quick Open. */
@@ -292,14 +303,6 @@ export class VSCodeWindow {
     await this.page.keyboard.press('Enter');
     await this.page.waitForTimeout(1500);
     await this.screenshot('failure-log');
-    await this.page.keyboard.press('F1');
-    await this.page.keyboard.type('Logseq');
-    await this.page.waitForTimeout(1500);
-    await this.screenshot('failure-palette');
-    await this.page.keyboard.press('Escape');
-    await this.page.mouse.click(24, 298);
-    await this.page.waitForTimeout(1500);
-    await this.screenshot('failure-sidebar');
     for (const word of ['Logseq', 'fail']) {
       await this.page.getByPlaceholder(/^Filter/).fill(word);
       await this.page.waitForTimeout(1000);
