@@ -74,6 +74,7 @@ export async function openVSCode(
   onTestFinished(async ({ task }) => {
     if (task.result?.state === 'fail' && window) {
       await window.screenshot('failure').catch(() => undefined);
+      await window.screenshotLog().catch(() => undefined);
     }
     await app?.close();
     rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
@@ -281,6 +282,16 @@ export class VSCodeWindow {
     await this.runCommand('Developer: Reload Window');
     await loaded;
     await this.waitForFoamContributions();
+  }
+
+  /** Saves a screenshot of the extension's log, for a failed test. */
+  async screenshotLog() {
+    await this.page.keyboard.press('Escape');
+    await this.runCommand('Output: Show Output Channels');
+    await this.page.keyboard.type('Foam');
+    await this.page.keyboard.press('Enter');
+    await this.page.waitForTimeout(1500);
+    await this.screenshot('failure-log');
   }
 
   /** Saves a screenshot of the window under the run's results; returns its path. */
