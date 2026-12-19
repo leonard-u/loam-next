@@ -292,6 +292,11 @@ export class VSCodeWindow {
     await this.page.keyboard.press('Enter');
     await this.page.waitForTimeout(1500);
     await this.screenshot('failure-log');
+    for (const word of ['Logseq', 'fail']) {
+      await this.page.getByPlaceholder(/^Filter/).fill(word);
+      await this.page.waitForTimeout(1000);
+      await this.screenshot(`failure-log-${word}`);
+    }
   }
 
   /** Saves a screenshot of the window under the run's results; returns its path. */
