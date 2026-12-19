@@ -1,6 +1,6 @@
 ---
 name: write-plan
-description: Work out how to build what a spec describes, and write it to plan.md. Use when asked to plan a spec, or when an @claude comment on a spec PR asks for the plan.
+description: Work out how to build what a spec describes, and write it to plan.md. Use when asked to plan a spec.
 allowed-tools: Bash(gh:*), Bash(git:*), Bash(yarn:*), Read, Write, Edit, Glob, Grep
 ---
 
@@ -79,14 +79,8 @@ and the things you had to decide.
 6. **Commit** `specs/<slug>/plan.md` to the current branch:
    `git commit -m "Add plan for <title>"`.
 
-7. **Hand it back.** Running in CI, push to the PR branch and comment on the
-   thread — the plan is only useful if it gets read before the code exists.
-   The comment carries the approach in a few sentences, the decisions you made
-   on the maintainer's behalf, anything you need them to settle, and this
-   block verbatim:
-
-   > **Next:** comment `@claude implement` to build it, or reply here with
-   > changes to the plan first.
-
-   Locally, stop after the commit and say the branch is ready to push —
-   `AGENTS.md` is clear that nothing leaves the machine unasked.
+7. **Hand it back.** Stop after the commit, say the branch is ready to push,
+   and report the approach in a few sentences, the decisions you made on the
+   maintainer's behalf and anything they need to settle — the plan is only
+   useful if it gets read before the code exists. `AGENTS.md` is clear that
+   nothing leaves the machine unasked.

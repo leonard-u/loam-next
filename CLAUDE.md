@@ -17,9 +17,8 @@ Defined in `.claude/commands/`:
 
 Defined in `.claude/skills/`:
 
-- `/write-spec <issue-number|problem statement>` — the spec procedure AGENTS.md points at. Given an issue it commits the spec on `<type>/<slug>`; given an idea it writes to `specs.local/` instead. It never pushes or opens a PR locally.
-
-`.github/workflows/spec.yml` runs the same skill unattended when an issue is labelled `agent:spec` — there, and only there, it pushes the branch, opens a draft PR, and removes the label.
+- `/write-spec <issue-number|problem statement>` — the spec procedure AGENTS.md points at. Given an issue it commits the spec on `<type>/<slug>`; given an idea it writes to `specs.local/` instead. It never pushes or opens a PR.
+- `/write-plan` and `/implement` — the next stages for a spec on the current branch.
 
 ## Permissions
 

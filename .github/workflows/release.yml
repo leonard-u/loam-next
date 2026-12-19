@@ -1,0 +1,58 @@
+name: Release
+
+# Run by hand: Actions → Release → Run workflow. Releases the version in
+# packages/foam-vscode/package.json, so bump that first.
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Mark as a pre-release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, test and release
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Read version
+        id: version
+        run: echo "version=$(node -p "require('./packages/foam-vscode/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Stop if the release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::error::$TAG is already released. Bump the version in packages/foam-vscode/package.json."
+            exit 1
+          fi
+      - name: Install Dependencies
+        run: yarn install --frozen-lockfile
+      - name: Build Packages
+        run: yarn build
+      - name: Test @foam/core
+        run: yarn workspace @foam/core test:unit
+      - name: Test loam-next
+        run: xvfb-run --auto-servernum yarn workspace loam-next test
+      - name: Package
+        run: yarn workspace loam-next package
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          flags=()
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          gh release create "v$VERSION" "packages/foam-vscode/loam-next-$VERSION.vsix" \
+            --target "$GITHUB_SHA" --title "Loam Next $VERSION" --generate-notes "${flags[@]}"

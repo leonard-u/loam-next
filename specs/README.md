@@ -32,12 +32,10 @@ file to keep in sync; the cross-feature view is `gh pr list`.
 
 Each feature is one branch and one pull request, from spec to merge.
 
-1. Label the issue `agent:spec` → a draft PR containing `spec.md`. The label
-   comes off when the run finishes, so re-adding it re-runs the stage.
-2. Comment `@claude plan` on the PR → `plan.md` (skip it when the work is
-   small)
-3. Comment `@claude implement` on the PR → a failing test, then the change
-4. Review, then merge
+1. `/write-spec <issue>` → a branch containing `spec.md`
+2. `/write-plan` → `plan.md` (skip it when the work is small)
+3. `/implement` → a failing test, then the change
+4. Push, open the PR, review, then merge
 
 Because a spec only reaches `main` when its feature merges, everything under
 `specs/` in `main` is finished work. In-progress specs live on their branch.
@@ -45,7 +43,7 @@ Nothing needs archiving.
 
 ## Does this need a spec?
 
-Ask: *would I want acceptance criteria written down before the code exists?*
+Ask: _would I want acceptance criteria written down before the code exists?_
 
 A bug with an obvious fix does not need one — the failing test says everything
 a spec would. A change to user-visible behaviour usually does.
@@ -71,9 +69,8 @@ the same standard.
 ([testing conventions](../docs/dev/testing-conventions.md#ui-tests)).
 Choose it only for a criterion about the window that the VS Code API can't
 check: a webview's content, what completion or hover draws, a theme, what
-survives a reload. UI tests run outside CI: a pull request runs the ones it
-adds, or all of them if it changes their harness, and the whole set runs
-weekly, and by hand before a release. A
+survives a reload. CI doesn't run UI tests: run the ones a change adds or
+touches, and the whole set before a release. A
 criterion that asks for judgment, such as "findable" or "legible", stays
 `human`.
 

@@ -53,7 +53,7 @@ This dual-environment capability allows us to:
 - **`yarn test:unit-without-specs`**: Runs only `.test.ts` files
 - **`yarn test:e2e`**: Runs all `.spec.ts` files in full VS Code extension host
 - **`yarn test`**: Runs both unit and e2e test suites sequentially
-- **`yarn workspace foam-vscode test:ui [files]`**: Runs `.ui.ts` files in a real VS Code window — see [UI tests](#ui-tests)
+- **`yarn workspace loam-next test:ui [files]`**: Runs `.ui.ts` files in a real VS Code window — see [UI tests](#ui-tests)
 
 ## Mock Environment Migration
 
@@ -159,11 +159,11 @@ test('hovering a wikilink shows the note it links to', async () => {
 Run them from a built checkout (`yarn build`), on a machine with a display. On Linux without one, prefix the command with `xvfb-run`:
 
 ```bash
-yarn workspace foam-vscode test:ui                                   # all of them
-yarn workspace foam-vscode test:ui src/vscode/features/notes/connections.ui.ts
+yarn workspace loam-next test:ui                                   # all of them
+yarn workspace loam-next test:ui src/vscode/features/notes/connections.ui.ts
 ```
 
-UI tests stay out of CI, which is slow enough already. There are two exceptions. A pull request that adds a `.ui.ts` runs the UI tests it adds, and only those. A pull request that changes the harness they share (`src/test/ui/` or `vitest.ui.config.mts`) runs them all. A pull request that changes an existing UI test doesn't run it, so its author does. The [UI tests workflow](../../.github/workflows/ui-tests.yml) runs the whole set weekly against `main`, and by hand before a release.
+UI tests stay out of CI, which is slow enough already. Whoever adds or changes a `.ui.ts`, or the harness they share (`src/test/ui/` or `vitest.ui.config.mts`), runs them, and the whole set runs by hand before a release.
 
 ## Graph Webview (`@foam/graph-view`)
 

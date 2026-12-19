@@ -28,7 +28,7 @@ Guidance for coding agents working in this repository — Claude Code, Codex, Cu
 
 Work that warrants acceptance criteria before code gets a spec in `specs/<slug>/`. `spec.md` is what and why and is reviewer-visible; `plan.md` is how, and a code reviewer must not read it — a reviewer who knows the intended approach checks the code against the plan instead of checking whether it's right. `specs.local/` is the same layout, gitignored, for exploration that hasn't graduated.
 
-`<slug>` is the branch name minus its type prefix (`feature/`, `fix/`, `spike/`), so the active spec is the one matching the current branch. One branch and one PR carry a feature from spec to merge. Labelling an issue `agent:spec` opens that PR; from then on the stages run from `@claude` comments on it (`@claude plan`, `@claude implement`), because once the PR exists it is both the queue entry and the place to say what you want done differently. Not everything needs a spec — a bug whose failing test says it all doesn't. See [specs/README.md](specs/README.md) for the layout and the acceptance-criteria format.
+`<slug>` is the branch name minus its type prefix (`feature/`, `fix/`, `spike/`), so the active spec is the one matching the current branch. One branch and one PR carry a feature from spec to merge; the stages are the `/write-spec`, `/write-plan` and `/implement` skills, run locally. Not everything needs a spec — a bug whose failing test says it all doesn't. See [specs/README.md](specs/README.md) for the layout and the acceptance-criteria format.
 
 **Writing one is a procedure, not a blank page**: [.claude/skills/write-spec/SKILL.md](.claude/skills/write-spec/SKILL.md) has it — classify the work, research before claiming, keep solutions out of the spec, be honest about how each criterion gets verified. Read it whichever agent you are; Claude Code loads it as `/write-spec`.
 
@@ -63,7 +63,7 @@ Lint is oxlint (`yarn lint`; the pre-push hook runs it too). Formatting is Prett
 
 **Never fix a test by weakening a correct expectation.** If the expectation is right, the code is wrong.
 
-`*.test.ts` are unit tests (Vitest, Node). `*.spec.ts` are integration tests needing the VS Code extension host. Both live alongside the code in `src/`. A test is integration if it depends on `vscode`, directly or transitively. A `*.spec.ts` starting with `/* @unit-ready */` can run against the mock `vscode` module — those run in both `test:unit` and `test:e2e`, intentionally. `*.ui.ts` are UI tests that drive a real VS Code window, for `_verify: ui_` criteria; a pull request's checks run only the ones it adds (all of them if it changes the UI test harness), so run any you add or change. Details in `docs/dev/testing-conventions.md`.
+`*.test.ts` are unit tests (Vitest, Node). `*.spec.ts` are integration tests needing the VS Code extension host. Both live alongside the code in `src/`. A test is integration if it depends on `vscode`, directly or transitively. A `*.spec.ts` starting with `/* @unit-ready */` can run against the mock `vscode` module — those run in both `test:unit` and `test:e2e`, intentionally. `*.ui.ts` are UI tests that drive a real VS Code window, for `_verify: ui_` criteria; CI doesn't run them, so run any you add or change. Details in `docs/dev/testing-conventions.md`.
 
 - When a feature has a domain layer and a VS Code adapter, domain behavior (what is detected, which edits are produced) goes in `*.test.ts` and adapter plumbing (diagnostics collection, code actions, editor edits) in `*.spec.ts`. Don't re-assert domain results in the spec.
 - Keep mocking minimal. Never mock anything in `packages/foam-core`. Write code that's testable without mocks; use real I/O in temp directories when needed.
@@ -127,6 +127,6 @@ Written for people new to Foam who may not be technical. Show how to use a featu
 ## Pointers
 
 - Extension settings (`foam.*` namespace): `packages/foam-vscode/package.json`
-- Release process and changeset rules: `docs/dev/releasing-foam.md`
+- Releases: Actions → Release → Run workflow builds, tests and publishes the `.vsix` for the version in `packages/foam-vscode/package.json`. `docs/dev/releasing-foam.md` is Foam's process; its changeset rules still apply
 - Testing details: `docs/dev/testing-conventions.md`
 - GitHub: use `gh`. Reads freely; **never write without being asked**.

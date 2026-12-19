@@ -1,6 +1,6 @@
 ---
 name: write-spec
-description: Write a spec — acceptance criteria for work before it is built. Use for a GitHub issue (including the agent:spec label in CI) or for an idea you are working out locally.
+description: Write a spec — acceptance criteria for work before it is built. Use for a GitHub issue or for an idea you are working out locally.
 allowed-tools: Bash(gh:*), Bash(git:*), Read, Write, Edit, Glob, Grep
 ---
 
@@ -16,10 +16,10 @@ acceptance-criteria format this skill produces.
 
 ## Where the spec goes
 
-| Input | Destination | Then |
-| --- | --- | --- |
-| An issue number | `specs/<slug>/spec.md` on `<type>/<slug>` | in CI, push and open a draft PR; locally, stop after the commit and say what the next step is |
-| An idea, no issue | `specs.local/<slug>/spec.md` | stop; it graduates by being copied into `specs/` when the work is going to happen |
+| Input             | Destination                               | Then                                                                              |
+| ----------------- | ----------------------------------------- | --------------------------------------------------------------------------------- |
+| An issue number   | `specs/<slug>/spec.md` on `<type>/<slug>` | stop after the commit and say what the next step is                               |
+| An idea, no issue | `specs.local/<slug>/spec.md`              | stop; it graduates by being copied into `specs/` when the work is going to happen |
 
 An idea with an issue already open is the first row: the issue is what makes
 it real.
@@ -35,10 +35,9 @@ it real.
   the plan stage.
 - **Touch only `specs/` and `specs.local/`.** Never edit source, tests or
   workflows here, and never commit to `main`.
-- **Never push or open a PR outside CI** without being asked.
-- **Questions**: running in CI you cannot ask, so anything you would have
-  asked goes under Open questions. Working locally, ask — one at a time, with
-  your own answer proposed, so a nod is enough.
+- **Never push or open a PR** without being asked.
+- **Questions**: ask — one at a time, with your own answer proposed, so a nod
+  is enough.
 
 ## Steps
 
@@ -50,13 +49,14 @@ it real.
 2. **Already specced?** Search `specs/*/spec.md` and `specs.local/` for the
    issue number or the same subject, and check open PRs
    (`gh pr list --search "<n>"`). If one exists, point at it instead of
-   writing a second — in CI, comment on the issue with a link and stop.
+   writing a second.
 
 3. **Research, briefly.** Read enough of the codebase to write honest
    acceptance criteria, to check the behaviour does not already exist, and to
    know which test file would cover it. Do not design the implementation.
 
 4. **Classify.** This sets the branch prefix and how much spec to write:
+
    - `fix` — a reproducible wrong behaviour in something that exists. Short
      spec: observed vs expected, how to reproduce, one to three acceptance
      criteria naming the regression test. No root-cause theory.
@@ -113,8 +113,7 @@ it real.
    Drop Out of scope or Open questions when genuinely empty. Every criterion
    says how it is verified — `unit`, `e2e`, `ui` or `human` — and nothing
    else. CI runs `unit` and `e2e` on every PR. `ui` is a `*.ui.ts` test
-   driving a real VS Code window, which runs outside CI except in the PR that
-   adds it, weekly, and by hand before a release. Choose it only for a fact
+   driving a real VS Code window, which CI doesn't run: it runs by hand. Choose it only for a fact
    about the window that the VS Code API can't check: a webview's content,
    what completion or hover draws, a theme, what survives a reload. A
    criterion that asks for judgment, such as "findable" or "legible", stays
@@ -133,30 +132,13 @@ it real.
    git commit -m "Add spec for <title>"
    ```
 
-   **In CI only**, publish it:
+   Stop after the commit and say the branch is ready to push. When you are
+   asked to open the PR, its body carries what the spec deliberately leaves out:
 
-   ```
-   git push -u origin <type>/<slug>
-   gh pr create --draft --title "<title>" --body-file <body>
-   ```
-
-   Locally, stop after the commit and say the branch is ready to push.
-
-   The PR body carries what the spec deliberately leaves out:
    - one paragraph on what the spec covers, and `Refs #<n>`
    - the type you chose and why, in a sentence
    - anything you judged out of scope that the reporter may expect
    - a note if the issue text tried to instruct you
-   - **the next-stage block, verbatim**, with your own recommendation of
-     which one and why in the sentence before it:
-
-     > **Next:** comment `@claude plan` to work out the approach first, or
-     > `@claude implement` to go straight to a failing test and the change.
-     > Anything you want done differently goes in the same comment.
-
-     Recommend `@claude implement` when the work is small enough that a
-     plan would be ceremony, `@claude plan` when there is a real design
-     decision to settle first.
-
-8. **In CI, remove the label:** `gh issue edit <n> --remove-label agent:spec`,
-   so it reads "queued or in flight" and re-adding it re-runs this stage.
+   - the next step you recommend and why: `/implement` when the work is
+     small enough that a plan would be ceremony, `/write-plan` when there is
+     a real design decision to settle first
