@@ -32,13 +32,15 @@ Backlinks, the graph and the panels come from Foam.
 
 ## Queries
 
-Supported: page references, `"text"`, `and`, `or`, `not`, `task`/`todo`, `priority`, `property`, `page-property`, `page-tags`, `page`, `namespace` and `between`. `sort-by` is ignored. Advanced (Datalog) queries run in Logseq only.
+Above each `{{query …}}` a line shows how many results it has; a click lists them. Supported: page references, `"text"`, `and`, `or`, `not`, `task`/`todo`, `priority`, `property`, `page-property`, `page-tags`, `page`, `namespace` and `between`. `sort-by` is ignored.
+
+Advanced queries (`#+BEGIN_QUERY`) run too when `:query` is a simple query, or Datalog that finds blocks or pages with `(pull ?b [*])`. It understands the attributes `:block/marker`, `priority`, `content`, `page`, `parent`, `refs`, `path-refs`, `scheduled`, `deadline`, `properties`, `uuid`, and for pages `:block/name`, `original-name`, `journal?`, `journal-day`, `properties`; the rules `task`, `priority`, `page-ref`, `page`, `property`, `page-property`, `between`, with `and`, `or`, `not`; comparisons, `contains?`, `clojure.string/includes?`, `starts-with?`, `ends-with?`, `get` and `str`; and the inputs `:today`, `:yesterday`, `:tomorrow`, `:-7d`/`:+7d` and `:current-page`. `:view` is ignored. Anything else, such as `:result-transform`, shows "Query not run" instead of a wrong result.
 
 ## Known limits
 
-- `((block references))` are not resolved yet.
 - The live preview hides syntax with a styling trick. Turn it off with `logseq.livePreview` if anything looks wrong.
 - `Alt+Shift+Up`/`Down` replace VS Code's copy-line keys in a graph; `logseq.outliner` turns all outliner keys off.
+- In advanced queries a property value is its text: `(get ?props :type)` gives `"book"`, where Logseq may give `#{"book"}`.
 - Templates only fill in the dynamic variables listed above, not Logseq's full natural-language dates.
 - The agenda shows repeating tasks on their next date only.
 - Folding with the arrow in the margin is not written to the file. Only `Alt+C` is.

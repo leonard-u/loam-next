@@ -88,7 +88,7 @@ const valueOf = (node: Node | undefined, operator: string): string => {
 };
 
 /** Whether a property's value is, or lists, `expected` */
-function propertyHas(value: string | undefined, expected?: string): boolean {
+export function propertyHas(value: string | undefined, expected?: string): boolean {
   if (value === undefined) {
     return false;
   }
@@ -103,7 +103,7 @@ function propertyHas(value: string | undefined, expected?: string): boolean {
   );
 }
 
-function dateOf(value: string, ctx: QueryContext): Date {
+export function dateOf(value: string, ctx: QueryContext): Date {
   const { today } = ctx;
   const at = (days: number) =>
     new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
@@ -330,7 +330,7 @@ export function runQuery<P extends LogseqPage>(
 }
 
 /** Latest journals first, then the other pages by name */
-function byJournalThenName(
+export function byJournalThenName(
   a: QueryResult<LogseqPage>,
   b: QueryResult<LogseqPage>
 ): number {

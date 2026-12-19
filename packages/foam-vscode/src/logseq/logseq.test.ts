@@ -273,6 +273,31 @@ describe('a Logseq graph', () => {
     index.dispose();
   });
 
+  it('runs advanced queries, and says when it cannot', async () => {
+    const index = new BlockIndex(foam, getLogseqGraph());
+    const { document } = await edit(
+      [
+        '- #+BEGIN_QUERY',
+        '  {:title "Offen"',
+        '   :query [:find (pull ?b [*])',
+        '           :where (task ?b #{"DOING" "NOW"})]}',
+        '  #+END_QUERY',
+        '- #+BEGIN_QUERY',
+        '  {:query (task TODO) :result-transform (fn [r] r)}',
+        '  #+END_QUERY',
+      ].join('\n'),
+      0
+    );
+    const lenses = await new QueryLensProvider(index).provideCodeLenses(
+      document
+    );
+    expect(lenses.map(l => [l.range.start.line, l.command.title])).toEqual([
+      [0, '$(search) 2 results'],
+      [5, 'Query not run: :result-transform is not supported'],
+    ]);
+    index.dispose();
+  });
+
   it('folds collapsed blocks on opening', async () => {
     const editor = await open('pages/Projekt___Alpha.md');
     executed.length = 0;

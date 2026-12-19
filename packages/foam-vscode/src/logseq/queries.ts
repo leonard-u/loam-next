@@ -1,9 +1,17 @@
 import * as vscode from 'vscode';
-import { UnsupportedQueryError, findQueries, runQuery } from '@foam/core';
-import { toVsCodeUri } from '../vscode/utils/vsc-utils';
+import {
+  LogseqBlock,
+  UnsupportedQueryError,
+  findAdvancedQueries,
+  findQueries,
+  runAdvancedQuery,
+  runQuery,
+} from '@foam/core';
+import { fromVsCodeUri, toVsCodeUri } from '../vscode/utils/vsc-utils';
+import { IndexedPage } from './block-index';
 import { BlockIndex } from './block-index';
 
-/** Shows above each `{{query …}}` how many results it has; a click lists them */
+/** Shows above each query how many results it has; a click lists them */
 export class QueryLensProvider implements vscode.CodeLensProvider {
   private emitter = new vscode.EventEmitter<void>();
   onDidChangeCodeLenses = this.emitter.event;
@@ -16,37 +24,44 @@ export class QueryLensProvider implements vscode.CodeLensProvider {
     document: vscode.TextDocument
   ): Promise<vscode.CodeLens[]> {
     const lenses: vscode.CodeLens[] = [];
-    for (let line = 0; line < document.lineCount; line++) {
-      const { text } = document.lineAt(line);
-      if (/#\+BEGIN_QUERY/i.test(text)) {
+    const lines = document.getText().split(/\r?\n/);
+    const pages = await this.index.getPages();
+    const ctx = this.index.queryContext();
+    const advanced = findAdvancedQueries(lines);
+    lines.forEach((text, line) => {
+      const query = advanced.find(q => q.start === line);
+      if (query) {
+        const here = this.index.pageAt(fromVsCodeUri(document.uri))?.name;
+        const range = new vscode.Range(line, 0, line, text.length);
         lenses.push(
-          new vscode.CodeLens(new vscode.Range(line, 0, line, text.length), {
-            title: 'Advanced queries only run in Logseq',
-            command: '',
-          })
+          new vscode.CodeLens(
+            range,
+            this.command(document, range, () =>
+              runAdvancedQuery(query.text, pages, ctx, here)
+            )
+          )
         );
       }
       for (const { start, end, query } of findQueries(text)) {
         const range = new vscode.Range(line, start, line, end);
         lenses.push(
-          new vscode.CodeLens(range, await this.command(document, range, query))
+          new vscode.CodeLens(
+            range,
+            this.command(document, range, () => runQuery(query, pages, ctx))
+          )
         );
       }
-    }
+    });
     return lenses;
   }
 
-  private async command(
+  private command(
     document: vscode.TextDocument,
     range: vscode.Range,
-    query: string
-  ): Promise<vscode.Command> {
+    run: () => Array<{ page: IndexedPage; block: LogseqBlock | null }>
+  ): vscode.Command {
     try {
-      const results = runQuery(
-        query,
-        await this.index.getPages(),
-        this.index.queryContext()
-      );
+      const results = run();
       if (!results.length) {
         return { title: 'No results', command: '' };
       }
