@@ -9,6 +9,7 @@ import { QueryLensProvider } from './queries';
 import { registerSearch } from './search';
 import { registerTables } from './tables';
 import { registerTimestamp } from './timestamp';
+import { registerPlanning } from './planning';
 import { registerAgenda } from './agenda-view';
 import { registerCalendar } from './calendar-view';
 import { openOrCreatePage, setJournalText } from './journal';
@@ -49,6 +50,7 @@ export default async function activate(
     ...registerOutline(graph),
     ...registerTables(),
     ...registerTimestamp(),
+    ...registerPlanning(),
     ...registerTemplates(foam, graph, index),
     ...registerAgenda(index, graph),
     ...registerCalendar(foam, graph, openJournal),

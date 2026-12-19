@@ -19,7 +19,7 @@ It starts when the folder you open holds `logseq/config.edn`. The journal title 
 | Time | `Ctrl+T` inserts the current time, bold by default. The format is set with `logseq.timestamp.format` |
 | Tables | `Tab` and `Shift+Tab` move between cells and align the table. `Tab` in the last cell adds a row |
 | Templates | **Logseq: Insert Template…** puts in any block marked `template::`, with `<% today %>`, `<% time %>`, `<% current page %>` and the like filled in. New journals start from the template set as `:default-templates {:journals …}` in `config.edn` |
-| Agenda | The **Logseq** sidebar lists open `SCHEDULED:` and `DEADLINE:` blocks: overdue, then by day |
+| Agenda | The **Logseq** sidebar lists open `SCHEDULED:` and `DEADLINE:` blocks: overdue, then by day. **Logseq: Schedule** and **Logseq: Set Deadline** add or change the date of the block at the cursor: today, tomorrow, next Monday, in a week, or typed as `24.12.`, `+3d`, `fri 14:00` |
 | Calendar | A month in the Logseq sidebar. Days with a journal have a dot; a click opens or creates that journal |
 | Namespaces | A tree of all `A/B/C` pages in the Logseq sidebar |
 | Pages | **All Pages** with references and last change, sorted by name, change or references, with orphans and journals as filters. **Linked References** shows the blocks that refer to the open page, with their parents and children |

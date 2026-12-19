@@ -22,6 +22,7 @@ import { indentOrOutdent } from './outliner-keys';
 import { previewRanges, rawLines } from './live-preview';
 import { AllPagesProvider, ReferencesProvider, ago } from './page-views';
 import { insertTemplate, listTemplates } from './templates';
+import { setPlanningAt } from './planning';
 
 const FILES = {
   'logseq/config.edn':
@@ -191,6 +192,16 @@ describe('plugin features in a Logseq graph', () => {
     ]);
     expect(below.selection.active.line).toEqual(4);
     index.dispose();
+  });
+
+  it('sets and removes SCHEDULED and DEADLINE on the block at the cursor', async () => {
+    const editor = await edit('- TODO Kaufen\n\t- TODO Brot', 1);
+    await setPlanningAt(editor, 'SCHEDULED', { date: new Date(2026, 11, 24) });
+    expect(editor.document.getText()).toEqual(
+      '- TODO Kaufen\n\t- TODO Brot\n\t  SCHEDULED: <2026-12-24 Thu>'
+    );
+    await setPlanningAt(editor, 'SCHEDULED', null);
+    expect(editor.document.getText()).toEqual('- TODO Kaufen\n\t- TODO Brot');
   });
 
   it('builds the namespace tree, leaving single pages out', () => {

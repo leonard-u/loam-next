@@ -548,6 +548,14 @@
           "when": "logseq.active && editorLangId == markdown"
         },
         {
+          "command": "logseq.schedule",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
+          "command": "logseq.deadline",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
           "command": "logseq.insert-template",
           "when": "logseq.active && editorLangId == markdown"
         },
@@ -922,6 +930,16 @@
       {
         "command": "logseq.insert-timestamp",
         "title": "Insert Timestamp",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.schedule",
+        "title": "Schedule",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.deadline",
+        "title": "Set Deadline",
         "category": "Logseq"
       },
       {
