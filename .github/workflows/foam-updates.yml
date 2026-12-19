@@ -1,0 +1,41 @@
+name: Foam updates
+
+# Opens an issue when Foam releases a newer extension than the one in
+# FOAM_VERSION, so its fixes can be looked at. See docs/dev/foam-updates.md.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Check for a new Foam release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Open an issue for a newer Foam release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(grep -v '^#' FOAM_VERSION | head -n 1)
+          latest=$(gh api repos/foambubble/foam/tags --paginate --jq '.[].name' | grep '^vscode@' | sort -V | tail -n 1)
+          newest=$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n 1)
+          if [ "$newest" = "$current" ]; then
+            echo "Loam Next is on $current, Foam's newest is $latest."
+            exit 0
+          fi
+          title="Foam $latest is out"
+          if [ "$(gh issue list --state all --search "\"$title\" in:title" --json number --jq length)" != "0" ]; then
+            echo "There is already an issue for $latest."
+            exit 0
+          fi
+          gh issue create --title "$title" --body "Foam released \`$latest\`; Loam Next is based on \`$current\`.
+
+          - Changelog: https://github.com/foambubble/foam/blob/$latest/packages/foam-vscode/CHANGELOG.md
+          - Commits: https://github.com/foambubble/foam/compare/$current...$latest
+
+          Pick the fixes worth bringing over, then bump \`FOAM_VERSION\` and close this issue. How: \`docs/dev/foam-updates.md\`."

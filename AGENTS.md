@@ -129,4 +129,5 @@ Written for people new to Foam who may not be technical. Show how to use a featu
 - Extension settings (`foam.*` namespace): `packages/foam-vscode/package.json`
 - Releases: Actions → Release → Run workflow builds, tests and publishes the `.vsix` for the version in `packages/foam-vscode/package.json`. `docs/dev/releasing-foam.md` is Foam's process; its changeset rules still apply
 - Testing details: `docs/dev/testing-conventions.md`
+- Foam fixes: `FOAM_VERSION` says which Foam release the code is based on; `docs/dev/foam-updates.md` says how to bring newer fixes over
 - GitHub: use `gh`. Reads freely; **never write without being asked**.

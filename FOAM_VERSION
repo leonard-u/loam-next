@@ -1,0 +1,4 @@
+# The Foam release Loam Next started from (foambubble/foam@f72f451).
+# The Foam updates workflow compares it with Foam's newest vscode@ tag.
+# Bump it once a newer Foam release has been gone through.
+vscode@0.51.0
