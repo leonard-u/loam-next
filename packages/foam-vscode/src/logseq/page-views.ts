@@ -157,13 +157,19 @@ export function linkedReferences(
   canonical: (key: string) => string
 ): Array<Extract<RefNode, { kind: 'page' }>> {
   const key = canonical(pageKey(target.name));
+  // Blocks of the page that others refer to with `((id))`
+  const ids = new Set(
+    target.blocks.map(b => b.properties.id?.toLowerCase()).filter(Boolean)
+  );
   const groups: Array<Extract<RefNode, { kind: 'page' }>> = [];
   for (const page of pages) {
     if (page.uri.isEqual(target.uri)) {
       continue;
     }
-    const blocks = page.blocks.filter(b =>
-      [...b.refs].some(r => canonical(r) === key)
+    const blocks = page.blocks.filter(
+      b =>
+        [...b.refs].some(r => canonical(r) === key) ||
+        [...b.blockRefs].some(id => ids.has(id))
     );
     // A block below one that refers already comes along with it
     const top = blocks.filter(b => {

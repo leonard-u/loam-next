@@ -2035,6 +2035,10 @@ export const window = {
     return editor;
   },
 
+  setStatusBarMessage(text: string, timeout?: number): Disposable {
+    return { dispose: () => {} };
+  },
+
   async showInformationMessage(
     message: string,
     ...items: string[]

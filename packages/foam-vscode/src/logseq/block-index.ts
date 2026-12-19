@@ -23,12 +23,17 @@ export interface IndexedPage extends LogseqPage {
  */
 export class BlockIndex {
   private pages = new Map<string, IndexedPage>();
+  private ids = new Map<string, { page: IndexedPage; block: LogseqBlock }>();
   private stale = new Map<string, URI>();
   private started = false;
   private pending: Promise<void> = Promise.resolve();
   private emitter = new Emitter<void>();
+  private refreshed = new Emitter<void>();
   private subscriptions: Array<{ dispose(): void }>;
+  /** Pages were saved; the index catches up the next time it is asked */
   onDidChange = this.emitter.event;
+  /** The index caught up with saved pages */
+  onDidRefresh = this.refreshed.event;
 
   constructor(private foam: Foam, private graph: LogseqGraph) {
     const changed = (resource: Resource) => {
@@ -67,6 +72,29 @@ export class BlockIndex {
         uris.slice(i, i + atOnce).map(uri => this.readPage(uri))
       );
     }
+    if (uris.length) {
+      this.refreshed.fire();
+    }
+  }
+
+  /** The block with `id::` set to `id`, as of the last refresh */
+  findBlock(id: string) {
+    return this.ids.get(id.toLowerCase());
+  }
+
+  /** The page at `uri`, as of the last refresh */
+  pageAt(uri: URI): IndexedPage | undefined {
+    return this.pages.get(uri.path);
+  }
+
+  private forget(path: string) {
+    for (const block of this.pages.get(path)?.blocks ?? []) {
+      const id = block.properties.id?.toLowerCase();
+      if (id && this.ids.get(id)?.page.uri.path === path) {
+        this.ids.delete(id);
+      }
+    }
+    this.pages.delete(path);
   }
 
   private async readPage(uri: URI) {
@@ -74,12 +102,12 @@ export class BlockIndex {
     const text = resource
       ? await this.foam.services.dataStore.read(uri).catch(() => null)
       : null;
+    this.forget(uri.path);
     if (text === null) {
-      this.pages.delete(uri.path);
       return;
     }
     const name = this.graph.pageName(resource);
-    this.pages.set(uri.path, {
+    const page: IndexedPage = {
       uri,
       name,
       keys: new Set([name, ...resource.aliases.map(a => a.title)].map(pageKey)),
@@ -88,7 +116,13 @@ export class BlockIndex {
         parsePageProperties(text).map(p => [p.key, p.value])
       ),
       blocks: parseBlocks(text),
-    });
+    };
+    this.pages.set(uri.path, page);
+    for (const block of page.blocks) {
+      if (block.properties.id) {
+        this.ids.set(block.properties.id.toLowerCase(), { page, block });
+      }
+    }
   }
 
   queryContext(today = new Date()): QueryContext {
@@ -106,6 +140,7 @@ export class BlockIndex {
   dispose() {
     this.subscriptions.forEach(s => s.dispose());
     this.emitter.dispose();
+    this.refreshed.dispose();
   }
 }
 

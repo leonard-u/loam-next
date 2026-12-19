@@ -40,6 +40,8 @@ export interface LogseqBlock {
   properties: Record<string, string>;
   /** Keys of the pages the block itself refers to */
   refs: Set<string>;
+  /** IDs of the blocks it refers to or embeds with `((id))` */
+  blockRefs: Set<string>;
   collapsed: boolean;
   scheduled?: PlanningDate;
   deadline?: PlanningDate;
@@ -78,6 +80,30 @@ function planningOf(
 
 const PRIORITY = /^\[#([A-C])\]\s*/;
 const TAG = /(?:^|[\s,])#([^\s#,[\]"'`]+)/g;
+
+/** A `((id))` reference, or a `{{embed ((id))}}`, in a line */
+export interface BlockRefSpan {
+  id: string;
+  start: number;
+  end: number;
+  embed: boolean;
+}
+
+const BLOCK_REF =
+  /\{\{embed\s+\(\(([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\)\)\s*\}\}|\(\(([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\)\)/gi;
+
+/** The block references in a line, leaving out inline code */
+export function blockRefsIn(line: string): BlockRefSpan[] {
+  const masked = line.replace(/(`+)(?:[^`]|[^`].*?[^`])\1(?!`)/g, m =>
+    ' '.repeat(m.length)
+  );
+  return [...masked.matchAll(BLOCK_REF)].map(m => ({
+    id: (m[1] ?? m[2]).toLowerCase(),
+    start: m.index!,
+    end: m.index! + m[0].length,
+    embed: m[1] !== undefined,
+  }));
+}
 
 /** Where a line's task marker is, or would go */
 export function markerAt(line: string): {
@@ -146,6 +172,7 @@ export function parseBlocks(text: string): LogseqBlock[] {
       content: '',
       properties: {},
       refs: new Set(),
+      blockRefs: new Set(),
       collapsed: false,
       isPageProperties: false,
     };
@@ -240,6 +267,9 @@ export function parseBlocks(text: string): LogseqBlock[] {
     block.content = first;
     block.collapsed = block.properties['collapsed'] === 'true';
     refsOf(prose.join('\n')).forEach(r => block.refs.add(r));
+    prose.forEach(line =>
+      blockRefsIn(line).forEach(r => block.blockRefs.add(r.id))
+    );
   }
 
   const pageProperties = parsePageProperties(text);

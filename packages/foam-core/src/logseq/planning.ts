@@ -1,5 +1,5 @@
 import { PlanningDate, blockAt, parseBlocks } from './blocks';
-import { OutlineEdit } from './outliner';
+import { OutlineEdit, addBodyLine } from './outliner';
 
 export type PlanningKind = 'SCHEDULED' | 'DEADLINE';
 
@@ -110,20 +110,5 @@ export function setPlanning(
       return { start: i - 1, end: i, lines: [lines[i - 1]], cursor: moved };
     }
   }
-  if (!date) {
-    return null;
-  }
-  const bullet = /^([\t ]*)-[\t ]/.exec(lines[block.line]);
-  const indent = bullet
-    ? `${bullet[1]}  `
-    : /^[\t ]*/.exec(lines[block.line])[0];
-  return {
-    start: block.line,
-    end: block.line,
-    lines: [lines[block.line], indent + value],
-    cursor:
-      cursor.line > block.line
-        ? { line: cursor.line + 1, character: cursor.character }
-        : cursor,
-  };
+  return date ? addBodyLine(lines, block, value, cursor) : null;
 }

@@ -1,3 +1,5 @@
+import { blockRefsIn } from './blocks';
+
 /** A part of a line that the live preview shows differently */
 export interface PreviewSpan {
   kind:
@@ -11,7 +13,8 @@ export interface PreviewSpan {
     | 'highlight'
     | 'code'
     | 'heading'
-    | 'property';
+    | 'property'
+    | 'blockref';
   start: number;
   end: number;
 }
@@ -45,6 +48,14 @@ export function previewSpans(line: string): PreviewSpan[] {
       f(m, m.index!);
     }
   };
+
+  for (const ref of blockRefsIn(masked)) {
+    add('blockref', ref.start, ref.end);
+    masked =
+      masked.slice(0, ref.start) +
+      ' '.repeat(ref.end - ref.start) +
+      masked.slice(ref.end);
+  }
 
   const bullet = /^([\t ]*)(-)( +)(#{1,6} +)?/.exec(masked);
   if (bullet) {

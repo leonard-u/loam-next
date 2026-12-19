@@ -12,6 +12,31 @@ export interface OutlineEdit {
 
 const BULLET_LINE = /^([\t ]*)-(?:[\t ]+|$)/;
 
+/**
+ * Puts `text` on a line of its own below the block's first line, indented
+ * like the block's body, the way Logseq writes properties and dates.
+ */
+export function addBodyLine(
+  lines: string[],
+  block: LogseqBlock,
+  text: string,
+  cursor: { line: number; character: number }
+): OutlineEdit {
+  const bullet = /^([\t ]*)-[\t ]/.exec(lines[block.line]);
+  const indent = bullet
+    ? `${bullet[1]}  `
+    : /^[\t ]*/.exec(lines[block.line])[0];
+  return {
+    start: block.line,
+    end: block.line,
+    lines: [lines[block.line], indent + text],
+    cursor:
+      cursor.line > block.line
+        ? { line: cursor.line + 1, character: cursor.character }
+        : cursor,
+  };
+}
+
 /** The indent one level adds: a tab, unless the page indents with spaces */
 export function indentUnit(lines: string[]): string {
   for (const line of lines) {

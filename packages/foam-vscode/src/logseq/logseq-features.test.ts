@@ -23,6 +23,14 @@ import { previewRanges, rawLines } from './live-preview';
 import { AllPagesProvider, ReferencesProvider, ago } from './page-views';
 import { insertTemplate, listTemplates } from './templates';
 import { setPlanningAt } from './planning';
+import {
+  BlockRefCompletionProvider,
+  BlockRefDefinitionProvider,
+  BlockRefHoverProvider,
+  blockRefDecorations,
+  copyBlockRef,
+} from './block-refs';
+import { linkedReferences } from './page-views';
 
 const FILES = {
   'logseq/config.edn':
@@ -59,6 +67,11 @@ describe('plugin features in a Logseq graph', () => {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, text);
   };
+  const remove = (...files: string[]) =>
+    files.forEach(file => {
+      fs.rmSync(path.join(root, ...file.split('/')));
+      foam.workspace.delete(uri(file));
+    });
   const edit = async (text: string, line: number) => {
     const file = `pages/scratch-${scratch++}.md`;
     write(file, text);
@@ -202,6 +215,93 @@ describe('plugin features in a Logseq graph', () => {
     );
     await setPlanningAt(editor, 'SCHEDULED', null);
     expect(editor.document.getText()).toEqual('- TODO Kaufen\n\t- TODO Brot');
+  });
+
+  it('follows ((id)) references to their block', async () => {
+    const id = '6579a1b2-0c3d-4e5f-8a9b-0123456789ab';
+    write('pages/Ziel.md', `- Wichtig\n  id:: ${id}\n\t- Detail`);
+    write('pages/Quelle.md', `- siehe ((${id})) hier`);
+    await foam.workspace.fetchAndSet(uri('pages/Ziel.md'));
+    await foam.workspace.fetchAndSet(uri('pages/Quelle.md'));
+    const index = new BlockIndex(foam, getLogseqGraph());
+    const pages = await index.getPages();
+    const source = await vscode.workspace.openTextDocument(
+      toVsCodeUri(uri('pages/Quelle.md'))
+    );
+    const on = new vscode.Position(0, 12);
+
+    const hover = await new BlockRefHoverProvider(index).provideHover(
+      source,
+      on
+    );
+    expect((hover.contents[0] as vscode.MarkdownString).value).toContain(
+      '- Wichtig\n\t- Detail'
+    );
+    const target = new BlockRefDefinitionProvider(index).provideDefinition(
+      source,
+      on
+    ) as vscode.Location;
+    expect(fromVsCodeUri(target.uri).path).toEqual(uri('pages/Ziel.md').path);
+    expect(target.range.start.line).toEqual(0);
+    expect(
+      new BlockRefHoverProvider(index).provideHover(
+        source,
+        new vscode.Position(0, 2)
+      )
+    ).toBeUndefined();
+
+    const ziel = pages.find(p => p.name === 'Ziel');
+    const refs = linkedReferences(pages, ziel, k => k);
+    expect(refs.map(g => g.page.name)).toEqual(['Quelle']);
+
+    const decorations = blockRefDecorations(
+      index,
+      [
+        `- siehe ((${id})) hier`,
+        `- ((${'0'.repeat(8)}-0000-4000-8000-${'0'.repeat(12)}))`,
+      ],
+      [new vscode.Range(0, 8, 0, 48), new vscode.Range(1, 2, 1, 42)]
+    );
+    expect(decorations.map(d => d.renderOptions.before.contentText)).toEqual([
+      'Wichtig',
+      'Unknown block',
+    ]);
+    index.dispose();
+    remove('pages/Ziel.md', 'pages/Quelle.md');
+  });
+
+  it('completes (( with blocks and gives the picked one an ID', async () => {
+    write('pages/Ohne.md', '- Einkaufsliste schreiben\n- Anderes');
+    await foam.workspace.fetchAndSet(uri('pages/Ohne.md'));
+    const index = new BlockIndex(foam, getLogseqGraph());
+    const editor = await edit('- Notiz ((Einkauf', 0);
+    const list = await new BlockRefCompletionProvider(
+      index
+    ).provideCompletionItems(editor.document, editor.selection.active);
+    const item = list.items.find(i => i.label === 'Einkaufsliste schreiben');
+    expect(item.detail).toEqual('Ohne');
+    const id = (item.insertText as string).replace('))', '');
+    expect(id).toMatch(/^[0-9a-f-]{36}$/);
+    await vscode.commands.executeCommand(
+      item.command.command,
+      ...item.command.arguments
+    );
+    expect(
+      fs.readFileSync(path.join(root, 'pages', 'Ohne.md'), 'utf8')
+    ).toEqual(`- Einkaufsliste schreiben\n  id:: ${id}\n- Anderes`);
+    index.dispose();
+    remove('pages/Ohne.md');
+  });
+
+  it('copies a reference to the block at the cursor', async () => {
+    const editor = await edit('- Eins\n- Zwei', 1);
+    await copyBlockRef(editor);
+    const text = editor.document.getText();
+    const id = /id:: (\S+)/.exec(text)[1];
+    expect(text).toEqual(`- Eins\n- Zwei\n  id:: ${id}`);
+    expect(await vscode.env.clipboard.readText()).toEqual(`((${id}))`);
+    await copyBlockRef(editor);
+    expect(editor.document.getText()).toEqual(text);
   });
 
   it('builds the namespace tree, leaving single pages out', () => {

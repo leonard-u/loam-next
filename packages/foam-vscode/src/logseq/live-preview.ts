@@ -6,6 +6,8 @@ import {
   parseBlocks,
   previewSpans,
 } from '@foam/core';
+import { BlockIndex } from './block-index';
+import { blockRefDecorations } from './block-refs';
 
 type Kind = PreviewSpan['kind'];
 
@@ -60,7 +62,7 @@ export function previewRanges(
   return ranges;
 }
 
-export function registerLivePreview(): vscode.Disposable[] {
+export function registerLivePreview(index: BlockIndex): vscode.Disposable[] {
   const link = new vscode.ThemeColor('textLink.foreground');
   const styles: Record<Kind, vscode.TextEditorDecorationType> = {
     // Hidden from view; the text stays as it is written
@@ -101,6 +103,14 @@ export function registerLivePreview(): vscode.Disposable[] {
     property: vscode.window.createTextEditorDecorationType({
       opacity: '0.6',
     }),
+    // The block's text stands in for `((id))`
+    blockref: vscode.window.createTextEditorDecorationType({
+      textDecoration: 'none; display: none;',
+      before: {
+        color: link,
+        textDecoration: 'underline dotted',
+      },
+    }),
   };
   const enabled = () =>
     vscode.workspace.getConfiguration('logseq').get<boolean>(SETTING, true);
@@ -123,7 +133,11 @@ export function registerLivePreview(): vscode.Disposable[] {
       ? previewRanges(lines, raw)
       : new Map<Kind, vscode.Range[]>();
     for (const kind of Object.keys(styles) as Kind[]) {
-      editor.setDecorations(styles[kind], ranges.get(kind) ?? []);
+      const found = ranges.get(kind) ?? [];
+      editor.setDecorations(
+        styles[kind],
+        kind === 'blockref' ? blockRefDecorations(index, lines, found) : found
+      );
     }
   };
 
@@ -133,6 +147,9 @@ export function registerLivePreview(): vscode.Disposable[] {
     ...Object.values(styles),
     { dispose: () => clearTimeout(timer) },
     vscode.window.onDidChangeActiveTextEditor(e => render(e, true)),
+    index.onDidRefresh(() =>
+      vscode.window.visibleTextEditors.forEach(ed => render(ed, true))
+    ),
     vscode.window.onDidChangeTextEditorSelection(e => render(e.textEditor)),
     vscode.workspace.onDidChangeTextDocument(e => {
       const editor = vscode.window.activeTextEditor;

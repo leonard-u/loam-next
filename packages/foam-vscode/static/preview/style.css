@@ -103,3 +103,19 @@
   padding: 0.25em;
   text-align: center;
 }
+
+.logseq-block-ref {
+  color: var(--vscode-textLink-foreground);
+  text-decoration: underline dotted;
+}
+
+.logseq-embed {
+  border-left: 2px solid var(--vscode-textLink-foreground);
+  padding-left: 0.75em;
+  margin: 0.25em 0;
+}
+
+.logseq-missing,
+.logseq-embed-cycle {
+  color: var(--vscode-editorWarning-foreground);
+}

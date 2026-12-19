@@ -13,3 +13,4 @@ export * from './table';
 export * from './templates';
 export * from './planning';
 export * from './assets';
+export * from './block-refs';

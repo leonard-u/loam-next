@@ -556,6 +556,10 @@
           "when": "logseq.active && editorLangId == markdown"
         },
         {
+          "command": "logseq.copy-block-ref",
+          "when": "logseq.active && editorLangId == markdown"
+        },
+        {
           "command": "logseq.insert-template",
           "when": "logseq.active && editorLangId == markdown"
         },
@@ -625,6 +629,10 @@
         },
         {
           "command": "logseq.outliner.backspace",
+          "when": "false"
+        },
+        {
+          "command": "logseq.block-refs.add-id",
           "when": "false"
         }
       ]
@@ -940,6 +948,11 @@
       {
         "command": "logseq.deadline",
         "title": "Set Deadline",
+        "category": "Logseq"
+      },
+      {
+        "command": "logseq.copy-block-ref",
+        "title": "Copy Block Reference",
         "category": "Logseq"
       },
       {

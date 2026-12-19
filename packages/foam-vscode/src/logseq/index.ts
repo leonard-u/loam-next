@@ -1,3 +1,5 @@
+/*global markdownit:readonly*/
+
 import { ExtensionContext, commands, languages } from 'vscode';
 import { Foam } from '@foam/core';
 import { fromVsCodeUri } from '../vscode/utils/vsc-utils';
@@ -11,6 +13,8 @@ import { registerTables } from './tables';
 import { registerTimestamp } from './timestamp';
 import { registerPlanning } from './planning';
 import { registerAssets } from './assets';
+import { previewLookup, registerBlockRefs } from './block-refs';
+import { markdownItBlockRefs } from './block-refs-markdown-it';
 import { registerAgenda } from './agenda-view';
 import { registerCalendar } from './calendar-view';
 import { openOrCreatePage, setJournalText } from './journal';
@@ -33,6 +37,13 @@ export default async function activate(
     return;
   }
   const index = new BlockIndex(foam, graph);
+  // Kept current, for what needs blocks at once: references, the previews
+  let refresh: ReturnType<typeof setTimeout> | undefined;
+  const catchUp = () => {
+    clearTimeout(refresh);
+    refresh = setTimeout(() => void index.getPages(), 300);
+  };
+  catchUp();
   setJournalText(date => journalText(foam, graph, index, date));
   const openPage = (name: string) =>
     openOrCreatePage(
@@ -41,6 +52,11 @@ export default async function activate(
   const openJournal = (date: Date) => openOrCreatePage(graph.journalUri(date));
   context.subscriptions.push(
     index,
+    index.onDidChange(catchUp),
+    index.onDidRefresh(() =>
+      commands.executeCommand('markdown.preview.refresh')
+    ),
+    { dispose: () => clearTimeout(refresh) },
     ...registerSearch(
       index,
       context.workspaceState,
@@ -53,6 +69,7 @@ export default async function activate(
     ...registerTimestamp(),
     ...registerPlanning(),
     ...registerAssets(graph.root),
+    ...registerBlockRefs(index),
     ...registerTemplates(foam, graph, index),
     ...registerAgenda(index, graph),
     ...registerCalendar(foam, graph, openJournal),
@@ -60,11 +77,15 @@ export default async function activate(
     ...registerPomodoro(),
     ...registerRename(foam, graph),
     ...registerOutliner(),
-    ...registerLivePreview(),
+    ...registerLivePreview(index),
     ...registerPageViews(foam, graph, index, context.workspaceState),
     languages.registerCodeLensProvider(
       { language: 'markdown' },
       new QueryLensProvider(index)
     )
   );
+  const lookup = previewLookup(foam, graph, index);
+  return {
+    extendMarkdownIt: (md: markdownit) => markdownItBlockRefs(md, lookup),
+  };
 }
