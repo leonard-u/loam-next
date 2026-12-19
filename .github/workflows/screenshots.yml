@@ -11,6 +11,7 @@ on:
     paths:
       - '.github/workflows/screenshots.yml'
       - 'packages/foam-vscode/src/logseq/screenshots.ui.ts'
+      - 'packages/foam-vscode/src/test/ui/**'
       - 'packages/foam-vscode/test-data/demo-graph/**'
 
 permissions:

@@ -136,27 +136,21 @@ export class VSCodeWindow {
   }
 
   /**
-   * Foam activates on demand, and VS Code runs a command only once its
-   * extension has finished activating, which for Foam includes loading the
-   * workspace. So Foam is ready when its What's New page opens. The page and
-   * the notice a fresh profile gets are then put away, leaving the window as
-   * it started.
+   * Loam Next activates when the workspace is a Logseq graph, and VS Code
+   * runs one of its commands only once it has finished activating, which
+   * includes loading the workspace. So it is ready when the Logseq search
+   * opens. The search and any notification are then put away, leaving the
+   * window as it started.
    */
   async activateFoam() {
-    await this.runCommand("Foam: Show What's New");
-    const whatsNew = this.page
-      .getByRole('main')
-      .getByRole('tab')
-      .filter({ hasText: 'WHATS_NEW.md' });
-    await whatsNew.waitFor({ timeout: 60_000 });
-    const notice = this.page.getByRole('dialog', {
-      name: /What's new in Foam/,
+    await this.runCommand('Logseq: Search');
+    const search = this.page.getByRole('textbox', {
+      name: /^Search pages and blocks/,
     });
-    await notice.getByRole('button', { name: 'Dismiss' }).click();
-    // clicked, not run from the palette: the page is a webview with focus,
-    // and keys sent to it while it loads are lost
-    await whatsNew.getByRole('button', { name: /^Close/ }).click();
-    await whatsNew.waitFor({ state: 'detached' });
+    await search.waitFor({ timeout: 60_000 });
+    await this.page.keyboard.press('Escape');
+    await search.waitFor({ state: 'hidden' });
+    await this.runCommand('Notifications: Clear All Notifications');
   }
 
   /** Runs a command from the palette, by its title. */
