@@ -79,12 +79,19 @@ test('takes the README screenshots', async () => {
   await vscode.screenshot('journal');
 
   await vscode.runCommand('Logseq: Search Pages and Blocks');
+  await page
+    .getByRole('textbox', { name: /^Search pages and blocks/ })
+    .waitFor();
   await page.keyboard.type('tomato');
   await settle();
   await vscode.screenshot('search');
   await page.keyboard.press('Escape');
 
   await vscode.openFile('Garden.md');
+  await page.keyboard.press('ControlOrMeta+End');
+  // Away from the tab, whose tooltip would show
+  await page.mouse.move(900, 600);
+  await settle();
   await settle();
   await vscode.screenshot('page');
 });
