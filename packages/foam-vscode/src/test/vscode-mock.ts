@@ -756,6 +756,18 @@ export class Diagnostic {
   }
 }
 
+// ===== DocumentDropOrPasteEditKind =====
+
+export class DocumentDropOrPasteEditKind {
+  static readonly Empty = new DocumentDropOrPasteEditKind('');
+  constructor(public readonly value: string) {}
+  append(...parts: string[]): DocumentDropOrPasteEditKind {
+    return new DocumentDropOrPasteEditKind(
+      [this.value, ...parts].filter(Boolean).join('.')
+    );
+  }
+}
+
 // ===== SnippetString =====
 
 export class SnippetString {
@@ -2587,6 +2599,22 @@ export const languages = {
   },
 
   registerDocumentLinkProvider(selector: any, provider: any): Disposable {
+    return { dispose: () => {} };
+  },
+
+  registerDocumentPasteEditProvider(
+    selector: any,
+    provider: any,
+    metadata: any
+  ): Disposable {
+    return { dispose: () => {} };
+  },
+
+  registerDocumentDropEditProvider(
+    selector: any,
+    provider: any,
+    metadata?: any
+  ): Disposable {
     return { dispose: () => {} };
   },
 

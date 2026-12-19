@@ -10,6 +10,7 @@ import { registerSearch } from './search';
 import { registerTables } from './tables';
 import { registerTimestamp } from './timestamp';
 import { registerPlanning } from './planning';
+import { registerAssets } from './assets';
 import { registerAgenda } from './agenda-view';
 import { registerCalendar } from './calendar-view';
 import { openOrCreatePage, setJournalText } from './journal';
@@ -51,6 +52,7 @@ export default async function activate(
     ...registerTables(),
     ...registerTimestamp(),
     ...registerPlanning(),
+    ...registerAssets(graph.root),
     ...registerTemplates(foam, graph, index),
     ...registerAgenda(index, graph),
     ...registerCalendar(foam, graph, openJournal),

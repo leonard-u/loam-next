@@ -1484,6 +1484,16 @@
           "icon": "assets/logseq-views.svg"
         }
       ]
+    },
+    "configurationDefaults": {
+      "[markdown]": {
+        "editor.pasteAs.preferences": [
+          "markdown.link.image.logseq"
+        ],
+        "editor.dropIntoEditor.preferences": [
+          "markdown.link.image.logseq"
+        ]
+      }
     }
   },
   "scripts": {
