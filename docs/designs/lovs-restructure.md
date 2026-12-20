@@ -11,13 +11,16 @@
 Lovs is a VS Code extension for working on a Logseq graph: a folder of Markdown
 pages and journals with a `logseq/config.edn`. Today the code is a copy of Foam
 0.51.0 (a general Markdown notes extension) with a Logseq layer added on top,
-published on GitHub as "Loam Next" 0.4.0. Nobody has installed it yet.
+published on GitHub as "Loam Next" 0.4.0. It has never been in a store; the
+only way to install it is a `.vsix` file from GitHub, and Leonard knows of no
+one but himself who has.
 
 This design turns that into one product called Lovs before the first release on
 the VS Code Marketplace and Open VSX. It removes the Foam features that do not
 fit a Logseq graph, gives every command and setting one name, moves the
 packages to a layout of their own, and replaces Foam's documentation. Features
-that stay keep working as they do in 0.4.0.
+that stay keep working as they do in 0.4.0, apart from the deliberate changes
+listed in G4.
 
 ### Terms
 
@@ -37,15 +40,16 @@ that stay keep working as they do in 0.4.0.
 - **`lovs.active`:** a VS Code context key Lovs sets to true once it has found
   a graph and loaded it, and never sets otherwise; menus, views and keys use it
   to show only in a graph. (Today it is `logseq.active`.)
-- **This session / this sandbox:** where the design is implemented, a cloud
-  sandbox that cannot download VS Code; distinct from a VS Code workspace.
+- **Double answers:** with Foam or Loam also running, two extensions answer
+  the same thing: two completion lists, two hovers, two sets of link
+  warnings, two Alt+D shortcuts.
 
 ## The Problem
 
 The extension is two products in one, and it shows:
 
 - **The palette mixes two names.** It lists 51 "Foam: …" commands next to 34
-  "Logseq: …" commands. Settings are split between 32 `foam.*` and a few
+  "Logseq: …" commands. Settings are split between 32 `foam.*` and 6
   `logseq.*` keys.
 - **Some Foam features do not fit a Logseq graph.** Link reference definitions
   write lines into every page that Logseq shows as stray text. Foam's
@@ -54,17 +58,21 @@ The extension is two products in one, and it shows:
   already show, with rules that do not match Logseq (journal days counted as
   orphans, block references unknown). Foam's lint flags every Logseq page for
   missing a heading.
-- **About half of the `foam.*` settings do nothing in a Logseq graph**, such as
-  link format, new-note folder, file extensions and the daily-note settings,
-  because the Logseq layer decides those things from `config.edn`.
-- **Code paths that never run.** In 8 places Foam features check whether the
-  folder is a Logseq graph and otherwise behave like Foam. The "otherwise"
-  only runs when the `logseq.enable` setting is switched off, which leaves a
-  Foam extension running inside a Logseq graph.
+- **19 of the 32 `foam.*` settings do nothing useful in a Logseq graph**, such
+  as link format, new-note folder, file extensions and the daily-note
+  settings, because the Logseq layer decides those things from `config.edn`
+  (item 15 has the list).
+- **Two behaviours in one extension.** In 13 places (8 checks in feature files,
+  5 branches in `extension.ts`) the code checks whether the folder is a
+  Logseq graph and otherwise behaves like Foam. The Foam side runs when
+  `logseq.enable` is off, and also in any folder that is not a graph, because
+  Foam's Explorer views and some commands have no condition and start the
+  extension there.
 - **The names clash.** "Loam Next" reads as the official successor of Loam, an
   older Logseq extension by CiceroIsBack. Its settings use `loam.*`, so that
   prefix is taken. The Foam command IDs (`foam-vscode.*`) are Foam's.
-- **The repository carries Foam's weight.** Foam's documentation site (121
+- **The repository holds much of Foam that Lovs does not use.** Foam's
+  documentation site (121
   files), its finished feature specs, its npm release tooling (changesets),
   a command-line tool, an MCP server and an agent loop are all built and
   tested in CI without being used.
@@ -77,8 +85,9 @@ extension has users. Before the first release, it breaks nobody.
 - **G1 One name in the palette:** in a Logseq graph, every command of the
   extension appears as "Lovs: …". No "Foam:" or "Logseq:" category remains.
 - **G2 Only settings that do something:** every setting is named `lovs.*`, and
-  each one changes behaviour in a Logseq graph; a test checks that each
-  declared setting is read in code (G11).
+  each one changes behaviour in a Logseq graph. Item 15 checks each one by
+  hand; afterwards a test catches a declared setting that no code reads
+  (G11), which is the part a test can check.
 - **G3 Dropped features are gone:** Foam templates, link reference
   definitions, link-style conversion, the Notes and Orphans views, Smart
   Folders and Foam's `foam-query` blocks (with their JavaScript runner), Go to
@@ -90,47 +99,65 @@ extension has users. Before the first release, it breaks nobody.
 - **G4 Kept features behave as in 0.4.0:** the graph, Connections,
   Placeholders, the automatic link warnings, random note, journal, templates,
   queries, block references, outliner, search, live preview and every other
-  Logseq feature pass their unit, integration and UI tests. The screenshots
-  differ only in names and in the sidebar layout of G10. The fixed values that
-  replace removed settings keep today's behaviour in a graph (item 15).
-  Behaviour that changes on purpose, and nothing else: today's journal opens
-  on start by default; _Create New Note_ creates a Logseq page; the graph is
-  looked for in every workspace folder, not only the first; an unreadable
-  `config.edn` shows an error instead of a log line; next to Foam or Loam,
-  Lovs runs with a notice instead of refusing to start; `ctrl+alt+p` no
-  longer does anything; the journal commands are titled "Open Today's
-  Journal" and "Open Journal for Date"; and the views move into the Lovs
-  sidebar (G10).
-- **G5 No double answers:** when Foam (`foam.foam-vscode`) or Loam
-  (`ciceroisback.loam`) is active in the same workspace, Lovs keeps running and
-  shows a notice naming the extension to disable for this workspace. When they
-  are installed but not active there, Lovs says nothing.
+  Logseq feature pass their unit, integration and UI tests. Tests that a phase
+  rewrites assert the same thing before and after; only names change in them.
+  The fixed values that replace removed settings keep today's behaviour in a
+  graph (item 15). The screenshots differ only by the changes below. These
+  changes are deliberate, and there are no others:
+  - today's journal opens on start by default;
+  - _Create New Note_ asks for a page name and creates a Logseq page;
+  - the graph is looked for in every workspace folder, not only the first,
+    and only that folder is loaded (other folders are ignored);
+  - an unreadable `config.edn` shows an error instead of a log line;
+  - next to Foam or Loam, Lovs runs with a notice instead of refusing to
+    start (G5);
+  - `ctrl+alt+p` no longer does anything;
+  - the journal commands are titled "Open Today's Journal" and "Open Journal
+    for Date";
+  - every view and shortcut, `alt+d`/`alt+h` included, is available once the
+    graph has loaded, not before (G11);
+  - the views move into the Lovs sidebar (G10).
+- **G5 A warning about double answers:** when Foam (`foam.foam-vscode`) or
+  Loam (`ciceroisback.loam`) is enabled in a workspace where Lovs found a
+  graph, Lovs keeps running and shows a notice naming the extension to
+  disable for this workspace, with "Don't show again" for this workspace.
+  Enabled is enough, because their shortcuts and views are there even before
+  they start. Lovs does not prevent double answers itself.
 - **G6 A layout of its own:** the repository has the packages `packages/core`
   (`@lovs/core`), `packages/vscode` (`lovs`) and `packages/graph-view`
   (`@lovs/graph-view`), all marked `private`, and the GitHub repository is
   `leonard-u/lovs`. A committed name map (Foam path or ID → Lovs path or ID)
-  keeps Foam fixes portable. CI, Release and UI-test workflows pass.
-- **G7 Credit where it is due:** both READMEs and the Marketplace page say the
+  lets a script rewrite Foam fixes for the new names and folders. CI, Release
+  and UI-test workflows pass.
+- **G7 Credits:** both READMEs and the Marketplace page say the
   extension is built on Foam by Jani Eväkallio and contributors and inspired
   by Loam by CiceroIsBack. `LICENSE` keeps Foam's notice and adds
   "Copyright 2026 - present leonard-u".
-- **G8 Lovs' own start and news:** a `lovs.*` setting opens today's journal
-  when the graph opens, and after an update a What's New notice shows Lovs'
-  release notes.
+- **G8 Journal on start and What's New:** the setting
+  `lovs.journal.openOnStartup` (default on) opens today's journal when the
+  graph opens, and after an update with new release notes a What's New notice
+  shows them.
 - **G9 Released:** version 0.5.0 is released with the Release workflow and
   published to the VS Code Marketplace and Open VSX, once Leonard has the
-  store accounts (Open Questions).
+  store accounts (Dependencies).
 - **G10 One sidebar:** every view of the extension (Calendar, Agenda, Linked
   References, Connections, Namespaces, All Pages, Tag Explorer, Placeholders)
   is in the Lovs sidebar, whose Activity Bar icon is a single-colour sprout;
-  Calendar, Agenda and Linked References start open, the rest collapsed;
-  search, today's journal, new page and the graph are one click away.
-- **G11 Names stay right:** a unit test fails when a command, setting, view or
-  context key outside `lovs.*` appears in the manifest or code (apart from the
-  guard's extension IDs); when a view, menu entry or keybinding lacks the
-  `lovs.active` condition (entries hidden with `when: false` excepted); when
-  a declared `lovs.*` setting is read nowhere; or when two old names map to
-  one new name in the name map.
+  Calendar, Agenda and Linked References start open, the rest collapsed; the
+  header of each open view has buttons for search, today's journal, new page
+  and the graph.
+- **G11 Names and scope stay right:** a unit test fails when a command,
+  setting, view, context key, webview panel type or stored state key outside
+  `lovs.*` appears in the manifest or code (apart from the notice's extension
+  IDs); when a view, menu entry or keybinding lacks the `lovs.active`
+  condition (entries hidden with `when: false` excepted); when a command has
+  no Command Palette entry (each command needs one, with `lovs.active` or
+  `when: false`, or it shows in every folder); when a declared `lovs.*`
+  setting is read nowhere; or when two old names map to one new name in the
+  name map.
+- **G12 Speed of the Logseq code is measured:** block parsing, the block index,
+  search matching and live preview have benchmarks on generated graphs of
+  several sizes, and CI's 2x gate covers them once they are in its baseline.
 
 ## Non-Goals
 
@@ -141,16 +168,24 @@ extension has users. Before the first release, it breaks nobody.
   references, the journals page, slash commands, favorites, default queries,
   zooming into a block, scheduled tasks on the journal, Copy Block Embed and
   Logseq lint rules come after 0.5.0, each with its own design.
-- **Moving settings over.** Nobody has installed Loam Next, so no code reads
-  old `foam.*` or `logseq.*` settings.
+- **Moving settings over.** No code reads old `foam.*` or `logseq.*` settings:
+  Loam Next has never been in a store (Overview).
 - **Plain Markdown folders.** Lovs only works in Logseq graphs; folders without
-  `logseq/config.edn` are out of scope.
+  `logseq/config.edn` are out of scope, also when they are open next to a
+  graph.
 - **Following Foam by merging.** Fixes from newer Foam releases are brought
   over by hand, as `docs/dev/foam-updates.md` describes.
 - **Logseq features that need more than a text editor:** whiteboards,
   flashcards, PDF highlights, org-mode files and publishing a website.
 
 ## Open Questions
+
+- **Is "Lovs" free on the VS Code Marketplace?** It was not found on Open VSX,
+  npm or GitHub (2026-12-20); the Marketplace search was not checked. Leonard
+  searches it before creating the publisher. Extension IDs include the
+  publisher, so another "Lovs" would only confuse, not block.
+
+## Dependencies
 
 - **Store accounts, Leonard's tasks before release:** a Marketplace publisher
   (its ID replaces the placeholder `loam-next-dev` in the manifest) and an
@@ -163,32 +198,37 @@ extension has users. Before the first release, it breaks nobody.
 
 ### CUJ 1: First start on a graph
 
-- **Given**: VS Code with Lovs installed from the Marketplace, and no Foam or
-  Loam.
+- **Given**: VS Code with Lovs installed (from a store, or from a `.vsix` while
+  0.5.0 is on GitHub only), and no Foam or Loam enabled.
 - **When**: the user opens a folder that holds `logseq/config.edn`.
 - **Then**: today's journal opens (the start setting is on by default), the
   Lovs sidebar shows Calendar, Agenda and Linked References open, and typing
   "Lovs" in the palette lists every command of the extension, with no "Foam:"
-  entries.
+  entries. The What's New notice also appears, because it has not been seen
+  yet.
 
-### CUJ 2: Foam or Loam installed as well
+### CUJ 2: Foam or Loam enabled as well
 
 - **Given**: Lovs and Foam (or Loam) both installed and enabled.
-- **When**: the user opens a Logseq graph, and Foam (or Loam) also activates
-  there, for example because the folder holds a file Foam starts on (one of
-  its `workspaceContains` activation events) or a Foam command or view is
-  used.
+- **When**: the user opens a Logseq graph.
 - **Then**: Lovs runs and shows a notice naming the extension to disable for
-  this workspace, because both would answer completion, hover and link
-  warnings. After disabling it and reloading, CUJ 1 applies.
-- **Given instead**: Foam is installed but does not activate in this folder.
+  this workspace, with "Don't show again". After disabling it and reloading,
+  CUJ 1 applies. After "Don't show again", the notice does not return in this
+  workspace.
+
+### CUJ 2b: Foam disabled for the graph
+
+- **Given**: Foam installed but disabled for this workspace.
+- **When**: the user opens the graph.
 - **Then**: no notice.
 
 ### CUJ 3: Update
 
 - **Given**: Lovs 0.5.0 installed.
 - **When**: a newer version is installed and the user opens a graph.
-- **Then**: a notice says what is new in Lovs and links to its release notes.
+- **Then**: if the release notes (`WHATS_NEW.md`) changed since they were last
+  seen, a notice says what is new in Lovs and links to them. A release
+  without new notes shows nothing.
 
 ## Technical Plan (Architecture)
 
@@ -200,37 +240,44 @@ packages/
                                  + logseq/ (pages, journals, blocks, queries, ...)
   vscode/      lovs              the extension: Foam features that stay
                                  + logseq/ (sidebar views, outliner, preview, ...)
-  graph-view/  @lovs/graph-view  the graph webview (Lit component)
+                                 depends on @lovs/core and @lovs/graph-view
+  graph-view/  @lovs/graph-view  the graph webview (Lit component), bundled
+                                 into the extension; depends on neither
 
 extension start (vscode/src/extension.ts)
   1. find the graph: the first workspace folder holding logseq/config.edn.
-     None -> stop. A config.edn that exists but cannot be read or parsed ->
-     an error notice naming the folder, then stop.
-  2. load the workspace (Foam model with Logseq page naming)
-  3. register features: Foam features that stay + Logseq features
-  4. Foam or Loam active here? -> notice "disable X for this workspace".
-     Checked at the end of start-up and again whenever a Markdown editor
-     becomes active (where double answers would show), until shown once.
+     None -> stop. A config.edn that exists but cannot be read -> an error
+     notice naming the folder, then stop.
+  2. load only that folder (Foam model with Logseq page naming)
+  3. register features: Foam features that stay + Logseq features;
+     set lovs.active
+  4. Foam or Loam enabled? -> notice "disable X for this workspace",
+     unless "Don't show again" was chosen here
 ```
 
 VS Code starts Lovs not only in folders with `logseq/config.edn` but whenever
 one of its commands or views is used. What keeps Lovs out of other folders is
-the `lovs.active` condition on every view, menu entry and keybinding (G11).
+the `lovs.active` condition on every view, menu entry, keybinding and palette
+entry (G11).
 
-The work runs in four phases, in this order. Each step (each numbered item of
-the Detailed Implementation Plan; in phase 1, step 2, each removed feature) is
-one commit on `main`, built and tested locally (`yarn build`, unit tests, lint) before the commit.
-With Leonard's go-ahead, each phase is pushed at its end so CI, the real-VS-Code
-tests and the UI tests run, and the end of each phase is tagged
-(`restructure-phase-1` … `-4`). Removing first means fewer files to rename
-later.
+### How the work runs
+
+Four phases, in this order; removing first leaves less to rename (Alternative
+O). Each phase is a branch `restructure/phase-<n>` cut from `origin/main`.
+Each numbered item of the Detailed Implementation Plan is one commit (in
+phase 1, item 3 to 11 each remove one feature), built and tested locally
+(`yarn build`, unit tests, lint), then pushed to the branch with Leonard's
+go-ahead so CI, the real-VS-Code tests and the UI tests run on it (item 2
+makes the workflows run on these branches). When a phase is green, it lands on
+`main` by rebase and fast-forward, as `AGENTS.md` requires, and is tagged
+`restructure-phase-<n>`.
 
 ### Phase 1: remove what Lovs does not use
 
 1.  **Safety net first.** The UI tests of features that stay (graph,
     Connections, link completion) open folders that are not Logseq graphs.
     Since Loam Next only starts in a graph, they would fail; CI does not run
-    them today (only the screenshot UI test runs), so nobody noticed. They
+    them today (only the screenshot UI test runs). They
     move onto the demo graph in `test-data/demo-graph` and into CI before
     anything is removed, so a removal that breaks a kept feature shows up.
 2.  **Remove features**, one commit each: the feature folder, its registration
@@ -252,18 +299,18 @@ later.
     `lovs.journal.openOnStartup` (default on) replaces
     `foam.openDailyNote.onStartup`.
 6.  **Leftovers:** core code that only the removed packages and features used
-    is deleted with them (items 9 and 11): most of `core/src/commands/`,
-    `core/src/export/` and the CLI's settings reader. Item 16 removes the
-    rest. knip finds the rest; it
-    cannot find these, because core exports them and tests use them. The
-    telemetry service file, already reduced to a stub, goes too.
+    goes with them (items 9 and 11): most of `core/src/commands/`,
+    `core/src/export/` and the CLI's settings reader. An unused-code checker
+    (knip) would not find that code, because core exports it and tests use
+    it. Item 16 then runs knip for whatever else is left unreached, and
+    removes the telemetry service file, already reduced to a stub.
 
-### Phase 2: one name
+### Phase 2: one name, one sidebar, Lovs' own texts
 
 - **Manifest:** `name` lovs, `displayName` Lovs, `description` "Logseq loves VS
   Code", `icon` unchanged. The publisher stays the placeholder until Leonard
   creates the real one.
-- **IDs, mechanically:** every command `foam-vscode.<x>` or `logseq.<x>` becomes
+- **IDs, by rule:** every command `foam-vscode.<x>` or `logseq.<x>` becomes
   `lovs.<x>`; every setting `foam.<x>` or `logseq.<x>` becomes `lovs.<x>`;
   view IDs, the sidebar container (`logseq` becomes `lovs`, titled "Lovs"),
   context keys (`logseq.active` becomes `lovs.active`) and stored state keys
@@ -275,9 +322,11 @@ later.
   to a Foam patch; the file stays for porting Foam fixes.
 - **Code that reads settings** (`getFoamVsCodeConfig` and the Logseq layer's
   own reads) reads the `lovs` section.
-- **Start-up guard becomes a notice:** the hard stop next to Foam goes, since
-  no command clashes after the rename. Instead, when Foam or Loam is active in
-  this workspace, a notice names it (G5).
+- **Start-up guard becomes a notice:** today's hard stop when Foam is installed
+  goes, since no command clashes after the rename. Instead, when Foam or Loam
+  is enabled in this workspace, a notice names it (G5).
+- **Journal commands:** "Open Today's Journal" and "Open Journal for Date",
+  keeping `alt+d`/`alt+h`.
 - **Sidebar (G10):** Connections, Tag Explorer and Placeholders move into the
   Lovs container; order and default visibility as in G10; a single-colour
   Activity Bar icon; buttons for search, today's journal, new page and graph.
@@ -304,15 +353,17 @@ later.
 - `scripts/foam-name-map.json` gains the folder and package rows, and
   `docs/dev/foam-updates.md` gains a recipe: the script rewrites a Foam patch
   through the map (Foam folders to Lovs folders, old names to new), then the
-  patch is applied, reviewed and tested like any fix.
-  The paths in that guide that refer to Foam's own repository stay as they
-  are.
+  patch is applied, reviewed and tested like any fix. A rewritten patch has no
+  common history with Lovs' files, so it applies without three-way merging;
+  a patch that does not apply is ported by hand. The paths in that guide that
+  refer to Foam's own repository stay as they are.
 - Leonard renames the GitHub repository to `lovs` in its settings; GitHub
   redirects the old address. The local remote and every link in the
   repository then use the new address.
 
 ### Phase 4: documentation and tooling
 
+- The Logseq benchmarks of G12, and a new CI baseline for them (item 29b).
 - `docs/user` (Foam's user documentation) is replaced by a short Lovs guide:
   getting started, features, settings. `docs/dev` keeps the testing
   conventions and the Foam-fixes guide, and gets `releasing.md` for the
@@ -320,6 +371,8 @@ later.
 - Foam's feature specs, the changesets setup and the command that drafts
   changesets go. `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and the READMEs
   describe the new layout.
+- A note to Loam's author about Lovs and the credit, which Leonard posts
+  (item 29a).
 - The checks before 0.5.0 (see Verification Plan) run, then 0.5.0 is released
   and published to both stores.
 
@@ -335,36 +388,60 @@ later.
   Foam and be restructured; fixes from Foam are brought over by hand
   (`docs/dev/foam-updates.md`).
 
-### Alternative B: Other names
+### Alternative B: Other names than "Lovs"
 
-- **"Loam Next" with `loam.*`**: Rejected by author: reads as Loam's official
-  successor, and `loam.*` settings clash with Loam's (`loam.graph.style`,
-  `loam.files.ignore`), so one extension's setting stops working when both
-  are installed.
-- **"Loess", "Tilth", "Seedbed", "Rhizome"**: Rejected by author: not liked,
-  or not starting with L.
-- **"Lattice", "Lichen"**: Rejected: already used, by a VS Code extension
-  ("Lattice Engine") and a notes service with an Obsidian plugin (lichen.wiki).
-- **"Yaloam"**: Rejected by author: looks like YAML in lists, and ties the
-  name to Loam again.
-- **"Loavs"**: Rejected by author: reads as "loaves" and is hard to spell.
-- **"Lode"** (Logseq + code): Not chosen by author.
-- **Chosen: "Lovs"** (Logseq + VS Code): starts with L, follows Loam's way of
-  merging two names, not found on Open VSX, npm or GitHub. Its reading as
-  "loves" becomes the tagline.
+The chosen name, "Lovs" (Logseq + VS Code), starts with L as the author
+wanted, merges two names the way Loam does, and reads as "loves", which gives
+the tagline. The others:
+
+- **"Loam Next" with `loam.*`**
+  - **Pros**: Keeps today's name.
+  - **Cons**: Reads as Loam's official successor; `loam.*` settings clash
+    with Loam's (`loam.graph.style`, `loam.files.ignore`).
+  - **Reason for Rejection**: Rejected by author: the clash makes one
+    extension's settings stop working when both are installed.
+- **"Loess"**
+  - **Pros**: Soil name, like Loam, with L.
+  - **Cons**: Not liked by the author.
+  - **Reason for Rejection**: Rejected by author.
+- **"Tilth", "Seedbed", "Rhizome"**
+  - **Pros**: Garden and soil names, like Foam and Loam.
+  - **Cons**: Do not start with L.
+  - **Reason for Rejection**: Rejected by author.
+- **"Lattice", "Lichen"**
+  - **Pros**: L names.
+  - **Cons**: Already used, by a VS Code extension ("Lattice Engine") and a
+    notes service with an Obsidian plugin (lichen.wiki).
+  - **Reason for Rejection**: Rejected by author: confusable with existing
+    products.
+- **"Yaloam"**
+  - **Pros**: Credits Loam in the name.
+  - **Cons**: Looks like YAML in lists; ties the name to Loam again.
+  - **Reason for Rejection**: Rejected by author.
+- **"Loavs"**
+  - **Pros**: Same idea as Lovs.
+  - **Cons**: Reads as "loaves" and is hard to spell.
+  - **Reason for Rejection**: Rejected by author.
+- **"Lode"** (Logseq + code)
+  - **Pros**: Short, a real word.
+  - **Cons**: "Code" is less specific than "VS Code"; "lode" carries no
+    tagline.
+  - **Reason for Rejection**: Rejected by author in favour of Lovs.
 
 ### Alternative C: `lovs.*` IDs but "Logseq:" in the palette
 
 - **Pros**: Users type the word they already know.
-- **Cons**: Looks like an official Logseq extension.
-- **Reason for Rejection**: Rejected by author: one name everywhere.
+- **Cons**: Looks like an official Logseq extension, and IDs and palette would
+  disagree.
+- **Reason for Rejection**: Rejected by author: being mistaken for Logseq's own
+  extension costs more than users typing a new word.
 
 ### Alternative D: Keep a separate Orphans view, made Logseq-aware
 
 - **Pros**: Orphans visible at a glance in the sidebar.
 - **Cons**: A second view for what All Pages' orphan toggle already shows.
-- **Reason for Rejection**: Rejected by author: the toggle in All Pages is
-  enough.
+- **Reason for Rejection**: Rejected by author: one more view in the sidebar
+  costs more than one click on the toggle.
 
 ### Alternative E: Keep link reference definitions (off by default)
 
@@ -387,14 +464,15 @@ later.
 - **Pros**: Lovs could be switched off for one graph with a setting.
 - **Cons**: Switched off, Lovs runs as Foam inside a Logseq graph, which keeps
   the Foam-only branches (8 in feature files, 5 in `extension.ts`) alive.
-- **Reason for Rejection**: Rejected by author: VS Code already disables an
-  extension per workspace.
+- **Reason for Rejection**: Rejected by author: VS Code's "Disable
+  (Workspace)" on the extension does the same for one graph.
 
 ### Alternative H: Read old `foam.*` and `logseq.*` settings during a transition
 
 - **Pros**: Existing settings would keep working.
 - **Cons**: Code that only exists for the transition.
-- **Reason for Rejection**: Rejected by author: nobody has installed Loam Next.
+- **Reason for Rejection**: Rejected by author: Loam Next was never in a store,
+  so there are no settings to carry over.
 
 ### Alternative I: Rename internal classes (`Foam`, `FoamWorkspace`, ...)
 
@@ -416,28 +494,68 @@ later.
 
 ### Alternative K: Refuse to start next to Foam or Loam (today's guard)
 
-- **Pros**: Never two completion lists, hovers or sets of link warnings.
-- **Cons**: After the rename no command clashes; a user who keeps Foam for
-  other folders would have to disable it in every Logseq workspace, even where
-  Foam never runs.
-- **Reason for Rejection**: Rejected by author: a notice, only when Foam or
-  Loam is active in the same workspace, is enough (G5).
+- **Pros**: Never double answers.
+- **Cons**: After the rename no command clashes; Lovs would not work at all
+  until the user disables Foam for the workspace.
+- **Reason for Rejection**: Rejected by author: a notice is enough (G5).
 
-### Alternative L: Leave the sidebar as it is until after 0.5.0
+### Alternative L: Notice only when Foam or Loam is active, not merely enabled
+
+- **Pros**: No notice for users whose Foam never starts in the graph.
+- **Cons**: Foam's shortcuts (`alt+d`, `alt+h`) and Explorer views exist as
+  soon as it is enabled, so the first key press or click can start it, and
+  the notice would come late or not at all.
+- **Reason for Rejection**: Rejected by author after review: warn when
+  enabled, with "Don't show again".
+
+### Alternative M: Load every workspace folder, as today
+
+- **Pros**: Markdown in other open folders can be linked and searched.
+- **Cons**: A code folder's READMEs, or a second graph, show up in All Pages,
+  completion and the graph view; `:hidden` from the graph's `config.edn`
+  applies to folders it does not describe.
+- **Reason for Rejection**: Rejected by author: like Logseq, Lovs works on one
+  graph.
+
+### Alternative N: Leave the sidebar as it is until after 0.5.0
 
 - **Pros**: The restructuring stays rename-and-remove; screenshots would differ
   only in names.
 - **Cons**: The first Marketplace release would show Lovs views split between
   VS Code's Explorer and the Lovs sidebar.
-- **Reason for Rejection**: Rejected by author: one sidebar is part of the
-  first release (G10).
+- **Reason for Rejection**: Rejected by author: a split sidebar on the first
+  public release costs more than the extra phase 2 work and new screenshots.
 
-### Alternative M: Rename first, remove afterwards
+### Alternative O: Rename first, remove afterwards
 
 - **Pros**: The name changes sooner.
 - **Cons**: Files that are removed in the end would be renamed first.
-- **Reason for Rejection**: Rejected by author: removing first leaves less to
-  rename.
+- **Reason for Rejection**: Rejected by author: renaming files that are
+  removed later is wasted work.
+
+---
+
+## Risks and Mitigations
+
+- **The name script changes text it should not:** for example a `foam.` in a
+  comment, a URL or test data. Mitigation: it replaces only exact names from
+  an explicit list, never prefixes; the phase 2 diff is read in full; the
+  name test and all test suites run on the branch before it lands.
+- **A removal breaks a kept feature without a unit test noticing.**
+  Mitigation: the UI tests move onto the demo graph first (phase 1, step 1)
+  and run in CI on every pushed step.
+- **Double answers next to Foam or Loam.** Mitigation: the notice (G5);
+  Lovs does not try to switch the other extension off.
+- **Store tokens leak.** `VSCE_PAT` and `OVSX_PAT` can publish under Leonard's
+  name. Mitigation: they live only as repository secrets, are scoped to
+  publishing, are used only in the Release workflow's publish step, and
+  expire; Leonard renews them.
+- **The name is taken on the Marketplace** (Open Questions). Mitigation:
+  checked before the publisher is created; renaming then costs one more run
+  of the name script.
+- **A user has a graph inside a multi-folder workspace** and expects other
+  folders to be pages. Mitigation: the user guide says only the graph folder
+  is loaded (Alternative M).
 
 ---
 
@@ -451,26 +569,31 @@ later.
   redone on top: for phase 2 by running the name script again (it is
   repeatable), for phase 3 by repeating the moves. `main` is then reset to
   that branch and force-pushed, only with Leonard's go-ahead (nobody else
-  uses the repository). Nothing is released until the checks before 0.5.0
+  uses the repository). Commits made by hand in phase 2 (the sidebar, What's
+  New, credits) are cherry-picked onto the redone phase, not lost. Nothing is released until the checks before 0.5.0
   pass.
-- **Performance:** removing code is not expected to slow anything. The existing
+- **Performance:** removing code only takes work away. The existing
   benchmarks (`yarn bench`, a 2x gate in CI) cover Foam's parsing and graph,
-  but nothing in the Logseq layer; phase 4 adds benchmarks for block parsing,
-  the block index, search matching and live preview on generated graphs of
-  several sizes (item 29b), so later changes are guarded too. How the preview
-  looks is checked by hand once before 0.5.0.
+  but nothing in the Logseq layer; G12 adds that. CI compares only against
+  benchmarks already in its stored baseline, so item 29b also bumps the
+  baseline's version to record the new ones. How the preview looks is checked
+  by hand once before 0.5.0.
 - **Privacy:** the AI part, the only code that talked to a local service
-  (Ollama at `localhost:11434`), goes. Telemetry is already removed.
+  (Ollama at `localhost:11434`), goes. Telemetry sends nothing today; its
+  leftover stub goes too.
+
+---
 
 ### Additional Resources
 
-- `.agent/current-plan.md` (local, not committed): the decisions this design is built from.
-- `docs/dev/foam-updates.md`: how Foam fixes are brought over.
-- Elephant-Goldfish Model, github.com/google/elephant-goldfish-model.
+- [`docs/dev/foam-updates.md`](../dev/foam-updates.md): how Foam fixes are
+  brought over.
+- [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model):
+  the review method used for this design.
 
 ### Future Improvements
 
-- **Sidebar, after 0.5.0 (phase 5):** a badge on the Activity Bar icon with
+- **Sidebar, after 0.5.0:** a badge on the Activity Bar icon with
   the number of overdue and due-today tasks; calendar days with scheduled
   tasks or deadlines marked apart from days that only have a journal; a
   Favorites view (from `:favorites`) and a Recent Pages view.
@@ -504,10 +627,12 @@ to that day's journal) stay, because they already produce Logseq journal links.
 #### 2. `.github/workflows/screenshots.yml` (Modify)
 
 - **Type / Scope**: CI workflow.
-- **Proposed Changes**: rename to `ui-tests.yml`; run all `*.ui.ts`, then
-  commit screenshots as today. Trigger on changes under
-  `vscode/src/**/*.ui.ts`, `vscode/src/test/ui/**` and the demo graph, and by
-  hand. Each phase's last step runs it.
+- **Proposed Changes**: rename to `ui-tests.yml`; run all `*.ui.ts`. Trigger
+  on every push to `restructure/**` branches, on pushes to `main` that change
+  `vscode/src/**/*.ui.ts`, `vscode/src/test/ui/**` or the demo graph, and by
+  hand. Screenshots are committed only on `main`; on other branches they are
+  kept as a workflow artifact.
+- `.github/workflows/ci.yml`: also run on pushes to `restructure/**`.
 
 ### Phase 1, step 2: remove features (one commit per bullet)
 
@@ -643,10 +768,14 @@ to that day's journal) stay, because they already produce Logseq journal links.
 - Drop the `logseq.enable` check.
 - Look at every workspace folder, not only the first; the first one holding
   `logseq/config.edn` is the graph (documented in the user guide).
-- A `config.edn` that exists but cannot be read or parsed shows an error
-  notice naming the folder, instead of only a log line; Lovs then stops.
-- Tests: graph in the second folder found; unreadable config shows the
-  notice.
+- A `config.edn` that exists but cannot be read shows an error notice naming
+  the folder, instead of only a log line; Lovs then stops. (Parsing cannot
+  fail: `parseLogseqConfig` falls back to defaults.)
+- `vscode/src/extension.ts`: the workspace, its file watchers and the parser
+  cache use only the graph folder, not every workspace folder (today l.97–121
+  and l.167).
+- Tests: graph in the second folder found and only it loaded; unreadable
+  config shows the notice.
 - Manifest: setting `logseq.enable`.
 
 #### 14. The files with a Foam branch (Modify)
@@ -720,7 +849,7 @@ to that day's journal) stay, because they already produce Logseq journal links.
   `core/src/services/telemetry*`.
 - A deletion stays only if unit, e2e and UI tests still pass.
 
-### Phase 2: one name
+### Phase 2: one name, one sidebar, Lovs' own texts
 
 #### 17. `scripts/foam-name-map.json`, `scripts/apply-name-map.mjs` (Create)
 
@@ -750,7 +879,8 @@ to that day's journal) stay, because they already produce Logseq journal links.
   `when` of every view, menu entry and keybinding (today Connections, Tag
   Explorer, Placeholders, the `rename-tag` editor menu entry, 24 palette
   entries and the `alt+d`/`alt+h` bindings have none; entries hidden with
-  `when: false` stay without it), `config.logseq.*` in `when` clauses becomes
+  `when: false` stay without it), a `commandPalette` entry for every command
+  (24 have none today and so show in every folder), `config.logseq.*` in `when` clauses becomes
   `config.lovs.*`, view container
   `lovs` titled "Lovs", `activationEvents` `onWebviewPanel:lovs-graph` and
   `workspaceContains:logseq/config.edn`; `repository`, `bugs`, `homepage`
@@ -794,31 +924,30 @@ to that day's journal) stay, because they already produce Logseq journal links.
 
 #### 20. `vscode/src/extension.ts` (Modify)
 
-- The hard stop next to Foam goes. At the end of activation, and again each
-  time a Markdown editor becomes active (where double completion, hover and
-  link warnings would show; Foam or Loam may activate after Lovs), Lovs checks
-  `extensions.getExtension(id)?.isActive` for `foam.foam-vscode` and
-  `ciceroisback.loam`; if one is active, a notice names it and suggests
-  disabling it for this workspace, at most once per session; after that the
-  listener is removed. The comment that
-  justified the old guard goes with it.
+- The hard stop next to Foam goes. At the end of activation, once a graph was
+  found, Lovs checks `extensions.getExtension(id)` for `foam.foam-vscode` and
+  `ciceroisback.loam` (it returns only enabled extensions). If one is there
+  and the workspace state key `lovs.otherExtensionNotice.dismissed` is not
+  set, a notice names it and offers "Don't show again", which sets the key.
+  The comment that justified the old guard goes with it.
 - Output channel "Lovs".
-- Tests: one with a mock extension active (notice shown), one installed but
-  inactive (no notice).
+- Tests: Foam enabled (notice shown), Foam enabled and dismissed (no
+  notice), Foam not returned (no notice).
 
 #### 20a. `vscode/src/names.test.ts` (Create)
 
 - **Type / Scope**: unit test, permanent (G11).
 - **Proposed Changes**: reads `vscode/package.json` and fails when a command,
-  setting, view, view container or context key is outside `lovs.*`; when a
-  command lacks category "Lovs"; when a view, menu entry or keybinding lacks
+  setting, view, view container, context key, webview panel type or stored
+  state key (from the name map) is outside `lovs.*`; when a command lacks
+  category "Lovs" or a `commandPalette` entry; when a view, menu entry or keybinding lacks
   `lovs.active` in its `when` (`when: false` excepted); when a `when` uses
   `config.foam.` or `config.logseq.`; when a menu or keybinding names an
   undeclared command; when a declared `lovs.*` setting is read nowhere in
   `vscode/src` (allowlist for keys built at runtime); and when the name map of
   item 17 maps two old names to one new name. Scans `vscode/src` (excluding
   tests) for `getConfiguration('foam` / `'logseq`, `foam-vscode.` and
-  `config.foam.`, with an allowlist for the guard's extension IDs.
+  `config.foam.`, with an allowlist for the notice's extension IDs.
 
 #### 21. `vscode/WHATS_NEW.md` (Modify), `vscode/.vscodeignore` (Modify)
 
@@ -921,8 +1050,10 @@ lovs`, `lovs-<version>.vsix`, screenshot names `lovs-*.png`.
     index. It imports no `vscode`, so it runs in the extension's existing
     bench setup, which already holds
     `src/vscode/features/preview/foam-markdown-it.bench.ts`.
-- CI's 2x gate covers them from then on. How the preview looks stays a manual
-  check.
+- `.github/workflows/ci.yml`: bump `PERF_CACHE_VERSION`, because CI compares
+  only benchmarks already in its stored baseline and the baseline is reseeded
+  only when that version changes. From then on the 2x gate covers them. How
+  the preview looks stays a manual check.
 
 #### 30. Release (Modify)
 
@@ -936,17 +1067,18 @@ lovs`, `lovs-<version>.vsix`, screenshot names `lovs-*.png`.
 
 - **Compilation/Build**: `yarn build` at the root after every step.
 - **Unit Tests**: `yarn test:unit` (core and extension) after every step.
-- **Static Analysis & Linting**: `yarn lint`, the spelling check (`typos` with `typos.toml`, run in CI), `tsc --noEmit`
-  per package.
+- **Static Analysis & Linting**: `yarn lint`, the spelling check (`typos` with
+  `typos.toml`, run in CI), `tsc --noEmit` per package.
 - **E2E/Integration**: CI's real-VS-Code run (`yarn test:e2e`) and the UI
-  tests (`ui-tests.yml`) at the end of each phase; screenshots differ only in
-  names and, from phase 2, in the sidebar layout of G10.
+  tests (`ui-tests.yml`) on every step pushed to a `restructure/**` branch;
+  screenshots differ only by the changes listed in G4.
 - **Names**: `names.test.ts` (item 20a) passes from phase 2 on and stays.
 - **Benchmarks**: `yarn bench` includes block parsing, live preview, search
   matching and the block index from phase 4 on (item 29b).
-- **Not runnable in this session:** the real-VS-Code and UI tests need a VS
-  Code download, which this sandbox cannot make. They run in CI when a
-  phase is pushed, and on Leonard's machine when he wants them earlier.
+- **Not runnable in the cloud sandbox where this is implemented:** the
+  real-VS-Code and UI tests need a VS Code download, which the sandbox cannot
+  make. They run in CI on each pushed step, and on Leonard's machine when he
+  wants them earlier.
 - **Checks before 0.5.0**:
   - Leonard uses the build on his real graph on Windows (graph committed to
     Git or backed up first): journal, templates, queries, block
@@ -956,6 +1088,8 @@ lovs`, `lovs-<version>.vsix`, screenshot names `lovs-*.png`.
     in the release notes).
   - Keyboard shortcuts: every Lovs default compared with VS Code's own
     defaults on Windows; clashes changed or documented.
+  - "Lovs" searched on the VS Code Marketplace before the publisher is
+    created (Open Questions).
   - Lovs and the Logseq app open on the same graph: a change in either
     appears in the other.
 
