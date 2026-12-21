@@ -1,10 +1,10 @@
-# Loam Next
+# Lovs
 
 Work on a Logseq graph of Markdown files in VS Code: pages and namespaces, journals, tasks, queries, templates, an agenda and calendar, outliner keys and a live preview.
 
-Built on [Foam](https://github.com/foambubble/foam) and a successor in spirit to [Loam](https://github.com/CiceroIsBack/loam). Not affiliated with Logseq, Foam or Loam.
+Built on [Foam](https://github.com/foambubble/foam) by Jani Eväkallio and contributors, and inspired by [Loam](https://github.com/CiceroIsBack/loam) by CiceroIsBack. Not affiliated with Logseq, Foam or Loam.
 
-![A journal with the live preview, the calendar and the agenda](https://raw.githubusercontent.com/leonard-u/loam-next/main/packages/foam-vscode/assets/screenshots/loam-next-journal.png)
+![A journal with the live preview, the calendar and the agenda](https://raw.githubusercontent.com/leonard-u/loam-next/main/packages/foam-vscode/assets/screenshots/lovs-journal.png)
 
 What the extension does, and its limits: [packages/foam-vscode/README.md](packages/foam-vscode/README.md).
 
