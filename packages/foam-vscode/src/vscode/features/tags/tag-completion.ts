@@ -3,7 +3,6 @@ import { Foam } from '@foam/core';
 import { FoamTags } from '@foam/core';
 import { completionAt, withFoldedForm } from '@foam/core';
 import { getFoamDocSelectors } from '../../services/editor';
-import { getLogseqGraph } from '../../../logseq/active-graph';
 
 export default async function activate(
   context: vscode.ExtensionContext,
@@ -19,14 +18,12 @@ export default async function activate(
   );
 }
 
-/** In a Logseq graph, every page and alias can follow a `#` */
+/** Every page and alias can follow a `#` */
 function pageNames(foam: Foam): string[] {
-  return getLogseqGraph()
-    ? foam.workspace
-        .list()
-        .filter(r => r.type === 'note')
-        .flatMap(r => [r.title, ...r.aliases.map(a => a.title)])
-    : [];
+  return foam.workspace
+    .list()
+    .filter(r => r.type === 'note')
+    .flatMap(r => [r.title, ...r.aliases.map(a => a.title)]);
 }
 
 export class TagCompletionProvider
