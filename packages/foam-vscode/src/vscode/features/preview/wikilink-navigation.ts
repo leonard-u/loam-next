@@ -47,8 +47,8 @@ export type LinkResolver = (input: {
 export interface WikilinkNavigationOptions {
   linkResolver: LinkResolver;
   /**
-   * Whether `[[dir]]` falls back to the directory's index file, mirroring
-   * `foam.links.directory.mode`. Defaults to `resolve`.
+   * Whether `[[dir]]` falls back to the directory's index file. Defaults to
+   * `resolve`.
    */
   directoryMode?: 'resolve' | 'disabled';
 }
