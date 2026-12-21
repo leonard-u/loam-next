@@ -109,7 +109,13 @@ export async function openVSCode(
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
 
-  window = new VSCodeWindow(page, screenshotDir, settingsFile, settings);
+  window = new VSCodeWindow(
+    page,
+    workspace,
+    screenshotDir,
+    settingsFile,
+    settings
+  );
   await window.waitForFoamContributions();
   await window.activateFoam();
   return window;
@@ -119,6 +125,8 @@ export class VSCodeWindow {
   constructor(
     /** The workbench page, for anything this class does not wrap. */
     readonly page: Page,
+    /** The workspace folder on disk, to check what the window wrote. */
+    readonly folder: string,
     private readonly screenshotDir: string,
     private readonly settingsFile: string,
     private settings: Record<string, unknown>
