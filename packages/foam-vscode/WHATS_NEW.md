@@ -1,81 +1,25 @@
-# Smart Folders
+# Lovs 0.5.0
 
-## Smart Folders
+Loam Next is now **Lovs**: Logseq loves VS Code.
 
-The new **Smart Folders** panel allows you to use filters to view a subset of your notes.
+## One name, one sidebar
 
-Filters use the same query syntax as `foam-query` blocks.
+- Every command is in the Command Palette under "Lovs", and every setting is under `lovs.*`. Settings written for Loam Next (`foam.*` and `logseq.*`) are no longer read; set them again under `lovs.*`.
+- All views are in the Lovs sidebar: Calendar, Agenda and Linked References open, then Connections, Namespaces, All Pages, Tag Explorer and Placeholders. The header of an open view has buttons for search, today's journal, a new page and the graph.
 
-For example this will create the "Work in Progress" smart folder:
+## Pages and journals
 
-```yaml
-# .foam/queries/work-in-progress.yaml
-name: Work in Progress
-filter:
-  and:
-    - tag: '#wip'
-    - not:
-        tag: '#archive'
-sort: title ASC
-```
+- Today's journal opens when you open a graph. Turn this off with the setting `lovs.journal.openOnStartup`.
+- **Create New Page** asks for a name and creates a Logseq page. Hovering a link to a missing page offers to create it.
+- Renaming a page with F2 or **Rename Page** now moves its file as well.
+- Lovs finds the graph in any folder of a multi-root workspace and loads only that folder.
 
-Queries used for Smart Folders are also exposed in the CLI and via MCP tools.
+## Gone
 
-[Learn more about Smart Folders](https://docs.foam.md/features/smart-folders/)
+Parts of Foam that a Logseq graph does not use: note templates, Smart Folders and Foam queries, link reference definitions, link-style conversion, HTML export, the Lint command, the Notes and Orphans views, Go to Note (use search, `Ctrl+Alt+K`), the AI features, telemetry, and the Foam command-line tool and MCP server.
 
-## Foam CLI
+## Next to Foam or Loam
 
-Foam now ships a command-line interface — interact with your workspace from the terminal without opening VS Code.
+Lovs now runs when Foam or Loam is enabled as well, and says so, because completion, hovers and link warnings would then appear twice. Disable them for the graph's workspace in the Extensions view.
 
-```bash
-# Run without installing
-npx foam-cli <command> [options]
-
-# Or install globally
-npm install -g foam-cli
-foam <command> [options]
-```
-
-[Learn more about the command-line interface](https://docs.foam.md/tools/cli/)
-
-## Graph revamp
-
-The graph view has been significantly improved:
-
-- Redesigned for better UX
-- **Node groups** let you visually cluster notes in a flexible way
-- Added **Graph Views**
-
-[Learn more about the graph view](https://docs.foam.md/features/graph-view/)
-
-## Block references
-
-In case you missed it, some time ago we added full support for referencing and embedding blocks in the editor and the preview.
-
-[Learn more about blocks](https://docs.foam.md/features/block-anchors/)
-
-## Foam Queries
-
-Embed dynamic, auto-updating note lists directly in the Markdown preview using `foam-query` code blocks:
-
-````markdown
-```foam-query
-filter: "#project"
-sort: title ASC
-select: [title, path]
-```
-````
-
-Results render inline as a linked list of matching notes. The query updates automatically as your notes change.
-
-[Learn more about Foam Queries](https://docs.foam.md/features/foam-queries/)
-
-## Footnotes
-
-Foam now supports footnotes with proper rendering and navigation in editor and the Markdown preview.
-
-[Learn more about footnotes](https://docs.foam.md/features/footnotes/)
-
-## Notes Explorer filtering
-
-The Notes Explorer panel now supports filtering, making it easier to navigate large vaults.
+Lovs is built on [Foam](https://github.com/foambubble/foam) and inspired by [Loam](https://github.com/CiceroIsBack/loam).

@@ -54,7 +54,7 @@ export default async function activate(context: ExtensionContext) {
   await context.globalState.update(WHATS_NEW_LAST_SEEN_KEY, contentHash);
 
   const title = parseWhatsNewTitle(content);
-  const message = title ? `What's new in Foam: ${title}` : "What's new in Foam";
+  const message = title ? `What's new in Lovs: ${title}` : "What's new in Lovs";
 
   // Fire-and-forget: the notification must not block extension activation,
   // because activate() is awaited by Promise.all in extension.ts.

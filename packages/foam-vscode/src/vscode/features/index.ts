@@ -8,6 +8,7 @@ import preview from './preview';
 import graphWebview from './graph-webview';
 import lint from './lint';
 import logseq from '../../logseq';
+import whatsNew from './whats-new';
 
 export const features: FoamFeature[] = [
   dailyNotes,
@@ -19,4 +20,5 @@ export const features: FoamFeature[] = [
   graphWebview,
   lint,
   logseq,
+  whatsNew,
 ];
