@@ -33,6 +33,7 @@ test('the controls panel is still hidden after the window is reloaded', async ()
   await new Promise(resolve => setTimeout(resolve, VIEW_STATE_SAVED_MS));
 
   await vscode.reload();
+  await vscode.runCommand('View: Show Explorer');
   await expect
     .poll(
       () => vscode.page.getByRole('treeitem', { name: 'pages' }).isVisible(),
