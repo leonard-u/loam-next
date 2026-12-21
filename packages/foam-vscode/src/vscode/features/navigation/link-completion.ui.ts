@@ -44,12 +44,18 @@ test('hovering a wikilink shows the page it links to', async () => {
   const vscode = await openVSCode({ files: NOTES });
   await vscode.openFile('pages/garden.md');
 
-  await vscode.hoverText('watering');
-
+  // A hover shown before the pages are indexed stays empty, so hover again
+  // until the tooltip comes
+  const tooltip = vscode.page.getByRole('tooltip');
   await expect
-    .poll(() => vscode.page.getByRole('tooltip').innerText(), {
-      ...DRAWN,
-      message: 'the hover shows the linked page',
-    })
+    .poll(
+      async () => {
+        await vscode.page.mouse.move(0, 0);
+        await vscode.hoverText('watering');
+        await tooltip.waitFor({ timeout: 3_000 }).catch(() => undefined);
+        return (await tooltip.isVisible()) ? tooltip.innerText() : '';
+      },
+      { ...DRAWN, timeout: 45_000, message: 'the hover shows the linked page' }
+    )
     .toContain('Water in the morning, at the base of the plant.');
 });
