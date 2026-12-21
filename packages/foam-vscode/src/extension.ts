@@ -19,7 +19,6 @@ import {
   formatMemoryUsage,
   createLogseqParserPlugin,
 } from '@foam/core';
-import { bootstrap } from './core/model/foam';
 import { fromVsCodeUri } from './vscode/utils/vsc-utils';
 
 import { features } from './vscode/features';
@@ -28,11 +27,10 @@ import { VsCodeOutputLogger, exposeLogger } from './vscode/services/logging';
 import { VsCodeFoamConfig } from './vscode/config';
 import { AttachmentResourceProvider } from '@foam/core';
 import { VsCodeWatcher } from './vscode/services/watcher';
-import { createMarkdownParser } from '@foam/core';
+import { bootstrap, createMarkdownParser } from '@foam/core';
 import VsCodeBasedParserCache from './vscode/services/cache';
 import { createMatcherAndDataStore } from './vscode/services/editor';
 import { buildWorkspaceWatchGlob } from './vscode/utils/watch-glob';
-import { OllamaEmbeddingProvider } from './ai/providers/ollama/ollama-provider';
 import { initTelemetry } from './vscode/services/telemetry';
 import { detectLogseqGraph, excludesOf } from './logseq/active-graph';
 
@@ -178,14 +176,6 @@ export async function activate(context: ExtensionContext) {
 
     context.subscriptions.push(markdownProvider, attachmentProvider);
 
-    // Initialize embedding provider
-    const experimentalEnabled = workspace
-      .getConfiguration('foam')
-      .get('experimental');
-    const embeddingProvider = experimentalEnabled
-      ? new OllamaEmbeddingProvider()
-      : undefined;
-
     profiler.start();
     eventLoopMonitor.start();
 
@@ -198,7 +188,6 @@ export async function activate(context: ExtensionContext) {
       providers: [markdownProvider, attachmentProvider],
       naming: graph,
       defaultExtension,
-      embeddingProvider,
     });
 
     // Load the features

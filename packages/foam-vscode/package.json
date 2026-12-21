@@ -80,13 +80,6 @@
           "name": "Placeholders",
           "icon": "$(debug-disconnect)",
           "contextualTitle": "Foam"
-        },
-        {
-          "when": "config.foam.experimental",
-          "id": "foam-vscode.related-notes",
-          "name": "Related Notes (AI)",
-          "icon": "$(sparkle)",
-          "contextualTitle": "Foam"
         }
       ],
       "logseq": [
@@ -131,21 +124,6 @@
       {
         "view": "foam-vscode.placeholders",
         "contents": "No placeholders found for selected resource or workspace."
-      },
-      {
-        "view": "foam-vscode.related-notes",
-        "contents": "Open a note to see related notes.",
-        "when": "config.foam.experimental && foam.relatedNotes.state == 'no-note'"
-      },
-      {
-        "view": "foam-vscode.related-notes",
-        "contents": "Notes haven't been analyzed yet.\n[Analyze Notes](command:foam-vscode.build-embeddings)\nAnalyze your notes to discover similar content.",
-        "when": "config.foam.experimental && foam.relatedNotes.state == 'no-embedding'"
-      },
-      {
-        "view": "foam-vscode.related-notes",
-        "contents": "No similar notes found for the current note.",
-        "when": "config.foam.experimental && foam.relatedNotes.state == 'ready'"
       }
     ],
     "menus": {
@@ -284,14 +262,6 @@
         }
       ],
       "commandPalette": [
-        {
-          "command": "foam-vscode.show-similar-notes",
-          "when": "config.foam.experimental"
-        },
-        {
-          "command": "foam-vscode.build-embeddings",
-          "when": "config.foam.experimental"
-        },
         {
           "command": "foam-vscode.views.connections.show:all-links",
           "when": "false"
@@ -540,14 +510,6 @@
         "command": "foam-vscode.rename-tag",
         "title": "Foam: Rename Tag",
         "icon": "$(edit)"
-      },
-      {
-        "command": "foam-vscode.show-similar-notes",
-        "title": "Foam: Show Similar Notes"
-      },
-      {
-        "command": "foam-vscode.build-embeddings",
-        "title": "Foam: Build Embeddings Index"
       },
       {
         "command": "foam-vscode.views.connections.show:backlinks",
@@ -814,11 +776,6 @@
     "configuration": {
       "title": "Foam",
       "properties": {
-        "foam.experimental": {
-          "type": "boolean",
-          "default": false,
-          "description": "Enable experimental features (AI-powered similar/related notes, export to HTML page). Experimental features may change or be removed at any time."
-        },
         "foam.supportedLanguages": {
           "type": "array",
           "default": [

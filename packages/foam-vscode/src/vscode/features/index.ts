@@ -7,7 +7,6 @@ import tags from './tags';
 import preview from './preview';
 import graphWebview from './graph-webview';
 import lint from './lint';
-import ai from './ai';
 import logseq from '../../logseq';
 
 export const features: FoamFeature[] = [
@@ -19,6 +18,5 @@ export const features: FoamFeature[] = [
   preview,
   graphWebview,
   lint,
-  ai,
   logseq,
 ];

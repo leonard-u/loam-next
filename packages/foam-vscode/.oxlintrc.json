@@ -34,9 +34,7 @@
     },
     {
       "files": [
-        "src/core/**/*.ts",
         "src/lint/**/*.ts",
-        "src/ai/**/*.ts",
         "src/daily-note/**/*.ts"
       ],
       "rules": {

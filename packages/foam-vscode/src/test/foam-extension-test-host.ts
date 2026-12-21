@@ -25,7 +25,6 @@ export async function initializeFoamFeatures(foam: Foam): Promise<void> {
   await notes(context, foamPromise);
   await tags(context, foamPromise);
   await lint(context, foamPromise);
-  // AI features require embeddings which are not available in the mock environment
 
   Logger.info('Foam features initialized in mock environment');
 }

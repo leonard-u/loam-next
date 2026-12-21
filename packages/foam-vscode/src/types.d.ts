@@ -1,6 +1,6 @@
 import { ExtensionContext } from 'vscode';
 import markdownit from 'markdown-it';
-import { Foam } from './core/model/foam';
+import { Foam } from '@foam/core';
 
 /**
  * Optional contributions a feature can return at activation time. The
