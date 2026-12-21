@@ -1353,7 +1353,7 @@ dir: string)` next to it writes the same files to disk, for the manual
     500, 1000 and 2000 lines built by repeating a block with two nested
     children, a task, a property, a tag and a block reference;
   - `packages/core/src/logseq/fuzzy.bench.ts`, group "search all names and
-    blocks [linear]": `fuzzyScore` of the query "gard" against every page
+    blocks [linear]": `fuzzyScore` of the query "garden" against every page
     name and block text, for 500, 1000, 2000 and 4000 pages;
   - `packages/vscode/src/logseq/block-index.bench.ts`, group "block index
     build [linear]": `bootstrap` from `@lovs/core` with `roots: [root]`, the
