@@ -11,6 +11,7 @@ import {
   window,
   workspace,
   WorkspaceEdit,
+  WorkspaceFolder,
   MarkdownString,
 } from 'vscode';
 import { getExcerpt, stripFrontMatter, stripImages } from '@foam/core';
@@ -18,6 +19,7 @@ import { isSome } from '@foam/core';
 import { fromVsCodeUri, toVsCodeUri } from '../utils/vsc-utils';
 import { asAbsoluteUri, FoamWorkspace, URI } from '@foam/core';
 import { getFoamVsCodeConfig } from '../config';
+import { requireLogseqGraph } from '../../logseq/active-graph';
 import {
   GenericDataStore,
   GlobMatcher,
@@ -205,22 +207,15 @@ export function isMdDocument(document: TextDocument): boolean {
   return supportedLanguages.includes(document.languageId);
 }
 
-/**
- * Check if the workspace contains remote or virtual file system folders.
- * @returns True if the workspace contains remote or virtual file system folders, false otherwise.
- */
+/** Whether the graph is on a remote or virtual file system */
 export function isVirtualWorkspace(): boolean {
-  return workspace.workspaceFolders.some(folder => {
-    const scheme = folder.uri.scheme;
-    return scheme === 'vscode-remote' || scheme === 'vscode-vfs';
-  });
+  const scheme = getWorkspaceDefaultScheme();
+  return scheme === 'vscode-remote' || scheme === 'vscode-vfs';
 }
 
+/** The scheme of the graph folder's URIs */
 export function getWorkspaceDefaultScheme(): string {
-  if (workspace.workspaceFolders === undefined) {
-    throw new Error('An open folder or workspace is required');
-  }
-  return workspace.workspaceFolders[0].uri.scheme;
+  return requireLogseqGraph().root.scheme;
 }
 
 export function findSelectionContent(): SelectionInfo | undefined {
@@ -388,22 +383,17 @@ export async function writeFile(uri: URI, content: string): Promise<void> {
   await workspace.fs.writeFile(toVsCodeUri(uri), utf8Encoder.encode(content));
 }
 
-/**
- * Turns a relative URI into an absolute URI for the given workspace.
- * @param uriOrPath the uri or path to evaluate
- * @returns an absolute uri
- */
+/** Turns a path relative to the graph folder into an absolute URI */
 export function asAbsoluteWorkspaceUri(uriOrPath: URI | string): URI {
-  if (workspace.workspaceFolders === undefined) {
-    throw new Error('An open folder or workspace is required');
-  }
-  const folders = workspace.workspaceFolders.map(folder =>
-    fromVsCodeUri(folder.uri)
-  );
-  return asAbsoluteUri(uriOrPath, folders);
+  return asAbsoluteUri(uriOrPath, [requireLogseqGraph().root]);
 }
 
+/**
+ * The matcher and data store for the files in `folders`. A pattern starting
+ * with a folder's name applies to that folder only.
+ */
 export async function createMatcherAndDataStore(
+  folders: readonly WorkspaceFolder[],
   includes: string[],
   excludes: string[]
 ): Promise<{
@@ -414,7 +404,7 @@ export async function createMatcherAndDataStore(
 }> {
   const includePatterns = new Map<string, string[]>();
   const excludePatterns = new Map<string, string[]>();
-  workspace.workspaceFolders.forEach(f => {
+  folders.forEach(f => {
     includePatterns.set(f.name, []);
     excludePatterns.set(f.name, []);
   });
@@ -422,9 +412,7 @@ export async function createMatcherAndDataStore(
   // Process include patterns
   for (const include of includes) {
     const tokens = include.split('/');
-    const matchesFolder = workspace.workspaceFolders.find(
-      f => f.name === tokens[0]
-    );
+    const matchesFolder = folders.find(f => f.name === tokens[0]);
     if (matchesFolder) {
       includePatterns.get(tokens[0]).push(tokens.slice(1).join('/'));
     } else {
@@ -437,9 +425,7 @@ export async function createMatcherAndDataStore(
   // Process exclude patterns
   for (const exclude of excludes) {
     const tokens = exclude.split('/');
-    const matchesFolder = workspace.workspaceFolders.find(
-      f => f.name === tokens[0]
-    );
+    const matchesFolder = folders.find(f => f.name === tokens[0]);
     if (matchesFolder) {
       excludePatterns.get(tokens[0]).push(tokens.slice(1).join('/'));
     } else {
@@ -455,7 +441,7 @@ export async function createMatcherAndDataStore(
     // which is reachable on large vaults with many attachments. See issue #1645.
     const allFiles: Uri[] = [];
 
-    for (const folder of workspace.workspaceFolders) {
+    for (const folder of folders) {
       const folderIncludes = includePatterns.get(folder.name);
       const folderExcludes = excludePatterns.get(folder.name);
       const excludePattern =
@@ -540,7 +526,7 @@ export async function createMatcherAndDataStore(
   // before it has ever been listed — which is what lets a just-moved file be
   // re-indexed without waiting for a workspace rescan. See issue #1696.
   const matcher = new GlobMatcher(
-    workspace.workspaceFolders.map(folder => ({
+    folders.map(folder => ({
       uri: fromVsCodeUri(folder.uri),
       include: includePatterns.get(folder.name),
       exclude: excludePatterns.get(folder.name),

@@ -1,7 +1,8 @@
-import { window, workspace } from 'vscode';
+import { window } from 'vscode';
 import { findSelectionContent, getCurrentEditorDirectory } from './editor';
 import { UserCancelledOperation } from './errors';
 import { VariableProvider } from '@foam/core';
+import { requireLogseqGraph } from '../../logseq/active-graph';
 
 export type { VariableProvider };
 
@@ -32,10 +33,7 @@ export class VsCodeVariableProvider implements VariableProvider {
     try {
       return getCurrentEditorDirectory().path;
     } catch {
-      if (workspace.workspaceFolders?.length > 0) {
-        return workspace.workspaceFolders[0].uri.path;
-      }
-      throw new Error('No workspace is open');
+      return requireLogseqGraph().root.path;
     }
   }
 }

@@ -3,7 +3,7 @@
 import { ExtensionContext, commands, languages } from 'vscode';
 import { Foam } from '@foam/core';
 import { fromVsCodeUri } from '../vscode/utils/vsc-utils';
-import { getLogseqGraph } from './active-graph';
+import { requireLogseqGraph } from './active-graph';
 import { BlockIndex } from './block-index';
 import { registerJournal } from './journal';
 import { registerOutline } from './outline';
@@ -31,11 +31,8 @@ export default async function activate(
   foamPromise: Promise<Foam>
 ) {
   const foam = await foamPromise;
-  const graph = getLogseqGraph();
-  commands.executeCommand('setContext', 'logseq.active', graph !== undefined);
-  if (!graph) {
-    return;
-  }
+  const graph = requireLogseqGraph();
+  commands.executeCommand('setContext', 'logseq.active', true);
   const index = new BlockIndex(foam, graph);
   // Kept current, for what needs blocks at once: references, the previews
   let refresh: ReturnType<typeof setTimeout> | undefined;

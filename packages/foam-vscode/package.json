@@ -1060,11 +1060,6 @@
           "default": false,
           "description": "When clicking a node in the graph, open the markdown preview instead of the source editor."
         },
-        "logseq.enable": {
-          "type": "boolean",
-          "default": true,
-          "description": "Treat a folder that holds logseq/config.edn as a Logseq graph. Reload the window after changing this."
-        },
         "logseq.timestamp.format": {
           "type": "string",
           "default": "**HH:mm**",

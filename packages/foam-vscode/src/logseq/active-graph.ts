@@ -1,6 +1,7 @@
-import { Uri, workspace } from 'vscode';
+import { FileSystemError, Uri, workspace } from 'vscode';
 import { Logger, LogseqGraph, parseLogseqConfig } from '@foam/core';
 import { fromVsCodeUri } from '../vscode/utils/vsc-utils';
+import { findGraphFolder } from './graph-folder';
 
 let active: LogseqGraph | undefined;
 
@@ -23,26 +24,32 @@ export const requireLogseqGraph = (): LogseqGraph => {
 };
 
 /**
- * A folder is a graph when it holds `logseq/config.edn`. Only the first
- * workspace folder is looked at.
+ * The graph in the first workspace folder that holds `logseq/config.edn`.
+ * Throws `UnreadableGraphConfig` when a folder has one that cannot be read.
  */
 export async function detectLogseqGraph(): Promise<LogseqGraph | undefined> {
   active = undefined;
-  const folder = workspace.workspaceFolders?.[0];
-  if (!folder || !workspace.getConfiguration('logseq').get('enable', true)) {
-    return undefined;
-  }
-  try {
-    const config = await workspace.fs.readFile(
-      Uri.joinPath(folder.uri, 'logseq', 'config.edn')
-    );
+  const found = await findGraphFolder(
+    workspace.workspaceFolders ?? [],
+    async folder => {
+      const file = Uri.joinPath(folder.uri, 'logseq', 'config.edn');
+      try {
+        await workspace.fs.stat(file);
+      } catch (e) {
+        if (e instanceof FileSystemError && e.code === 'FileNotFound') {
+          return undefined;
+        }
+        throw e;
+      }
+      return new TextDecoder().decode(await workspace.fs.readFile(file));
+    }
+  );
+  if (found) {
     active = new LogseqGraph(
-      fromVsCodeUri(folder.uri),
-      parseLogseqConfig(new TextDecoder().decode(config))
+      fromVsCodeUri(found.folder.uri),
+      parseLogseqConfig(found.config)
     );
     Logger.info('Logseq graph found', active.config);
-  } catch {
-    Logger.info('No logseq/config.edn, so not treated as a Logseq graph');
   }
   return active;
 }

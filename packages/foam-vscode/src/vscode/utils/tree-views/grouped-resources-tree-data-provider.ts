@@ -82,10 +82,8 @@ export abstract class GroupedResourcesTreeDataProvider extends FolderTreeProvide
   }
 
   valueToPath(value: URI) {
-    const p = vscode.workspace.asRelativePath(
-      value.path,
-      vscode.workspace.workspaceFolders.length > 1
-    );
+    // Only the graph folder is loaded, so its name adds nothing
+    const p = vscode.workspace.asRelativePath(value.path, false);
     if (this.groupBy.get() === 'folder') {
       const { dir, base } = path.parse(p);
       return [dir, base];

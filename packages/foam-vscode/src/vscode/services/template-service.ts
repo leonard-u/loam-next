@@ -1,9 +1,4 @@
-import {
-  QuickPickItem,
-  RelativePattern,
-  window,
-  workspace,
-} from 'vscode';
+import { QuickPickItem, RelativePattern, window, workspace } from 'vscode';
 import { URI } from '@foam/core';
 import {
   findFirstTemplate,

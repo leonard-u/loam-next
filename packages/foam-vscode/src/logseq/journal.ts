@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { Foam, LogseqGraph, URI } from '@foam/core';
 import { fromVsCodeUri, toVsCodeUri } from '../vscode/utils/vsc-utils';
-import { getLogseqGraph } from './active-graph';
+import { requireLogseqGraph } from './active-graph';
 
 type JournalText = (date: Date) => Promise<string | undefined>;
 let journalText: JournalText = async () => undefined;
@@ -22,7 +22,7 @@ export async function openOrCreatePage(uri: URI) {
     await vscode.workspace.fs.stat(target);
   } catch {
     isNew = true;
-    const date = getLogseqGraph()?.journalDate(uri);
+    const date = requireLogseqGraph().journalDate(uri);
     const text = (date && (await journalText(date))) || '- ';
     await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(text));
   }

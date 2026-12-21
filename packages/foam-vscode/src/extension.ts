@@ -8,6 +8,7 @@ import {
   FileType,
   Uri,
   extensions,
+  WorkspaceFolder,
 } from 'vscode';
 import {
   MarkdownResourceProvider,
@@ -17,8 +18,9 @@ import {
   EventLoopMonitor,
   formatMemoryUsage,
   createLogseqParserPlugin,
+  LogseqGraph,
 } from '@foam/core';
-import { fromVsCodeUri } from './vscode/utils/vsc-utils';
+import { toVsCodeUri } from './vscode/utils/vsc-utils';
 
 import { features } from './vscode/features';
 import { FoamFeatureResult } from './types';
@@ -31,6 +33,7 @@ import VsCodeBasedParserCache from './vscode/services/cache';
 import { createMatcherAndDataStore } from './vscode/services/editor';
 import { buildWorkspaceWatchGlob } from './vscode/utils/watch-glob';
 import { detectLogseqGraph, excludesOf } from './logseq/active-graph';
+import { UnreadableGraphConfig } from './logseq/graph-folder';
 
 export async function activate(context: ExtensionContext) {
   const logger = new VsCodeOutputLogger();
@@ -55,26 +58,42 @@ export async function activate(context: ExtensionContext) {
       return;
     }
 
-    // Prepare Foam
+    let graph: LogseqGraph | undefined;
+    try {
+      graph = await detectLogseqGraph();
+    } catch (e) {
+      if (!(e instanceof UnreadableGraphConfig)) {
+        throw e;
+      }
+      const folder = e.folder as WorkspaceFolder;
+      window.showErrorMessage(
+        `Lovs cannot read ${folder.name}/logseq/config.edn: ${e.message}`
+      );
+      return;
+    }
+    if (!graph) {
+      Logger.info('No Logseq graph in this workspace; Lovs stays inactive.');
+      return;
+    }
+    // Only the graph folder is loaded; other workspace folders are ignored
+    const graphFolder = workspace.getWorkspaceFolder(toVsCodeUri(graph.root));
+
     const includes = Config.getFilesInclude();
-    const graph = await detectLogseqGraph();
-    const excludes = [
-      ...Config.getFilesExclude(),
-      ...(graph ? excludesOf(graph) : []),
-    ];
+    const excludes = [...Config.getFilesExclude(), ...excludesOf(graph)];
     const {
       matcher,
       dataStore: rawDataStore,
       includePatterns,
       excludePatterns,
-    } = await createMatcherAndDataStore(includes, excludes);
+    } = await createMatcherAndDataStore([graphFolder], includes, excludes);
 
-    Logger.info('Loading from directories:');
-    for (const folder of workspace.workspaceFolders) {
-      Logger.info('- ' + folder.uri.fsPath);
-      Logger.info('  Include: ' + includePatterns.get(folder.name).join(','));
-      Logger.info('  Exclude: ' + excludePatterns.get(folder.name).join(','));
-    }
+    Logger.info('Loading from ' + graphFolder.uri.fsPath);
+    Logger.info(
+      '  Include: ' + includePatterns.get(graphFolder.name).join(',')
+    );
+    Logger.info(
+      '  Exclude: ' + excludePatterns.get(graphFolder.name).join(',')
+    );
 
     const notesExtensions = Config.getNotesExtensions();
     const defaultExtension = Config.getDefaultNoteExtension();
@@ -87,21 +106,21 @@ export async function activate(context: ExtensionContext) {
       attachmentProvider
     );
     const watcher = new VsCodeWatcher(
-      workspace.workspaceFolders.map(folder =>
+      [
         workspace.createFileSystemWatcher(
-          new RelativePattern(folder.uri, watchGlob)
-        )
-      ),
+          new RelativePattern(graphFolder.uri, watchGlob)
+        ),
+      ],
       workspace.onDidSaveTextDocument,
       {
-        watchers: workspace.workspaceFolders.map(folder =>
+        watchers: [
           workspace.createFileSystemWatcher(
-            new RelativePattern(folder.uri, '**/*'),
+            new RelativePattern(graphFolder.uri, '**/*'),
             false,
             true,
             false
-          )
-        ),
+          ),
+        ],
         listFilesInFolder: async (uri: Uri) => {
           try {
             const stat = await workspace.fs.stat(uri);
@@ -128,28 +147,23 @@ export async function activate(context: ExtensionContext) {
     context.subscriptions.push(parserCache);
     // A change to `markdown.math.enabled` applies from the next activation
     const parser = createMarkdownParser(
-      graph ? [createLogseqParserPlugin(graph)] : [],
+      [createLogseqParserPlugin(graph)],
       parserCache,
       profiler.onParse,
       {
-        variant: graph ? `logseq:1:${JSON.stringify(graph.config)}` : undefined,
+        variant: `logseq:1:${JSON.stringify(graph.config)}`,
         math: workspace
           .getConfiguration('markdown')
           .get<boolean>('math.enabled', true),
       }
     );
 
-    const workspaceRoots =
-      workspace.workspaceFolders?.map(folder => fromVsCodeUri(folder.uri)) ??
-      [];
-
-    // In a graph, `[[A/B]]` is a page name and never a folder
-    const directoryMode = graph ? 'disabled' : Config.getLinksDirectoryMode();
+    // `[[A/B]]` is a page name and never a folder
     const markdownProvider = new MarkdownResourceProvider(
       dataStore,
       parser,
       notesExtensions,
-      directoryMode
+      'disabled'
     );
 
     context.subscriptions.push(markdownProvider, attachmentProvider);
@@ -158,7 +172,7 @@ export async function activate(context: ExtensionContext) {
     eventLoopMonitor.start();
 
     const foamPromise = bootstrap({
-      roots: workspaceRoots,
+      roots: [graph.root],
       matcher,
       watcher,
       dataStore,
@@ -188,7 +202,7 @@ export async function activate(context: ExtensionContext) {
     Logger.info(`Loaded ${resources.length} resources`);
     Logger.info(
       profiler.formatReport({
-        resources: `${resources.length} (${noteCount} notes, ${attachmentCount} attachments) from ${workspace.workspaceFolders.length} folder(s)`,
+        resources: `${resources.length} (${noteCount} notes, ${attachmentCount} attachments) from ${graphFolder.name}`,
         'event loop': eventLoopMonitor.format(),
         memory: formatMemoryUsage(),
       })
@@ -215,7 +229,6 @@ export async function activate(context: ExtensionContext) {
       .map(r => r.value)
       .filter((r): r is FoamFeatureResult => r != null);
 
-
     context.subscriptions.push(
       workspace.onDidChangeConfiguration(e => {
         if (
@@ -223,7 +236,6 @@ export async function activate(context: ExtensionContext) {
             'foam.files.exclude',
             'foam.files.include',
             'foam.files.attachmentExtensions',
-            'foam.files.noteExtensions',
             'foam.files.defaultNoteExtension',
           ].some(setting => e.affectsConfiguration(setting))
         ) {

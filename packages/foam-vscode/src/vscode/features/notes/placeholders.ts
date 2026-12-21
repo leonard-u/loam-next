@@ -16,7 +16,8 @@ import {
   groupRangesByResource,
 } from '../../utils/tree-views/tree-view-utils';
 import { IMatcher } from '@foam/core';
-import { ContextMemento, fromVsCodeUri } from '../../utils/vsc-utils';
+import { ContextMemento, toVsCodeUri } from '../../utils/vsc-utils';
+import { requireLogseqGraph } from '../../../logseq/active-graph';
 import { FoamGraph } from '@foam/core';
 import { URI } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
@@ -34,17 +35,17 @@ export function getPlaceholdersConfig(): GroupedResourcesConfig {
  * applies, `foam.files.include` doesn't — see {@link PlaceholderMatcher}.
  */
 export async function createPlaceholderMatcher(): Promise<IMatcher> {
-  // Only used to split the excludes by workspace folder
+  const root = requireLogseqGraph().root;
+  const folder = vscode.workspace.getWorkspaceFolder(toVsCodeUri(root));
+  // Only used to take the patterns for other folders out of the excludes
   const { excludePatterns } = await createMatcherAndDataStore(
+    [folder],
     [],
     getPlaceholdersConfig().exclude
   );
-  return new PlaceholderMatcher(
-    vscode.workspace.workspaceFolders.map(folder => ({
-      uri: fromVsCodeUri(folder.uri),
-      exclude: excludePatterns.get(folder.name),
-    }))
-  );
+  return new PlaceholderMatcher([
+    { uri: root, exclude: excludePatterns.get(folder.name) },
+  ]);
 }
 
 export default async function activate(
