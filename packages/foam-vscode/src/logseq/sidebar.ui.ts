@@ -52,5 +52,5 @@ test('the Lovs icon opens the sidebar, and its views carry the main buttons', as
       )
       .toBe(true);
   }
-  await vscode.screenshot('lovs-sidebar');
+  await vscode.screenshot('sidebar');
 });

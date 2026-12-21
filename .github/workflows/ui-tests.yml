@@ -43,7 +43,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           for file in packages/foam-vscode/out/ui-test-results/screenshots/*/*.png; do
-            cp "$file" "packages/foam-vscode/assets/screenshots/loam-next-$(basename "$file")"
+            cp "$file" "packages/foam-vscode/assets/screenshots/lovs-$(basename "$file")"
           done
           git add packages/foam-vscode/assets/screenshots
           if git diff --cached --quiet; then

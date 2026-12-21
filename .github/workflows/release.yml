@@ -55,4 +55,4 @@ jobs:
           flags=()
           if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
           gh release create "v$VERSION" "packages/foam-vscode/lovs-$VERSION.vsix" \
-            --target "$GITHUB_SHA" --title "Loam Next $VERSION" --generate-notes "${flags[@]}"
+            --target "$GITHUB_SHA" --title "Lovs $VERSION" --generate-notes "${flags[@]}"
