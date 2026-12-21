@@ -1,15 +1,6 @@
 import { FoamTags } from '../model/tags';
-import { URI } from '../model/uri';
 
 // ─── Return types ─────────────────────────────────────────────────────────────
-
-export interface NoteItem {
-  id: string;
-  uri: URI;
-  title: string;
-  type: string;
-  tags: string[];
-}
 
 export interface TagItem {
   tag: string;

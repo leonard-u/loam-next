@@ -230,9 +230,8 @@ export { FoamError } from './common/errors';
 export type { FoamErrorCode } from './common/errors';
 
 // Commands (high-level workspace operations)
-export { uriToWorkspacePath, getRootUriFor } from './commands/workspace';
 export { listTags } from './commands/list';
-export type { NoteItem, TagItem } from './commands/list';
+export type { TagItem } from './commands/list';
 
 // Logseq
 export * from './logseq';
