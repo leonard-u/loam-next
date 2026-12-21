@@ -281,8 +281,9 @@ commit per feature file), built and tested locally
 (`yarn build`, unit tests, lint), then pushed to the branch with Leonard's
 go-ahead so CI, the real-VS-Code tests and the UI tests run on it (item 2
 makes the workflows run on these branches). When a phase is green, it lands on
-`main` by rebase and fast-forward, as `AGENTS.md` requires, and is tagged
-`restructure-phase-<n>`.
+`main` by rebase and fast-forward, as `AGENTS.md` requires. The last commit
+of each phase is recorded here, to start from if a later phase has to be
+redone: phase 1 ends at `5d797ff`.
 
 ### Phase 1: remove what Lovs does not use
 
@@ -573,7 +574,7 @@ the tagline. The others:
   be reverted on its own. Phase 2's renames and phase 3's moves touch almost
   every file, so after them an earlier step no longer reverts cleanly: fixes go
   forward. If a phase turns out broken as a whole, a branch is cut from the
-  tag of the phase before it, the fix is made there, and the phase's work is
+  last commit of the phase before it, the fix is made there, and the phase's work is
   redone on top: for phase 2 by running the name script again (it is
   repeatable), for phase 3 by repeating the moves. `main` is then reset to
   that branch and force-pushed, only with Leonard's go-ahead (nobody else
