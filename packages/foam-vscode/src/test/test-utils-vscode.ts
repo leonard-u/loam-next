@@ -35,7 +35,11 @@ export function makeFoamMock() {
  * @returns a promise that resolves when the cleanup (and optional wait) is complete
  */
 export const cleanWorkspace = async (timeout = 0) => {
-  const files = await vscode.workspace.findFiles('**', '{.vscode,.keep}');
+  // The graph's logseq/config.edn stays: the extension only runs in a graph
+  const files = await vscode.workspace.findFiles(
+    '**',
+    '{.vscode,.vscode/**,.keep,logseq/**}'
+  );
   await Promise.all(files.map(f => deleteFile(fromVsCodeUri(f))));
   if (timeout > 0) {
     await waitForEmptyFoamWorkspace(timeout);

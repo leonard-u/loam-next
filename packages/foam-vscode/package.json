@@ -1199,7 +1199,7 @@
     "build:webview": "yarn workspace @foam/graph-view build:vscode",
     "build": "yarn build:node && yarn build:web",
     "compile": "tsc -p ./",
-    "test-reset-workspace": "rm -rf .test-workspace && mkdir .test-workspace && touch .test-workspace/.keep",
+    "test-reset-workspace": "rm -rf .test-workspace && mkdir -p .test-workspace/logseq && touch .test-workspace/.keep && echo {} > .test-workspace/logseq/config.edn",
     "test-setup": "yarn compile && yarn build && yarn test-reset-workspace",
     "test": "yarn test:unit && yarn test:e2e",
     "test:unit": "yarn test-reset-workspace && vitest run",

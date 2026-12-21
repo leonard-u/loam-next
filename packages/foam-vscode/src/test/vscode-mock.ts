@@ -12,7 +12,11 @@ import { URI } from '@foam/core';
 import { Logger } from '@foam/core';
 import { TextEdit as FoamTextEdit } from '@foam/core';
 import { Foam, bootstrap } from '@foam/core';
-import { createMarkdownParser } from '@foam/core';
+import {
+  createMarkdownParser,
+  createLogseqParserPlugin,
+  LogseqGraph,
+} from '@foam/core';
 import { GenericDataStore, AlwaysIncludeMatcher, IWatcher } from '@foam/core';
 import { MarkdownResourceProvider } from '@foam/core';
 import { EXTENSION_ID, randomString } from './test-utils';
@@ -1688,6 +1692,23 @@ async function collectFilesRecursively(dir: string): Promise<string[]> {
 
 // ===== Foam Commands Lazy Initialization =====
 
+/**
+ * The Logseq graph of the mock workspace, with Logseq's default config. The
+ * extension only runs in a graph, so the mock Foam is built as one.
+ */
+let testGraph: LogseqGraph | null = null;
+
+export function getTestLogseqGraph(): LogseqGraph {
+  const folder = mockState.workspaceFolders[0];
+  if (!folder) {
+    throw new Error('No workspace folder available for the mock graph');
+  }
+  if (!testGraph) {
+    testGraph = new LogseqGraph(fromVsCodeUri(folder.uri));
+  }
+  return testGraph;
+}
+
 class TestFoam {
   private static instance: Foam | null = null;
 
@@ -1740,11 +1761,15 @@ class TestFoam {
 
     // Create services
     const dataStore = new GenericDataStore(listFiles, readFile);
-    const parser = createMarkdownParser();
+    const graph = getTestLogseqGraph();
+    const parser = createMarkdownParser([createLogseqParserPlugin(graph)]);
     const matcher = new AlwaysIncludeMatcher(); // Accept all markdown files
 
-    // Create resource providers
-    const providers = [new MarkdownResourceProvider(dataStore, parser)];
+    // Create resource providers. In a graph `[[A/B]]` is a page name, never a
+    // folder, as in extension.ts.
+    const providers = [
+      new MarkdownResourceProvider(dataStore, parser, ['.md'], 'disabled'),
+    ];
 
     // Create file watcher for automatic workspace updates
     const vsCodeWatcher = workspace.createFileSystemWatcher('**/*');
@@ -1778,6 +1803,7 @@ class TestFoam {
       dataStore,
       parser,
       providers,
+      naming: graph,
     });
 
     Logger.info('Mock Foam instance created with file watcher');

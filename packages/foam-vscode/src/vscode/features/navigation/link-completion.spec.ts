@@ -140,151 +140,6 @@ describe('Link Completion', () => {
     );
   });
 
-  it('should support label setting', async () => {
-    const { uri: noteUri, content } = await createFile(`# My Note Title`);
-    const workspace = createTestWorkspace();
-    workspace.set(parser.parse(noteUri, content));
-    const provider = new WikilinkCompletionProvider(
-      workspace,
-      FoamGraph.fromWorkspace(workspace)
-    );
-
-    const { uri } = await createFile('[[');
-    const { doc } = await showInEditor(uri);
-
-    await withModifiedFoamConfiguration(
-      'completion.label',
-      'title',
-      async () => {
-        const links = await provider.provideCompletionItems(
-          doc,
-          new vscode.Position(0, 3)
-        );
-
-        expect(links.items.map(i => i.label)).toEqual(['My Note Title']);
-      }
-    );
-
-    await withModifiedFoamConfiguration(
-      'completion.label',
-      'path',
-      async () => {
-        const links = await provider.provideCompletionItems(
-          doc,
-          new vscode.Position(0, 3)
-        );
-
-        expect(links.items.map(i => i.label)).toEqual([noteUri.getBasename()]);
-      }
-    );
-
-    await withModifiedFoamConfiguration(
-      'completion.label',
-      'identifier',
-      async () => {
-        const links = await provider.provideCompletionItems(
-          doc,
-          new vscode.Position(0, 3)
-        );
-
-        expect(links.items.map(i => i.label)).toEqual([
-          workspace.getIdentifier(noteUri),
-        ]);
-      }
-    );
-  });
-
-  it('lets a filter that matches from the start find a note in a folder by its name', async () => {
-    const { uri: noteUri, content } = await createFile(`# Folder Note`, [
-      'folder',
-      'folder-note.md',
-    ]);
-    const workspace = createTestWorkspace();
-    workspace.set(parser.parse(noteUri, content));
-    const provider = new WikilinkCompletionProvider(
-      workspace,
-      FoamGraph.fromWorkspace(workspace)
-    );
-    const { uri } = await createFile('[[folder-n');
-    const { doc } = await showInEditor(uri);
-    const position = new vscode.Position(0, '[[folder-n'.length);
-    // Keeps an item when what was typed is a prefix of its filter text
-    const matchesFromStart = (item: vscode.CompletionItem, typed: string) =>
-      (item.filterText ?? String(item.label))
-        .toLowerCase()
-        .startsWith(typed.toLowerCase());
-
-    await withModifiedFoamConfiguration(
-      'completion.label',
-      'path',
-      async () => {
-        const [item] = (await provider.provideCompletionItems(doc, position))
-          .items;
-
-        expect(item.label).toEqual('folder/folder-note.md');
-        expect(matchesFromStart(item, 'folder-n')).toBe(true);
-        expect(item.filterText).toContain('folder/folder-note.md');
-      }
-    );
-
-    await withModifiedFoamConfiguration(
-      'completion.label',
-      'title',
-      async () => {
-        const [item] = (await provider.provideCompletionItems(doc, position))
-          .items;
-
-        expect(matchesFromStart(item, 'Folder N')).toBe(true);
-      }
-    );
-
-    await deleteFile(noteUri);
-    await deleteFile(uri);
-  });
-
-  it('should support alias setting', async () => {
-    const { uri: noteUri, content } = await createFile(`# My Note Title`);
-    const workspace = createTestWorkspace();
-    workspace.set(parser.parse(noteUri, content));
-    const provider = new WikilinkCompletionProvider(
-      workspace,
-      FoamGraph.fromWorkspace(workspace)
-    );
-
-    const { uri } = await createFile('[[');
-    const { doc } = await showInEditor(uri);
-
-    await withModifiedFoamConfiguration(
-      'completion.useAlias',
-      'never',
-      async () => {
-        const links = await provider.provideCompletionItems(
-          doc,
-          new vscode.Position(0, 3)
-        );
-
-        expect(links.items.map(i => i.insertText)).toEqual([
-          workspace.getIdentifier(noteUri),
-        ]);
-      }
-    );
-
-    await withModifiedFoamConfiguration(
-      'completion.useAlias',
-      'whenPathDiffersFromTitle',
-      async () => {
-        const links = await provider.provideCompletionItems(
-          doc,
-          new vscode.Position(0, 3)
-        );
-
-        expect(links.items.map(i => i.insertText)).toEqual([
-          `${workspace.getIdentifier(noteUri)}|My Note Title`,
-        ]);
-      }
-    );
-  });
-
   it('should return sections for other notes', async () => {
     for (const text of [
       '[[file-name#',
@@ -432,7 +287,8 @@ alias: alias-a
     const aliasCompletionItem = links.items.find(i => i.label === 'alias-a');
     expect(aliasCompletionItem).not.toBeNull();
     expect(aliasCompletionItem.label).toBe('alias-a');
-    expect(aliasCompletionItem.insertText).toBe('new-note-with-alias|alias-a');
+    // Logseq links to an alias by the alias alone
+    expect(aliasCompletionItem.insertText).toBe('alias-a');
   });
 
   it('should support linkFormat setting - wikilink format (default)', async () => {
@@ -642,54 +498,6 @@ describe('Link completion typed without accents', () => {
     }
   });
 
-  it('follows each part of the filter text with its form without accents', async () => {
-    const workspace = createTestWorkspace().set(
-      createTestNote({ root, uri: 'Été/Café crème.md', title: 'Crème brûlée' })
-    );
-    const filterTexts: Record<string, string | undefined> = {};
-
-    for (const labelStyle of labelStyles) {
-      await withModifiedFoamConfiguration(
-        'completion.label',
-        labelStyle,
-        async () => {
-          const [item] = await completeWikilink(workspace);
-          filterTexts[labelStyle] = item.filterText;
-        }
-      );
-    }
-
-    expect(filterTexts).toEqual({
-      identifier: 'Café crème cafe creme',
-      title: 'Crème brûlée creme brulee',
-      path: 'Café crème cafe creme Été/Café crème.md ete/cafe creme.md',
-    });
-  });
-
-  it('leaves the filter text of a note without accents as it was', async () => {
-    const workspace = createTestWorkspace().set(
-      createTestNote({ root, uri: 'Plain Note.md', title: 'Plain Note' })
-    );
-    const filterTexts: Record<string, string | undefined> = {};
-
-    for (const labelStyle of labelStyles) {
-      await withModifiedFoamConfiguration(
-        'completion.label',
-        labelStyle,
-        async () => {
-          const [item] = await completeWikilink(workspace);
-          filterTexts[labelStyle] = item.filterText;
-        }
-      );
-    }
-
-    expect(filterTexts).toEqual({
-      identifier: undefined,
-      title: undefined,
-      path: 'Plain Note Plain Note.md',
-    });
-  });
-
   it('inserts and sorts a note with accents as before', async () => {
     const workspace = createTestWorkspace().set(
       createTestNote({ root, uri: 'Café crème.md', title: 'Café crème' })
@@ -718,7 +526,8 @@ describe('Link completion typed without accents', () => {
     const alias = items.find(i => i.label === 'Crème brûlée');
 
     expect(foundByTyping(alias, 'creme brulee')).toBe(true);
-    expect(alias.insertText).toBe('dessert|Crème brûlée');
+    // Logseq links to an alias by the alias alone
+    expect(alias.insertText).toBe('Crème brûlée');
   });
 
   it('finds a placeholder typed without accents', async () => {

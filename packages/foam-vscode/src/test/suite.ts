@@ -65,7 +65,7 @@ export async function run(): Promise<void> {
   // Clean test workspace
   if (existsSync(testWorkspace)) {
     for (const entry of readdirSync(testWorkspace)) {
-      if (entry === '.keep') continue;
+      if (entry === '.keep' || entry === 'logseq') continue;
       rmSync(path.join(testWorkspace, entry), { recursive: true, force: true });
     }
   }

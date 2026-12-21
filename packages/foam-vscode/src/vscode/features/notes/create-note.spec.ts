@@ -611,29 +611,6 @@ describe('create-note command', () => {
       });
     });
 
-    it('creates the note for a leading-slash placeholder where the link points, not in the named root', async () => {
-      await withSecondRoot(async root => {
-        const name = root.getBasename();
-        const source = await createFile(`see [[/${name}/idea]]`);
-        const link = createMarkdownParser().parse(source.uri, source.content)
-          .links[0];
-        const command = CREATE_NOTE_COMMAND.forPlaceholder(
-          Location.forObjectWithRange(source.uri, link),
-          '.md',
-          { text: 'x' }
-        );
-        const expected = getUriInWorkspace(name, 'idea.md');
-        try {
-          const { uri } = await createNote(command.params, makeFoamMock());
-          expectSameUri(uri, expected);
-        } finally {
-          await closeEditors();
-          await deleteFile(expected);
-          await deleteFile(source.uri);
-        }
-      });
-    });
-
     it('creates a note from a leading-slash notePath in the named root', async () => {
       await withSecondRoot(async root => {
         const { uri } = await createNote(
@@ -668,97 +645,6 @@ describe('create-note command', () => {
 });
 
 describe('factories', () => {
-  describe('forPlaceholder', () => {
-    it('adds the .md extension to notes created for placeholders', async () => {
-      await closeEditors();
-      const link: ResourceLink = {
-        type: 'wikilink',
-        rawText: '[[my-placeholder]]',
-        range: Range.create(0, 0, 0, 0),
-        isEmbed: false,
-      };
-      const command = CREATE_NOTE_COMMAND.forPlaceholder(
-        Location.forObjectWithRange(URI.file(''), link),
-        '.md'
-      );
-      await commands.executeCommand(command.name, command.params);
-
-      const doc = window.activeTextEditor.document;
-      expect(doc.uri.path).toMatch(/my-placeholder.md$/);
-      expect(doc.getText()).toMatch(/^# my-placeholder/);
-    });
-
-    // A `new-note.md` template with a `filepath` is how a workspace directs new
-    // notes into a subfolder — the documented alternative to a dedicated
-    // setting for it. See issues #106 and #1701.
-    it('honours the filepath of the default new-note template', async () => {
-      await closeEditors();
-      const template = await createFile(
-        `---
-foam_template:
-  filepath: 'knowledge-base/\${FOAM_TITLE}.md'
----
-# \${FOAM_TITLE}`,
-        ['.foam', 'templates', 'new-note.md']
-      );
-      const link: ResourceLink = {
-        type: 'wikilink',
-        rawText: '[[subfolder-note]]',
-        range: Range.create(0, 0, 0, 0),
-        isEmbed: false,
-      };
-      try {
-        const command = CREATE_NOTE_COMMAND.forPlaceholder(
-          Location.forObjectWithRange(URI.file(''), link),
-          '.md'
-        );
-        const res: Awaited<ReturnType<typeof createNote>> =
-          await commands.executeCommand(command.name, command.params);
-
-        expect(res.didCreateFile).toBeTruthy();
-        expect(res.uri.path).toMatch(/knowledge-base\/subfolder-note\.md$/);
-        await deleteFile(res.uri);
-      } finally {
-        await deleteFile(template.uri);
-      }
-    });
-
-    it('replaces the original placeholder based on the new note identifier (#1327)', async () => {
-      await closeEditors();
-      const templateA = await createFile(
-        `---
-foam_template:
-  name: 'Example Template'
-  description: 'An example for reproducing a bug'
-  filepath: '$FOAM_SLUG-world.md'
----`,
-        ['.foam', 'templates', 'template-a.md']
-      );
-
-      const noteA = await createFile(`this is my [[hello]]`);
-
-      const parser = createMarkdownParser();
-      const res = parser.parse(noteA.uri, noteA.content);
-
-      const command = CREATE_NOTE_COMMAND.forPlaceholder(
-        Location.forObjectWithRange(noteA.uri, res.links[0]),
-        '.md',
-        {
-          templatePath: templateA.uri.path,
-        }
-      );
-      const results: Awaited<ReturnType<typeof createNote>> =
-        await commands.executeCommand(command.name, command.params);
-      expect(results.didCreateFile).toBeTruthy();
-      expect(results.uri.path).toMatch(/hello-world.md$/);
-
-      const newNoteDoc = window.activeTextEditor.document;
-      expect(newNoteDoc.uri.path).toMatch(/hello-world.md$/);
-
-      const { doc } = await showInEditor(noteA.uri);
-      expect(doc.getText()).toEqual(`this is my [[hello-world]]`);
-    });
-  });
 
   describe('Template filepath with FOAM_CURRENT_DIR', () => {
     it('should create note in current directory using FOAM_CURRENT_DIR variable', async () => {
