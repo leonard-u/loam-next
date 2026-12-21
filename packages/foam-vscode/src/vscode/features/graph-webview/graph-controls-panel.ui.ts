@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest';
 import { openVSCode } from '../../../test/ui/vscode-window';
 
+// A small Logseq graph: the extension works only in Logseq graphs.
 const NOTES = {
-  'alpha.md': '# Alpha\n\nLinks to [[beta]].\n',
-  'beta.md': '# Beta\n\nLinks back to [[alpha]].\n',
+  'logseq/config.edn': '{}',
+  'pages/alpha.md': '- Links to [[beta]].\n',
+  'pages/beta.md': '- Links back to [[alpha]].\n',
 };
 
 // The webview saves its view state 250 ms after the last change
@@ -33,7 +35,7 @@ test('the controls panel is still hidden after the window is reloaded', async ()
   await vscode.reload();
   await expect
     .poll(
-      () => vscode.page.getByRole('treeitem', { name: 'alpha.md' }).isVisible(),
+      () => vscode.page.getByRole('treeitem', { name: 'pages' }).isVisible(),
       { ...DRAWN, message: 'the reloaded window has the same workspace' }
     )
     .toBe(true);

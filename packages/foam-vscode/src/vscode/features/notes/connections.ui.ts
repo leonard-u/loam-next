@@ -1,18 +1,20 @@
 import { expect, test } from 'vitest';
 import { openVSCode } from '../../../test/ui/vscode-window';
 
+// A small Logseq graph: the extension works only in Logseq graphs.
 const NOTES = {
-  'watering.md': '# Watering\n\nWater in the morning.\n',
-  'tomatoes.md': '# Tomatoes\n\nCurling leaves: check the [[watering]].\n',
-  'courgettes.md': '# Courgettes\n\nNeeds deep [[watering]] once a week.\n',
-  'garlic.md': '# Garlic\n\nPlant single cloves in autumn.\n',
+  'logseq/config.edn': '{}',
+  'pages/watering.md': '- Water in the morning.\n',
+  'pages/tomatoes.md': '- Curling leaves: check the [[watering]].\n',
+  'pages/courgettes.md': '- Needs deep [[watering]] once a week.\n',
+  'pages/garlic.md': '- Plant single cloves in autumn.\n',
 };
 
 const DRAWN = { timeout: 15_000 };
 
-test('the Connections view lists the notes linking to the open note, and opens them', async () => {
+test('the Connections view lists the pages linking to the open page, and opens them', async () => {
   const vscode = await openVSCode({ files: NOTES });
-  await vscode.openFile('watering.md');
+  await vscode.openFile('pages/watering.md');
   await vscode.page.getByRole('button', { name: /^Connections/ }).click();
 
   const connections = vscode.page.getByRole('tree', { name: 'Connections' });
@@ -21,14 +23,14 @@ test('the Connections view lists the notes linking to the open note, and opens t
       .getByRole('treeitem')
       .evaluateAll(items => items.map(i => i.getAttribute('aria-label')));
   await expect
-    .poll(rows, { ...DRAWN, message: 'the linking notes are listed' })
+    .poll(rows, { ...DRAWN, message: 'the linking pages are listed' })
     .toEqual(
       expect.arrayContaining([
-        expect.stringMatching(/^Courgettes/),
-        expect.stringMatching(/^Tomatoes/),
+        expect.stringMatching(/^courgettes/i),
+        expect.stringMatching(/^tomatoes/i),
       ])
     );
-  expect(await rows()).not.toContainEqual(expect.stringMatching(/^Garlic/));
+  expect(await rows()).not.toContainEqual(expect.stringMatching(/^garlic/i));
 
   await connections
     .getByRole('treeitem', { name: /check the \[\[watering\]\]/ })
@@ -41,7 +43,7 @@ test('the Connections view lists the notes linking to the open note, and opens t
           .getByRole('main')
           .getByRole('tab', { name: /^tomatoes\.md/ })
           .getAttribute('aria-selected'),
-      { ...DRAWN, message: 'the linking note is open in the editor' }
+      { ...DRAWN, message: 'the linking page is open in the editor' }
     )
     .toBe('true');
 });

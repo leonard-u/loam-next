@@ -641,24 +641,22 @@ Publishing (no stored tokens).
 
 ### Phase 1, step 1: safety net
 
-#### 1. UI tests on the demo graph (Modify / Create)
+#### 1. UI tests in a graph (Modify)
 
 - **Type / Scope**: UI tests in a real VS Code window.
-- Create `vscode/src/test/ui/demo-graph.ts`: `readTree` moves there from
-  `vscode/src/logseq/screenshots.ui.ts`, which imports it from there.
-- Create `vscode/test-data/demo-graph/journals/2026_01_05.md` with one block,
-  `- Planted [[Garden/Tomatoes]]`.
-- Modify the three UI tests to open the demo graph
-  (`vscode/test-data/demo-graph`) with `readTree` instead of a plain folder;
-  each keeps the behaviour it checks today:
+- The three UI tests of kept features keep their notes and assertions, but
+  their fixture becomes a small graph: `logseq/config.edn` (`{}`) plus the
+  notes under `pages/`, written as Logseq blocks.
   - `graph-webview/graph-controls-panel.ui.ts`: the controls panel stays
-    hidden across a reload; it reloads with `pages/Garden.md` open instead of
-    `alpha.md`.
-  - `notes/connections.ui.ts`: with `Garden` open, Connections lists the pages
-    linking to it (`Garden/Tomatoes` and `Projects`) and opens one.
-  - `navigation/link-completion.ui.ts`: typing `[[Gar` in the journal page
-    offers `Garden` and `Garden/Tomatoes`, and accepting one writes the link;
-    hovering `[[Garden/Tomatoes]]` shows that page.
+    hidden across a reload; after the reload it waits for the `pages` folder
+    in the Explorer instead of `alpha.md`.
+  - `notes/connections.ui.ts`: with `watering` open, Connections lists the
+    pages linking to it and opens one (labels compared without case, since
+    page titles now come from file names).
+  - `navigation/link-completion.ui.ts`: typing `[[` offers the pages and
+    accepting one writes the link; hovering a link shows the page.
+- The demo graph and the screenshot test stay as they are, so the README
+  screenshots do not change.
 
 #### 2. Workflows (Modify)
 
