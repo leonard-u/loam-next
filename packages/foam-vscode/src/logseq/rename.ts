@@ -188,9 +188,6 @@ export function mergeTexts(target: string, source: string): string {
 }
 
 async function apply(edit: vscode.WorkspaceEdit) {
-  if (edit.size === 0 && !edit.entries().length) {
-    return;
-  }
   if (!(await vscode.workspace.applyEdit(edit))) {
     throw new Error('VS Code did not apply the changes.');
   }
@@ -328,7 +325,10 @@ export async function renamePage(
   for (const child of plan.children) {
     moves.renameFile(toVsCodeUri(child.uri), toVsCodeUri(child.newUri));
   }
-  await apply(moves);
+  // `size` counts text edits only, so it cannot tell whether a file moves
+  if (plan.kind === 'move' || plan.children.length) {
+    await apply(moves);
+  }
   return true;
 }
 

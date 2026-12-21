@@ -1324,14 +1324,16 @@ export class WorkspaceEdit {
     return this._edits.get(key) as TextEdit[] | undefined;
   }
 
+  /** As in VS Code: the text edits only, not file operations */
   entries(): [Uri, TextEdit[]][] {
     const result: [Uri, TextEdit[]][] = [];
     for (const [key, edits] of this._edits) {
-      const uri = createVSCodeUri(URI.parse(key, 'file'));
-      result.push([
-        uri,
-        edits.filter(e => e instanceof TextEdit || e.range) as TextEdit[],
-      ]);
+      const text = edits.filter(
+        e => e instanceof TextEdit || e.range
+      ) as TextEdit[];
+      if (text.length) {
+        result.push([createVSCodeUri(URI.parse(key, 'file')), text]);
+      }
     }
     return result;
   }
@@ -1341,8 +1343,9 @@ export class WorkspaceEdit {
     return this._edits;
   }
 
+  /** As in VS Code: the number of files with text edits */
   get size(): number {
-    return this._edits.size;
+    return this.entries().length;
   }
 }
 
