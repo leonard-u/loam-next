@@ -65,12 +65,6 @@ export class VsCodeFoamConfig implements IFoamConfig {
       .get('files.newNotePath', 'root') as 'root' | 'currentDir';
   }
 
-  getTemplatesFolder(): string {
-    return workspace
-      .getConfiguration('foam')
-      .get('templates.folder', '.foam/templates');
-  }
-
   getLegacyDailyNoteSettings(): LegacyDailyNoteSettings {
     const config = workspace.getConfiguration('foam');
     // Only what the user set: these settings are declared so VS Code can say

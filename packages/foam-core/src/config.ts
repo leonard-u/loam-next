@@ -21,7 +21,6 @@ export interface IFoamConfig {
   getNewNotePath(): 'root' | 'currentDir';
 
   // Templates
-  getTemplatesFolder(): string;
 
   // Daily notes
   getLegacyDailyNoteSettings(): LegacyDailyNoteSettings;
@@ -97,7 +96,6 @@ export class DefaultFoamConfig implements IFoamConfig {
       .split(' ').map(e => '.' + e);
   }
   getNewNotePath(): 'root' | 'currentDir' { return 'root'; }
-  getTemplatesFolder() { return '.foam/templates'; }
   getLegacyDailyNoteSettings(): LegacyDailyNoteSettings { return {}; }
   getOpenDailyNoteOnStartup() { return false; }
   getDateLocale() { return 'default'; }
@@ -142,7 +140,6 @@ export class Config {
   static getNotesExtensions(): string[] { return Config.defaultConfig.getNotesExtensions(); }
   static getAttachmentExtensions(): string[] { return Config.defaultConfig.getAttachmentExtensions(); }
   static getNewNotePath(): 'root' | 'currentDir' { return Config.defaultConfig.getNewNotePath(); }
-  static getTemplatesFolder(): string { return Config.defaultConfig.getTemplatesFolder(); }
   static getLegacyDailyNoteSettings(): LegacyDailyNoteSettings { return Config.defaultConfig.getLegacyDailyNoteSettings(); }
   static getOpenDailyNoteOnStartup(): boolean { return Config.defaultConfig.getOpenDailyNoteOnStartup(); }
   static getDateLocale(): string { return Config.defaultConfig.getDateLocale(); }

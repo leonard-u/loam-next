@@ -1,7 +1,6 @@
 import {
   QuickPickItem,
   RelativePattern,
-  commands,
   window,
   workspace,
 } from 'vscode';
@@ -153,14 +152,7 @@ export async function askUserForTemplate() {
 }
 
 async function offerToCreateTemplate(): Promise<void> {
-  const response = await window.showQuickPick(['Yes', 'No'], {
-    placeHolder:
-      'No templates available. Would you like to create one instead?',
-  });
-  if (response === 'Yes') {
-    commands.executeCommand('foam-vscode.create-new-template');
-    return;
-  }
+  await window.showInformationMessage('No templates available.');
 }
 
 function sortTemplatesMetadata(

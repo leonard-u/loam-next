@@ -132,7 +132,7 @@ export async function createDailyNoteIfNotExists(targetDate: Date, foam: Foam) {
 
 /**
  * Must match where getDailyNoteTemplateUri looks, which follows
- * `foam.templates.folder` — otherwise the file lands somewhere Foam never
+ * the templates folder — otherwise the file lands somewhere Foam never
  * reads and the warning comes back every time.
  */
 const dailyNoteTemplateTarget = () =>
