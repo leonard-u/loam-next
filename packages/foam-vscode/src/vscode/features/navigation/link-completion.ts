@@ -1,14 +1,12 @@
 import * as vscode from 'vscode';
 import { Foam } from '@foam/core';
 import { FoamGraph } from '@foam/core';
-import { Resource } from '@foam/core';
 import { URI } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
 import { fromVsCodeUri, toVsCodeUri } from '../../utils/vsc-utils';
 import { getNoteTooltip, getFoamDocSelectors } from '../../services/editor';
 import { getContentCacheFor } from '../../services/content-cache';
-import { getLogseqGraph } from '../../../logseq/active-graph';
-import { Config, completionAt, withFoldedForm } from '@foam/core';
+import { completionAt, withFoldedForm } from '@foam/core';
 
 export const aliasCommitCharacters = ['#'];
 export const linkCommitCharacters = ['#', '|'];
@@ -179,41 +177,20 @@ export class WikilinkCompletionProvider
       return null;
     }
 
-    const isLogseq = getLogseqGraph() !== undefined;
-    const labelStyle = isLogseq ? 'title' : Config.getCompletionLabel();
-    const aliasSetting = Config.getCompletionUseAlias();
-
     // Use safe range that VS Code accepts - replace content inside brackets only
     const replacementRange = new vscode.Range(
       document.positionAt(context.start + 2),
       position
     );
 
-    const directoryMode = Config.getLinksDirectoryMode();
-
     const resources = this.ws.list().map(resource => {
       const resourceIsDocument =
         ['attachment', 'image'].indexOf(resource.type) === -1;
 
-      // For index files (index.md, README.md), prefer the directory name as the completion
-      // identifier (e.g. [[bar]] instead of [[bar/index]]), unless a regular file already
-      // claims that name (e.g. bar.md exists), in which case fall back to the file identifier.
-      const directoryIdentifier =
-        resourceIsDocument && directoryMode === 'resolve'
-          ? this.ws.getDirectoryIdentifier(resource.uri)
-          : null;
-      const identifier =
-        directoryIdentifier && !this.ws.find(directoryIdentifier)
-          ? directoryIdentifier
-          : this.ws.getIdentifier(resource.uri);
-
-      const label = !resourceIsDocument
-        ? identifier
-        : labelStyle === 'path'
-        ? vscode.workspace.asRelativePath(toVsCodeUri(resource.uri))
-        : labelStyle === 'title'
-        ? resource.title
-        : identifier;
+      // In a graph `[[A/B]]` is a page name, never a folder, so a link is
+      // always the page's own identifier
+      const identifier = this.ws.getIdentifier(resource.uri);
+      const label = resourceIsDocument ? resource.title : identifier;
 
       const item = new ResourceCompletionItem(
         label,
@@ -225,32 +202,17 @@ export class WikilinkCompletionProvider
       item.sortText = resourceIsDocument
         ? `0-${item.label}`
         : `1-${item.label}`;
-      // A path label starts with its folders, so a filter that only matches
-      // from the start could not find the note by the identifier it links
-      // with. The path follows for filters that match anywhere.
-      // VS Code's filter ignores case but not accents, so each part is
+      // VS Code's filter ignores case but not accents, so the label is
       // followed by its form without accents. That form comes second, as
       // the filter ranks a match lower the further into the text it starts.
-      const filterText =
-        resourceIsDocument && labelStyle === 'path'
-          ? `${withFoldedForm(identifier)} ${withFoldedForm(label)}`
-          : withFoldedForm(label);
+      const filterText = withFoldedForm(label);
       if (filterText !== label) {
         item.filterText = filterText;
       }
 
-      const useAlias =
-        !isLogseq &&
-        resourceIsDocument &&
-        aliasSetting !== 'never' &&
-        wikilinkRequiresAlias(resource, this.ws.defaultExtension);
-
-      const insertText = useAlias
-        ? `${identifier}|${resource.title}`
-        : identifier;
+      const insertText = identifier;
       item.insertText = insertText;
-      // With an alias the full text is already there, so no commit characters
-      item.commitCharacters = useAlias ? [] : linkCommitCharacters;
+      item.commitCharacters = linkCommitCharacters;
       item.range = replacementRange;
       item.command = completionCursorMove(replacementRange.start, insertText);
       return item;
@@ -263,10 +225,8 @@ export class WikilinkCompletionProvider
           resource.uri
         );
 
-        const identifier = this.ws.getIdentifier(resource.uri);
-
         // Logseq links to an alias by the alias alone
-        const insertText = isLogseq ? a.title : `${identifier}|${a.title}`;
+        const insertText = a.title;
         item.insertText = insertText;
         const filterText = withFoldedForm(a.title);
         if (filterText !== a.title) {
@@ -332,14 +292,4 @@ class ResourceCompletionItem extends vscode.CompletionItem {
   ) {
     super(label, type);
   }
-}
-
-const normalize = (text: string) => text.toLocaleLowerCase().trim();
-function wikilinkRequiresAlias(resource: Resource, defaultExtension: string) {
-  // Compare filename (without extension) to title
-  const nameWithoutExt = resource.uri.getName();
-  const titleWithoutExt = resource.title.endsWith(defaultExtension)
-    ? resource.title.slice(0, -defaultExtension.length)
-    : resource.title;
-  return normalize(nameWithoutExt) !== normalize(titleWithoutExt);
 }

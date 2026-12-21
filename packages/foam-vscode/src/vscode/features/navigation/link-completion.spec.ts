@@ -327,29 +327,6 @@ alias: alias-a
   });
 
   describe('Directory index completion', () => {
-    it('should use directory name as identifier when mode is resolve', async () => {
-      const workspace = createTestWorkspace();
-      workspace.set(createTestNote({ uri: '/root/bar/index.md' }));
-      const provider = new WikilinkCompletionProvider(
-        workspace,
-        FoamGraph.fromWorkspace(workspace)
-      );
-
-      const { uri } = await createFile('[[');
-      const { doc } = await showInEditor(uri);
-
-      await withModifiedFoamConfiguration(
-        'links.directory.mode',
-        'resolve',
-        async () => {
-          const links = await provider.provideCompletionItems(
-            doc,
-            new vscode.Position(0, 2)
-          );
-          expect(links.items.map(i => String(i.insertText))).toContain('bar');
-        }
-      );
-    });
 
     it('should use file identifier when mode is disabled', async () => {
       const workspace = createTestWorkspace();
