@@ -12,6 +12,17 @@ export const setLogseqGraph = (graph: LogseqGraph | undefined) => {
 };
 
 /**
+ * The Logseq graph that is open. Features only start once a graph is found,
+ * so this throws only on a programming error.
+ */
+export const requireLogseqGraph = (): LogseqGraph => {
+  if (!active) {
+    throw new Error('Lovs: no Logseq graph is loaded');
+  }
+  return active;
+};
+
+/**
  * A folder is a graph when it holds `logseq/config.edn`. Only the first
  * workspace folder is looked at.
  */

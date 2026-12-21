@@ -1,19 +1,17 @@
 import * as vscode from 'vscode';
 import {
   Foam,
-  Logger,
   MarkdownLink,
   Position,
   Range,
   URI,
   pageKey,
 } from '@foam/core';
-import { getLogseqGraph } from '../../../logseq/active-graph';
+import { requireLogseqGraph } from '../../../logseq/active-graph';
 import { renamePage } from '../../../logseq/rename';
 import {
   fromVsCodeUri,
   toVsCodeRange,
-  toVsCodeUri,
 } from '../../utils/vsc-utils';
 
 export default async function activate(
@@ -65,29 +63,18 @@ export class NoteRenameProvider implements vscode.RenameProvider {
       throw new Error('Cannot rename: cursor is not on a note');
     }
 
-    const graph = getLogseqGraph();
-    if (graph) {
-      // Renamed, moved or merged as Logseq does; nothing is left for VS Code
-      const page = this.foam.workspace.find(target.uri);
-      return renamePage(this.foam, graph, graph.pageName(page), newName).then(
-        () => new vscode.WorkspaceEdit()
-      );
-    }
-    const newUri = target.uri.withName(newName);
-    Logger.info(
-      `Renaming note "${target.uri.toFsPath()}" to "${newUri.toFsPath()}"`
+    // Renamed, moved or merged as Logseq does; nothing is left for VS Code
+    const graph = requireLogseqGraph();
+    const page = this.foam.workspace.find(target.uri);
+    return renamePage(this.foam, graph, graph.pageName(page), newName).then(
+      () => new vscode.WorkspaceEdit()
     );
-
-    const edit = new vscode.WorkspaceEdit();
-    edit.renameFile(toVsCodeUri(target.uri), toVsCodeUri(newUri));
-    return edit;
   }
 
   /**
-   * The note a wikilink under the cursor points at, with the range of the
-   * name that is this note's to change — the target text less any folder or
-   * extension, which belong to the file and not to the new name. A link to a
-   * note that does not exist has no file to rename, so it reports nothing.
+   * The page a wikilink under the cursor points at, with the range of its
+   * name. A link to a page that does not exist has no file to rename, and a
+   * link by an alias is not the page's name, so both report nothing.
    */
   private getNoteAtPosition(
     document: vscode.TextDocument,
@@ -117,53 +104,13 @@ export class NoteRenameProvider implements vscode.RenameProvider {
     // being renamed, and would otherwise end up in the new path and in every
     // link rewritten to it
     const target = resolved.with({ fragment: '' });
-    const graph = getLogseqGraph();
-    if (graph) {
-      const page = this.foam.workspace.find(target);
-      // Not by an alias: the box would offer it as the page's name
-      return page &&
-        pageKey(graph.pageName(page)) ===
-          pageKey(document.getText(toVsCodeRange(targetRange)))
-        ? { uri: target, range: targetRange }
-        : undefined;
-    }
-    const range = nameRange(document, targetRange, target);
-    // The box offers the link's own text to edit, so it can only stand for a
-    // file that text names. A link reaching its note another way — a folder's
-    // index, a reference definition — would rename a file called something
-    // else, under a name meant for this one. Folded, because an identifier
-    // names its note whatever case it is written in.
-    if (!sameName(document.getText(toVsCodeRange(range)), target.getName())) {
-      return undefined;
-    }
-    return { uri: target, range };
+    const graph = requireLogseqGraph();
+    const page = this.foam.workspace.find(target);
+    // Not by an alias: the box would offer it as the page's name
+    return page &&
+      pageKey(graph.pageName(page)) ===
+        pageKey(document.getText(toVsCodeRange(targetRange)))
+      ? { uri: target, range: targetRange }
+      : undefined;
   }
-}
-
-/** Whether two names are the same note's, as the workspace folds identifiers */
-const sameName = (one: string, other: string) =>
-  one.toLocaleLowerCase() === other.toLocaleLowerCase();
-
-/**
- * Narrows the target's range to the name of the file it resolves to, so that
- * a folder or an extension the link spells out stays outside the rename box
- * and out of the typed value.
- */
-function nameRange(
-  document: vscode.TextDocument,
-  target: Range,
-  uri: URI
-): Range {
-  const text = document.getText(toVsCodeRange(target));
-  const afterFolder = text.lastIndexOf('/') + 1;
-  const suffix = text.slice(text.length - uri.getExtension().length);
-  const extension = sameName(suffix, uri.getExtension())
-    ? uri.getExtension().length
-    : 0;
-  return Range.create(
-    target.start.line,
-    target.start.character + afterFolder,
-    target.end.line,
-    target.end.character - extension
-  );
 }
