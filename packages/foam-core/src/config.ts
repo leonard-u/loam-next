@@ -35,7 +35,6 @@ export interface IFoamConfig {
   getLinksDirectoryMode(): 'resolve' | 'disabled';
   getLinksSyncEnable(): boolean;
   getLinksHoverEnable(): boolean;
-  getEditLinkReferenceDefinitions(): 'withExtensions' | 'withoutExtensions' | 'off';
 
   // Completion
   getCompletionLabel(): 'path' | 'title' | 'identifier';
@@ -106,7 +105,6 @@ export class DefaultFoamConfig implements IFoamConfig {
   getLinksDirectoryMode(): 'resolve' | 'disabled' { return 'resolve'; }
   getLinksSyncEnable() { return true; }
   getLinksHoverEnable() { return true; }
-  getEditLinkReferenceDefinitions(): 'withExtensions' | 'withoutExtensions' | 'off' { return 'off'; }
   getCompletionLabel(): 'path' | 'title' | 'identifier' { return 'path'; }
   getCompletionUseAlias(): 'never' | 'whenPathDiffersFromTitle' { return 'never'; }
   getCompletionLinkFormat(): 'wikilink' | 'link' { return 'wikilink'; }
@@ -152,7 +150,6 @@ export class Config {
   static getLinksDirectoryMode(): 'resolve' | 'disabled' { return Config.defaultConfig.getLinksDirectoryMode(); }
   static getLinksSyncEnable(): boolean { return Config.defaultConfig.getLinksSyncEnable(); }
   static getLinksHoverEnable(): boolean { return Config.defaultConfig.getLinksHoverEnable(); }
-  static getEditLinkReferenceDefinitions(): 'withExtensions' | 'withoutExtensions' | 'off' { return Config.defaultConfig.getEditLinkReferenceDefinitions(); }
   static getCompletionLabel(): 'path' | 'title' | 'identifier' { return Config.defaultConfig.getCompletionLabel(); }
   static getCompletionUseAlias(): 'never' | 'whenPathDiffersFromTitle' { return Config.defaultConfig.getCompletionUseAlias(); }
   static getCompletionLinkFormat(): 'wikilink' | 'link' { return Config.defaultConfig.getCompletionLinkFormat(); }

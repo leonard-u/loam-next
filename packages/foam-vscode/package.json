@@ -656,10 +656,6 @@
         "title": "Foam: Show Graph"
       },
       {
-        "command": "foam-vscode.update-wikilink-definitions",
-        "title": "Foam: Update Wikilink Definitions"
-      },
-      {
         "command": "foam-vscode.open-daily-note",
         "title": "Foam: Open Today's Note"
       },
@@ -1187,20 +1183,6 @@
             "info",
             "warn",
             "error"
-          ]
-        },
-        "foam.edit.linkReferenceDefinitions": {
-          "type": "string",
-          "default": "off",
-          "enum": [
-            "withExtensions",
-            "withoutExtensions",
-            "off"
-          ],
-          "enumDescriptions": [
-            "Include extension in wikilinks paths",
-            "Remove extension in wikilink paths",
-            "Disable wikilink definitions generation"
           ]
         },
         "foam.links.directory.mode": {

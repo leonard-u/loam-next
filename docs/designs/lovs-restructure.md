@@ -113,7 +113,6 @@ extension has users. Before the first release, it breaks nobody.
     creates a Logseq page;
   - link completion and the preview never treat `[[A/B]]` as a link to a
     folder (today they do in a graph, while the rest of Lovs does not);
-  - the preview shows link reference definitions as text, as Logseq does;
   - the graph is looked for in every workspace folder, not only the first,
     and only that folder is loaded (other folders are ignored);
   - an unreadable `config.edn` shows an error instead of a log line;
@@ -728,15 +727,14 @@ Publishing (no stored tokens).
 - Delete `core/src/lint/generate-link-references.ts`,
   `vscode/src/vscode/features/editing/update-wikilinks.ts` (the whole file:
   the definitions command and the on-save rewrite; link updates after a rename
-  live in `note-rename-provider.ts` and stay), and
-  `vscode/src/vscode/features/preview/remove-wikilink-references.ts`, which
-  hides definition lines in the preview. The preview then shows them as text,
-  as Logseq does (a deliberate change, G4); the cases of
-  `wikilink-navigation.spec.ts` that rely on it go.
+  live in `note-rename-provider.ts` and stay).
+  `vscode/src/vscode/features/preview/remove-wikilink-references.ts` stays:
+  despite its name it does not hide definitions; it keeps `[[Page]]`
+  rendering as a link when the page also holds a reference definition named
+  `Page`.
 - Modify `vscode/src/vscode/features/editing/index.ts` (import and
-  registration), `vscode/src/vscode/features/preview/foam-markdown-it.ts` (the
-  removal plugin), `core/src/index.ts` and `vscode/src/lint/index.ts`
-  (`generateLinkReferences`).
+  registration), `core/src/index.ts` and `vscode/src/lint/index.ts`
+  (`generateLinkReferences`), and the telemetry config snapshot.
 - Setting `foam.edit.linkReferenceDefinitions`: the getter
   `getEditLinkReferenceDefinitions` goes from `IFoamConfig`,
   `DefaultFoamConfig` and `Config` in `core/src/config.ts` and from

@@ -125,18 +125,6 @@ export class VsCodeFoamConfig implements IFoamConfig {
     return workspace.getConfiguration('foam').get('links.hover.enable', true);
   }
 
-  getEditLinkReferenceDefinitions():
-    | 'withExtensions'
-    | 'withoutExtensions'
-    | 'off' {
-    return workspace
-      .getConfiguration('foam')
-      .get('edit.linkReferenceDefinitions', 'off') as
-      | 'withExtensions'
-      | 'withoutExtensions'
-      | 'off';
-  }
-
   getCompletionLabel(): 'path' | 'title' | 'identifier' {
     return workspace
       .getConfiguration('foam')

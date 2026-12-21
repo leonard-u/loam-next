@@ -137,10 +137,6 @@ export class TelemetryService implements IDisposable {
         cfg.get('files.defaultNoteExtension', 'md')
       ),
       'experimental.enabled': String(cfg.get('experimental', false)),
-      'edit.linkReferenceDefinitions': cfg.get(
-        'edit.linkReferenceDefinitions',
-        'off'
-      ),
     };
 
     this.trackEvent('config-snapshot', properties);

@@ -70,19 +70,6 @@ export async function run(): Promise<void> {
     }
   }
 
-  // Foam-specific: disable link reference definitions during tests
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const vscode = require('vscode');
-    if (vscode?.workspace) {
-      await vscode.workspace
-        .getConfiguration()
-        .update('foam.edit.linkReferenceDefinitions', 'off');
-    }
-  } catch (e) {
-    // vscode not available outside extension host — ignore
-  }
-
   try {
     const { startVitest } = await import('vitest/node');
 

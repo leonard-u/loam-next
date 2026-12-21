@@ -312,11 +312,6 @@ export type {
 
 // Lint
 export type { LintIssue, LintRelatedInfo } from './lint/lint';
-export {
-  generateLinkReferences,
-  LINK_REFERENCE_DEFINITION_HEADER,
-  LINK_REFERENCE_DEFINITION_FOOTER,
-} from './lint/generate-link-references';
 
 // Common
 export type { IDisposable } from './common/lifecycle';
