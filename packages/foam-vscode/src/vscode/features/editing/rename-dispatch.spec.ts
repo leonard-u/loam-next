@@ -110,12 +110,10 @@ describe('Rename dispatch', () => {
   });
 
   it('should give a note rename started on a wikilink to Foam, moving the file', async () => {
-    const target = await createFile('# The note\n', [
-      'dispatch',
-      'to-rename.md',
-    ]);
+    // In pages/, where the graph also puts the renamed page
+    const target = await createFile('# The note\n', ['pages', 'to-rename.md']);
     const links = await createFile(`Wiki [[to-rename]] here.\n`, [
-      'dispatch',
+      'pages',
       'to-rename-links.md',
     ]);
     await Promise.all(

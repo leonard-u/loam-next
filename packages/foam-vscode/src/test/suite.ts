@@ -25,9 +25,10 @@ process.env.NODE_ENV = 'test';
 (process.stderr as any).isTTY = false;
 
 import { rmSync, readdirSync, existsSync, writeFileSync } from 'fs';
-import { Config } from '@foam/core';
+import { Config, LogseqGraph, URI } from '@foam/core';
 import { VsCodeFoamConfig } from '../vscode/config';
 import { cleanWorkspace } from './test-utils-vscode';
+import { setLogseqGraph } from '../logseq/active-graph';
 import {
   E2E_PASSED,
   E2E_RESULT_FILE_ENV,
@@ -47,6 +48,11 @@ export async function run(): Promise<void> {
   // graph's Config the same way extension.ts does, so specs reading through
   // Config see the real VS Code configuration.
   Config.setDefaultConfig(new VsCodeFoamConfig());
+  // Likewise the graph: the bundle found the test workspace's
+  // logseq/config.edn, and the specs' copy of the modules needs it too.
+  setLogseqGraph(
+    new LogseqGraph(URI.file(path.join(rootDir, '.test-workspace')))
+  );
 
   // Redirect stderr → stdout so VS Code's internal warnings appear inline with
   // test output rather than on a separate stream (which the test harness may
