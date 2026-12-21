@@ -184,11 +184,11 @@ describe('a Logseq graph', () => {
     ).toEqual('- ');
     expect(fs.existsSync(path.join(root, 'Neu'))).toBe(false);
 
-    await createDailyNoteIfNotExists(new Date(2026, 11, 17), foam);
+    await createDailyNoteIfNotExists(new Date(2026, 11, 17));
     const journal = path.join(root, 'journals', '2026_12_17.md');
     expect(fs.readFileSync(journal, 'utf8')).toEqual('- ');
     fs.writeFileSync(journal, '- mine');
-    await createDailyNoteIfNotExists(new Date(2026, 11, 17), foam);
+    await createDailyNoteIfNotExists(new Date(2026, 11, 17));
     expect(fs.readFileSync(journal, 'utf8')).toEqual('- mine');
   });
 

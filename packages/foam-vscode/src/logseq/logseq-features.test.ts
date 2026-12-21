@@ -163,7 +163,7 @@ describe('plugin features in a Logseq graph', () => {
     await provider.onMessage({ type: 'open', iso: '2026-12-24' });
     expect(opened).toEqual([new Date(2026, 11, 24)]);
 
-    await createDailyNoteIfNotExists(new Date(2026, 11, 24), foam);
+    await createDailyNoteIfNotExists(new Date(2026, 11, 24));
     expect(
       fs.readFileSync(path.join(root, 'journals', '2026_12_24.md'), 'utf8')
     ).toEqual(

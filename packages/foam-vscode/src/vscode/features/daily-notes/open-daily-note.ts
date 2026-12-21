@@ -9,7 +9,7 @@ export default async function activate(
 ) {
   context.subscriptions.push(
     commands.registerCommand('foam-vscode.open-daily-note', async () => {
-      return openDailyNoteFor(new Date(), await foamPromise);
+      return openDailyNoteFor(new Date());
     })
   );
 

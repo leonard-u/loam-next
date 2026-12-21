@@ -1,10 +1,7 @@
 /* @unit-ready */
 import { workspace, window } from 'vscode';
 import {
-  CREATE_DAILY_NOTE_WARNING_RESPONSE,
-  OPEN_DAILY_NOTE_TEMPLATE_RESPONSE,
   createDailyNoteIfNotExists,
-  getDailyNoteLinks,
   openDailyNoteFor,
 } from './daily-note-service';
 import {
@@ -13,47 +10,15 @@ import {
   createFile,
   deleteFile,
   getActiveTabViewType,
-  makeFoamMock,
-  MARKDOWN_EDITOR_VIEW_TYPE,
   showInEditor,
   withMarkdownEditorAssociation,
-  withModifiedFoamConfiguration,
 } from '../../../test/test-utils-vscode';
-import { createTestNote } from '../../../test/test-utils';
 import { fromVsCodeUri } from '../../utils/vsc-utils';
-import { fileExists, readFile } from '../../services/editor';
-import {
-  getDailyNoteTemplateCandidateUris,
-  ignoredDailyNoteSettingsNotice,
-  legacyDailyNoteFrontmatter,
-  legacyDailyNoteTemplate,
-} from '@foam/core';
-import {
-  getDailyNoteTemplateUri,
-  getTemplatesDir,
-} from '../../../vscode/services/template-service';
-import { URI } from '@foam/core';
 
 describe('Daily note creation and template processing', () => {
-  const DAILY_NOTE_TEMPLATE = ['.foam', 'templates', 'daily-note.md'];
-  const roots = () => [fromVsCodeUri(workspace.workspaceFolders[0].uri)];
-
-  beforeEach(async () => {
-    // Ensure daily note templates are removed before each test
-    for (const template of getDailyNoteTemplateCandidateUris(
-      getTemplatesDir()
-    )) {
-      if (await fileExists(template)) {
-        await deleteFile(template);
-      }
-    }
-  });
-
   describe('Basic daily note creation', () => {
-
     it('Opens existing daily note when it already exists', async () => {
       const targetDate = new Date(2021, 8, 2);
-      const foam = makeFoamMock();
 
       // Create the file first, where Logseq keeps the journal for that date
       const root = fromVsCodeUri(workspace.workspaceFolders[0].uri);
@@ -63,7 +28,7 @@ describe('Daily note creation and template processing', () => {
         '2021_09_02.md',
       ]);
 
-      const result = await createDailyNoteIfNotExists(targetDate, foam);
+      const result = await createDailyNoteIfNotExists(targetDate);
 
       expect(result.didCreateFile).toBe(false);
       expect(result.uri).toEqual(uri);
@@ -74,7 +39,6 @@ describe('Daily note creation and template processing', () => {
   });
 
   describe('Editor associations (#1742)', () => {
-
     it('opens an existing daily note in the text editor when nothing is associated with Markdown', async () => {
       await closeEditors();
       const { uri } = await createFile('- Existing Note', [
@@ -82,7 +46,7 @@ describe('Daily note creation and template processing', () => {
         '2021_10_05.md',
       ]);
 
-      await openDailyNoteFor(new Date(2021, 9, 5), makeFoamMock());
+      await openDailyNoteFor(new Date(2021, 9, 5));
 
       expect(getActiveTabViewType()).toBeUndefined();
       expect(window.activeTextEditor.document.uri.path).toEqual(uri.path);
@@ -95,10 +59,7 @@ describe('Daily note creation and template processing', () => {
       targetDate: Date
     ) => {
       await closeEditors();
-      const result = await createDailyNoteIfNotExists(
-        targetDate,
-        makeFoamMock()
-      );
+      const result = await createDailyNoteIfNotExists(targetDate);
 
       expect(result.didCreateFile).toBe(true);
       expect(getActiveTabViewType()).toBeUndefined();

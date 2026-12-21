@@ -12,12 +12,11 @@ export default async function activate(
 ) {
   context.subscriptions.push(
     commands.registerCommand('foam-vscode.open-dated-note', async date => {
-      const foam = await foamPromise;
       switch (getFoamVsCodeConfig('dateSnippets.afterCompletion')) {
         case 'navigateToNote':
-          return openDailyNoteFor(date, foam);
+          return openDailyNoteFor(date);
         case 'createNote':
-          return createDailyNoteIfNotExists(date, foam);
+          return createDailyNoteIfNotExists(date);
       }
     })
   );
