@@ -26,6 +26,8 @@ const BASE_SETTINGS: Record<string, unknown> = {
   'extensions.autoUpdate': false,
   'security.workspace.trust.enabled': false,
   'git.enabled': false,
+  // today's journal would take the focus and change every day's screenshots
+  'lovs.journal.openOnStartup': false,
 };
 
 const WINDOW_SIZE = { width: 1280, height: 800 };

@@ -1,19 +1,14 @@
-import { ExtensionContext, commands } from 'vscode';
-import { getFoamVsCodeConfig } from '../../../vscode/config';
+import { ExtensionContext, commands, workspace } from 'vscode';
 import { openDailyNoteFor } from './daily-note-service';
-import { Foam } from '@foam/core';
 
-export default async function activate(
-  context: ExtensionContext,
-  foamPromise: Promise<Foam>
-) {
+export default async function activate(context: ExtensionContext) {
   context.subscriptions.push(
     commands.registerCommand('foam-vscode.open-daily-note', async () => {
       return openDailyNoteFor(new Date());
     })
   );
 
-  if (getFoamVsCodeConfig('openDailyNote.onStartup', false)) {
-    commands.executeCommand('foam-vscode.open-daily-note');
+  if (workspace.getConfiguration('lovs').get('journal.openOnStartup', true)) {
+    await openDailyNoteFor(new Date());
   }
 }

@@ -5,33 +5,6 @@ import {
   withModifiedFoamConfiguration,
 } from '../test/test-utils-vscode';
 
-describe('VsCodeFoamConfig — notes extensions', () => {
-  it('defaults to .md', () => {
-    expect(Config.getDefaultNoteExtension()).toEqual('.md');
-    expect(Config.getNotesExtensions()).toEqual(['.md']);
-  });
-
-  it('always includes the default extension in the notes extensions list', async () => {
-    await withModifiedFoamConfiguration(
-      'files.defaultNoteExtension',
-      'mdxx',
-      async () => {
-        expect(Config.getNotesExtensions()).toEqual(['.mdxx']);
-
-        await withModifiedFoamConfiguration(
-          'files.notesExtensions',
-          'md markdown',
-          async () => {
-            expect(Config.getNotesExtensions()).toEqual(
-              expect.arrayContaining(['.mdxx', '.md', '.markdown'])
-            );
-          }
-        );
-      }
-    );
-  });
-});
-
 describe('VsCodeFoamConfig — files include', () => {
   it('defaults to **/*', () => {
     expect(Config.getFilesInclude()).toEqual(['**/*']);

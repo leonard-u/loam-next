@@ -19,6 +19,7 @@ import {
   formatMemoryUsage,
   createLogseqParserPlugin,
   LogseqGraph,
+  PAGE_EXTENSION,
 } from '@foam/core';
 import { toVsCodeUri } from './vscode/utils/vsc-utils';
 
@@ -95,8 +96,7 @@ export async function activate(context: ExtensionContext) {
       '  Exclude: ' + excludePatterns.get(graphFolder.name).join(',')
     );
 
-    const notesExtensions = Config.getNotesExtensions();
-    const defaultExtension = Config.getDefaultNoteExtension();
+    const notesExtensions = [PAGE_EXTENSION];
     const attachmentProvider = new AttachmentResourceProvider(
       Config.getAttachmentExtensions()
     );
@@ -179,7 +179,7 @@ export async function activate(context: ExtensionContext) {
       parser,
       providers: [markdownProvider, attachmentProvider],
       naming: graph,
-      defaultExtension,
+      defaultExtension: PAGE_EXTENSION,
     });
 
     // Load the features
@@ -236,7 +236,6 @@ export async function activate(context: ExtensionContext) {
             'foam.files.exclude',
             'foam.files.include',
             'foam.files.attachmentExtensions',
-            'foam.files.defaultNoteExtension',
           ].some(setting => e.affectsConfiguration(setting))
         ) {
           window.showInformationMessage(

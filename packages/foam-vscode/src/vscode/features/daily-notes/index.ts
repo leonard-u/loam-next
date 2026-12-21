@@ -10,7 +10,7 @@ export default async function activate(
   foamPromise: Promise<Foam>
 ): Promise<void> {
   await dateSnippets(context);
-  await openDailyNoteCommand(context, foamPromise);
+  await openDailyNoteCommand(context);
   await openDailyNoteForDateCommand(context, foamPromise);
   await openDatedNote(context, foamPromise);
 }

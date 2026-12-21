@@ -1,4 +1,4 @@
-import { DefaultFoamConfig, LegacyDailyNoteSettings } from '../config';
+import { LegacyDailyNoteSettings } from '../config';
 import { URI } from '../model/uri';
 import { extractFoamTemplateFrontmatterMetadata } from '../utils/template-frontmatter-parser';
 import { dailyNotePathMatcher } from './daily-note-path-pattern';
@@ -104,13 +104,7 @@ describe('the name a daily note gets', () => {
 
 describe('the openDailyNote settings Foam no longer uses', () => {
   it('names none when none are set', () => {
-    expect(
-      ignoredDailyNoteSettings(
-        undefined,
-        new DefaultFoamConfig().getLegacyDailyNoteSettings(),
-        ROOTS
-      )
-    ).toEqual([]);
+    expect(ignoredDailyNoteSettings(undefined, {}, ROOTS)).toEqual([]);
   });
 
   it('names every setting that is set when there is no template', () => {

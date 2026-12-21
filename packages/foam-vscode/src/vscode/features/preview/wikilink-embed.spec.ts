@@ -4,21 +4,11 @@ import MarkdownIt from 'markdown-it';
 import { Foam, FoamGraph, FoamWorkspace, URI } from '@foam/core';
 import { createMarkdownParser } from '@foam/core';
 import { createRenderContext } from '@foam/core';
-import {
-  createFile,
-  deleteFile,
-  withModifiedFoamConfiguration,
-} from '../../../test/test-utils-vscode';
-import {
-  default as markdownItWikilinkEmbed,
-  CONFIG_EMBED_NOTE_TYPE,
-} from './wikilink-embed';
+import { createFile, deleteFile } from '../../../test/test-utils-vscode';
+import markdownItWikilinkEmbed from './wikilink-embed';
 import activate from './index';
-import { getFoamVsCodeConfig } from '../../config';
 
 const parser = createMarkdownParser();
-const getEmbedNoteType = () =>
-  getFoamVsCodeConfig<string>(CONFIG_EMBED_NOTE_TYPE);
 
 describe('Displaying included notes in preview', () => {
   it('should render an included note in full inline mode', async () => {
@@ -27,25 +17,18 @@ describe('Displaying included notes in preview', () => {
       'note-a.md',
     ]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-inline',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      renderContext: createRenderContext(),
+    });
 
-        expect(
-          md.render(`This is the root node. 
+    expect(
+      md.render(`This is the root node. 
   
-   ![[note-a]]`)
-        ).toMatch(
-          `<p>This is the root node.</p>
+   full-inline![[note-a]]`)
+    ).toMatch(
+      `<p>This is the root node.</p>
 <p><p>This is the text of note A</p>
 </p>`
-        );
-      }
     );
     await deleteFile(note);
   });
@@ -57,21 +40,14 @@ describe('Displaying included notes in preview', () => {
     ]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-card',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      renderContext: createRenderContext(),
+    });
 
-        const res = md.render(`This is the root node. ![[note-a]]`);
-        expect(res).toContain('This is the root node');
-        expect(res).toContain('embed-container-note');
-        expect(res).toContain('This is the text of note A');
-      }
-    );
+    const res = md.render(`This is the root node. ![[note-a]]`);
+    expect(res).toContain('This is the root node');
+    expect(res).toContain('embed-container-note');
+    expect(res).toContain('This is the text of note A');
     await deleteFile(note);
   });
 
@@ -94,25 +70,18 @@ This is the third section of note E
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
     const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+      renderContext: createRenderContext(),
+    });
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-inline',
-      () => {
-        expect(
-          md.render(`This is the root node. 
+    expect(
+      md.render(`This is the root node. 
 
- ![[note-e#Section 2]]`)
-        ).toMatch(
-          `<p>This is the root node.</p>
+ full-inline![[note-e#Section 2]]`)
+    ).toMatch(
+      `<p>This is the root node.</p>
 <p><h1>Section 2</h1>
 <p>This is the second section of note E</p>
 </p>`
-        );
-      }
     );
 
     await deleteFile(note);
@@ -135,24 +104,17 @@ This is the third section of note E
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-card',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      renderContext: createRenderContext(),
+    });
 
-        const res = md.render(
-          `This is the root node. ![[note-e-container#Section 3]]`
-        );
-        expect(res).toContain('This is the root node');
-        expect(res).toContain('embed-container-note');
-        expect(res).toContain('Section 3');
-        expect(res).toContain('This is the third section of note E');
-      }
+    const res = md.render(
+      `This is the root node. ![[note-e-container#Section 3]]`
     );
+    expect(res).toContain('This is the root node');
+    expect(res).toContain('embed-container-note');
+    expect(res).toContain('Section 3');
+    expect(res).toContain('This is the third section of note E');
 
     await deleteFile(note);
   });
@@ -169,26 +131,19 @@ This is the first section of note E`,
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'content-inline',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      renderContext: createRenderContext(),
+    });
 
-        expect(
-          md.render(`This is the root node. 
-            
-![[note-e]]`)
-        ).toMatch(
-          `<p>This is the root node.</p>
+    expect(
+      md.render(`This is the root node. 
+          
+content-inline![[note-e]]`)
+    ).toMatch(
+      `<p>This is the root node.</p>
 <p><h2>Section 1</h2>
 <p>This is the first section of note E</p>
 </p>`
-        );
-      }
     );
 
     await deleteFile(note);
@@ -206,24 +161,17 @@ This is the first section of note E
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'content-card',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      renderContext: createRenderContext(),
+    });
 
-        const res = md.render(`This is the root node. ![[note-e.md]]`);
+    const res = md.render(`This is the root node. content-card![[note-e.md]]`);
 
-        expect(res).toContain('This is the root node');
-        expect(res).toContain('embed-container-note');
-        expect(res).toContain('Section 1');
-        expect(res).toContain('This is the first section of note E');
-        expect(res).not.toContain('Title');
-      }
-    );
+    expect(res).toContain('This is the root node');
+    expect(res).toContain('embed-container-note');
+    expect(res).toContain('Section 1');
+    expect(res).toContain('This is the first section of note E');
+    expect(res).not.toContain('Title');
 
     await deleteFile(note);
   });
@@ -244,27 +192,20 @@ This is the first subsection of note E
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'content-inline',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      renderContext: createRenderContext(),
+    });
 
-        expect(
-          md.render(`This is the root node. 
-              
-![[note-e#Section 1]]`)
-        ).toMatch(
-          `<p>This is the root node.</p>
+    expect(
+      md.render(`This is the root node. 
+            
+content-inline![[note-e#Section 1]]`)
+    ).toMatch(
+      `<p>This is the root node.</p>
 <p><p>This is the first section of note E</p>
 <h3>Subsection a</h3>
 <p>This is the first subsection of note E</p>
 </p>`
-        );
-      }
     );
 
     await deleteFile(note);
@@ -283,25 +224,18 @@ This is the first subsection of note E`,
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'content-inline',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      renderContext: createRenderContext(),
+    });
 
-        expect(
-          md.render(`This is the root node. 
+    expect(
+      md.render(`This is the root node. 
 
-![[note-e#Subsection a]]`)
-        ).toMatch(
-          `<p>This is the root node.</p>
+content-inline![[note-e#Subsection a]]`)
+    ).toMatch(
+      `<p>This is the root node.</p>
 <p><p>This is the first subsection of note E</p>
 </p>`
-        );
-      }
     );
 
     await deleteFile(note);
@@ -324,30 +258,25 @@ This is the third section of note E
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
     const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+      renderContext: createRenderContext(),
+      // what a one-part modifier is combined with
+      getEmbedNoteType: () => 'full-inline',
+    });
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-inline',
-      () => {
-        expect(
-          md.render(`This is the root node. 
+    expect(
+      md.render(`This is the root node. 
 
  content![[note-e#Section 2]]
  
  full![[note-e#Section 3]]`)
-        ).toMatch(
-          `<p>This is the root node.</p>
+    ).toMatch(
+      `<p>This is the root node.</p>
 <p><p>This is the second section of note E</p>
 </p>
 <p><h1>Section 3</h1>
 <p>This is the third section of note E</p>
 </p>
 `
-        );
-      }
     );
 
     await deleteFile(note);
@@ -367,24 +296,17 @@ This is the second section of note E
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
     const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+      renderContext: createRenderContext(),
+    });
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-inline',
-      () => {
-        const res = md.render(`This is the root node. 
+    const res = md.render(`This is the root node. 
  
 content-card![[note-e#Section 2]]`);
 
-        expect(res).toContain('This is the root node');
-        expect(res).toContain('embed-container-note');
-        expect(res).toContain('This is the second section of note E');
-        expect(res).not.toContain('Section 2');
-      }
-    );
+    expect(res).toContain('This is the root node');
+    expect(res).toContain('embed-container-note');
+    expect(res).toContain('This is the second section of note E');
+    expect(res).not.toContain('Section 2');
 
     await deleteFile(note);
   });
@@ -394,7 +316,7 @@ content-card![[note-e#Section 2]]`);
       MarkdownIt(),
       new FoamWorkspace(),
       parser,
-      { renderContext: createRenderContext(), getEmbedNoteType }
+      { renderContext: createRenderContext() }
     );
 
     expect(md.render(`This is the root node. ![[non-existing-note]]`)).toMatch(
@@ -410,19 +332,12 @@ content-card![[note-e#Section 2]]`);
 
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-inline',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
-        expect(md.render(`This is the root node. ![[note]]`)).toMatch(
-          `<p>This is the root node. <p>This is the text of note A which includes ![[does-not-exist]]</p>
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      renderContext: createRenderContext(),
+    });
+    expect(md.render(`This is the root node. full-inline![[note]]`)).toMatch(
+      `<p>This is the root node. <p>This is the text of note A which includes ![[does-not-exist]]</p>
 </p>`
-        );
-      }
     );
   });
 
@@ -441,21 +356,14 @@ content-card![[note-e#Section 2]]`);
       .set(parser.parse(noteA.uri, noteA.content))
       .set(parser.parse(noteB.uri, noteB.content));
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-card',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
-        const res = md.render(noteBText);
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      renderContext: createRenderContext(),
+    });
+    const res = md.render(noteBText);
 
-        expect(res).toContain('This is the text of note B which includes');
-        expect(res).toContain('This is the text of note A which includes');
-        expect(res).toContain('Cyclic link detected for wikilink');
-      }
-    );
+    expect(res).toContain('This is the text of note B which includes');
+    expect(res).toContain('This is the text of note A which includes');
+    expect(res).toContain('Cyclic link detected for wikilink');
 
     await deleteFile(noteA);
     await deleteFile(noteB);
@@ -478,21 +386,15 @@ content-card![[note-e#Section 2]]`);
     const ctx = createRenderContext();
     ctx.enter(noteA.uri); // pre-push, as if a query were rendering A's body
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-card',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: ctx,
-        });
-        const res = md.render('![[note-a]]');
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      renderContext: ctx,
+    });
+    const res = md.render('![[note-a]]');
 
-        // The embed must emit a cycle warning, not the note's body again.
-        expect(res).toContain('Cyclic link detected for wikilink');
-        // The body should NOT appear inside the embed's output.
-        expect(res).not.toContain('Body of A');
-      }
-    );
+    // The embed must emit a cycle warning, not the note's body again.
+    expect(res).toContain('Cyclic link detected for wikilink');
+    // The body should NOT appear inside the embed's output.
+    expect(res).not.toContain('Body of A');
 
     await deleteFile(noteA);
   });
@@ -509,22 +411,15 @@ Third paragraph`,
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-inline',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
-        const res = md.render(`![[note-with-block#^target-block]]`);
-        expect(res).toContain('Second paragraph');
-        expect(res).not.toContain('First paragraph');
-        expect(res).not.toContain('Third paragraph');
-        // Block anchor marker should be stripped
-        expect(res).not.toContain('^target-block');
-      }
-    );
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      renderContext: createRenderContext(),
+    });
+    const res = md.render(`full-inline![[note-with-block#^target-block]]`);
+    expect(res).toContain('Second paragraph');
+    expect(res).not.toContain('First paragraph');
+    expect(res).not.toContain('Third paragraph');
+    // Block anchor marker should be stripped
+    expect(res).not.toContain('^target-block');
 
     await deleteFile(note);
   });
@@ -541,21 +436,16 @@ Third paragraph`,
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'content-inline',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
-        const res = md.render(`![[note-with-block-content#^target-block]]`);
-        expect(res).toContain('Second paragraph');
-        expect(res).not.toContain('First paragraph');
-        expect(res).not.toContain('Third paragraph');
-        expect(res).not.toContain('^target-block');
-      }
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      renderContext: createRenderContext(),
+    });
+    const res = md.render(
+      `content-inline![[note-with-block-content#^target-block]]`
     );
+    expect(res).toContain('Second paragraph');
+    expect(res).not.toContain('First paragraph');
+    expect(res).not.toContain('Third paragraph');
+    expect(res).not.toContain('^target-block');
 
     await deleteFile(note);
   });
@@ -573,20 +463,13 @@ Content of section two.`,
     const parsedNote = parser.parse(note.uri, note.content);
     const ws = new FoamWorkspace().set(parsedNote);
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-inline',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          getCurrentResource: () => parsedNote,
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
-        const res = md.render(`Intro. ![[#Section 2]]`);
-        expect(res).toContain('Content of section two');
-        expect(res).not.toContain('Content of section one');
-      }
-    );
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      getCurrentResource: () => parsedNote,
+      renderContext: createRenderContext(),
+    });
+    const res = md.render(`Intro. full-inline![[#Section 2]]`);
+    expect(res).toContain('Content of section two');
+    expect(res).not.toContain('Content of section one');
 
     await deleteFile(note);
   });
@@ -604,22 +487,15 @@ Third paragraph`,
     const parsedNote = parser.parse(note.uri, note.content);
     const ws = new FoamWorkspace().set(parsedNote);
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-inline',
-      () => {
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          getCurrentResource: () => parsedNote,
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
-        const res = md.render(`Intro. ![[#^self-block]]`);
-        expect(res).toContain('Target block');
-        expect(res).not.toContain('First paragraph');
-        expect(res).not.toContain('Third paragraph');
-        expect(res).not.toContain('^self-block');
-      }
-    );
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
+      getCurrentResource: () => parsedNote,
+      renderContext: createRenderContext(),
+    });
+    const res = md.render(`Intro. full-inline![[#^self-block]]`);
+    expect(res).toContain('Target block');
+    expect(res).not.toContain('First paragraph');
+    expect(res).not.toContain('Third paragraph');
+    expect(res).not.toContain('^self-block');
 
     await deleteFile(note);
   });
@@ -654,33 +530,25 @@ The actual target block in B ^target
       .set(parsedA)
       .set(parsedB);
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-card',
-      () => {
-        // Active editor is A — that's the only thing getCurrentResource
-        // can see. The embed of B must establish B as the current-note
-        // context for resolving B's `![[#^target]]`.
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, localParser, {
-          getCurrentResource: () => parsedA,
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
-        const res = md.render(noteA.content);
-        expect(res).toContain('The actual target block in B');
-        // The self-ref inside B must NOT fall back to A's context.
-        // Symptoms of the bug: (1) "Note A header." appears twice because
-        // A's full content got rendered as the inner embed, (2) a cyclic
-        // link warning is emitted because the inner embed re-resolved to A.
-        expect(res).not.toContain('Cyclic link detected');
-        const noteAHeaderOccurrences = (res.match(/Note A header\./g) ?? [])
-          .length;
-        expect(noteAHeaderOccurrences).toBe(1);
-        // The literal markdown should also not survive (the embed should
-        // render successfully, not fall through to the bare text).
-        expect(res).not.toContain('![[#^target]]');
-      }
-    );
+    // Active editor is A — that's the only thing getCurrentResource
+    // can see. The embed of B must establish B as the current-note
+    // context for resolving B's `![[#^target]]`.
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, localParser, {
+      getCurrentResource: () => parsedA,
+      renderContext: createRenderContext(),
+    });
+    const res = md.render(noteA.content);
+    expect(res).toContain('The actual target block in B');
+    // The self-ref inside B must NOT fall back to A's context.
+    // Symptoms of the bug: (1) "Note A header." appears twice because
+    // A's full content got rendered as the inner embed, (2) a cyclic
+    // link warning is emitted because the inner embed re-resolved to A.
+    expect(res).not.toContain('Cyclic link detected');
+    const noteAHeaderOccurrences = (res.match(/Note A header\./g) ?? []).length;
+    expect(noteAHeaderOccurrences).toBe(1);
+    // The literal markdown should also not survive (the embed should
+    // render successfully, not fall through to the bare text).
+    expect(res).not.toContain('![[#^target]]');
 
     await deleteFile(noteA);
     await deleteFile(noteB);
@@ -704,27 +572,20 @@ Add wet ingredients ^wet-step
     const parsedSource = localParser.parse(source.uri, source.content);
     const ws = new FoamWorkspace([source.uri.getDirectory()]).set(parsedSource);
 
-    await withModifiedFoamConfiguration(
-      CONFIG_EMBED_NOTE_TYPE,
-      'full-card',
-      () => {
-        // Use a factory matching production (html: true) so the inner
-        // render preserves the wrapper div. Without `html: true` the
-        // inner render escapes `<div>` to `&lt;div&gt;` and the user sees
-        // literal HTML tags in the preview.
-        const md = markdownItWikilinkEmbed(MarkdownIt(), ws, localParser, {
-          getCurrentResource: () => parsedSource,
-          createInnerMd: () => MarkdownIt({ html: true }),
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
-        const res = md.render(source.content);
+    // Use a factory matching production (html: true) so the inner
+    // render preserves the wrapper div. Without `html: true` the
+    // inner render escapes `<div>` to `&lt;div&gt;` and the user sees
+    // literal HTML tags in the preview.
+    const md = markdownItWikilinkEmbed(MarkdownIt(), ws, localParser, {
+      getCurrentResource: () => parsedSource,
+      createInnerMd: () => MarkdownIt({ html: true }),
+      renderContext: createRenderContext(),
+    });
+    const res = md.render(source.content);
 
-        // The wrapper must appear as a real HTML element, not as escaped text.
-        expect(res).toContain('<div class="embed-container-note">');
-        expect(res).not.toContain('&lt;div class=&quot;embed-container-note');
-      }
-    );
+    // The wrapper must appear as a real HTML element, not as escaped text.
+    expect(res).toContain('<div class="embed-container-note">');
+    expect(res).not.toContain('&lt;div class=&quot;embed-container-note');
 
     await deleteFile(source);
   });
@@ -789,14 +650,8 @@ describe('Embedded notes in the VS Code preview', () => {
     pushParagraphProbe(md);
     md.renderer.rules.strong_open = () => '<strong class="probe">';
     try {
-      await withModifiedFoamConfiguration(
-        CONFIG_EMBED_NOTE_TYPE,
-        'full-inline',
-        () => {
-          expect(md.render('![[plugins]]')).toContain(
-            '<p class="probe">Text of the <strong class="probe">embedded</strong> note</p>'
-          );
-        }
+      expect(md.render('full-inline![[plugins]]')).toContain(
+        '<p class="probe">Text of the <strong class="probe">embedded</strong> note</p>'
       );
     } finally {
       dispose();
@@ -814,17 +669,11 @@ describe('Embedded notes in the VS Code preview', () => {
     pushParagraphProbe(md);
     pushSourceMap(md);
     try {
-      await withModifiedFoamConfiguration(
-        CONFIG_EMBED_NOTE_TYPE,
-        'full-inline',
-        () => {
-          expect(md.render('Intro.\n\n![[source-map]]')).toBe(
-            '<p class="probe code-line" data-line="0" dir="auto">Intro.</p>\n' +
-              '<p class="probe code-line" data-line="2" dir="auto">' +
-              '<p class="probe" dir="auto">Text of the embedded note</p>\n' +
-              '</p>\n'
-          );
-        }
+      expect(md.render('Intro.\n\nfull-inline![[source-map]]')).toBe(
+        '<p class="probe code-line" data-line="0" dir="auto">Intro.</p>\n' +
+          '<p class="probe code-line" data-line="2" dir="auto">' +
+          '<p class="probe" dir="auto">Text of the embedded note</p>\n' +
+          '</p>\n'
       );
     } finally {
       dispose();
@@ -852,17 +701,11 @@ describe('Embedded notes in the VS Code preview', () => {
     const dispose = await extendAsPreview(md, [noteA, noteB, noteC]);
     pushSourceMap(md);
     try {
-      await withModifiedFoamConfiguration(
-        CONFIG_EMBED_NOTE_TYPE,
-        'full-inline',
-        () => {
-          const html = md.render('![[note-a]]');
-          expect(html).toContain('Text of A');
-          expect(html).toContain('Text of B');
-          expect(html).toContain('Text of C');
-          expect(html.match(/data-line=/g)).toHaveLength(1);
-        }
-      );
+      const html = md.render('full-inline![[note-a]]');
+      expect(html).toContain('Text of A');
+      expect(html).toContain('Text of B');
+      expect(html).toContain('Text of C');
+      expect(html.match(/data-line=/g)).toHaveLength(1);
     } finally {
       dispose();
       await deleteFile(noteA);
@@ -885,16 +728,10 @@ describe('Embedded notes in the VS Code preview', () => {
     const md = MarkdownIt({ html: true });
     const dispose = await extendAsPreview(md, [noteA, noteB]);
     try {
-      await withModifiedFoamConfiguration(
-        CONFIG_EMBED_NOTE_TYPE,
-        'full-inline',
-        () => {
-          const html = md.render('![[note-a]]');
-          expect(html).toContain('Cyclic link detected for wikilink');
-          expect(html.match(/Text of A/g)).toHaveLength(1);
-          expect(html.match(/Text of B/g)).toHaveLength(1);
-        }
-      );
+      const html = md.render('full-inline![[note-a]]');
+      expect(html).toContain('Cyclic link detected for wikilink');
+      expect(html.match(/Text of A/g)).toHaveLength(1);
+      expect(html.match(/Text of B/g)).toHaveLength(1);
     } finally {
       dispose();
       await deleteFile(noteA);

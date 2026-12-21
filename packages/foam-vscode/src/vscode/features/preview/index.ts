@@ -1,13 +1,12 @@
 /*global markdownit:readonly*/
 
 import * as vscode from 'vscode';
-import { Config, Foam, createRenderContext } from '@foam/core';
+import { Foam, createRenderContext } from '@foam/core';
 import { fromVsCodeUri } from '../../utils/vsc-utils';
 import { createFoamMarkdownIt } from './foam-markdown-it';
 import { createVsCodeLinkResolver } from './link-resolvers';
 import { getFoamVsCodeConfig } from '../../config';
 import { isVirtualWorkspace } from '../../services/editor';
-import { CONFIG_EMBED_NOTE_TYPE } from './wikilink-embed';
 import { CONFIG_FOOTNOTES_ENABLE } from '../navigation/navigation-provider';
 
 export default async function activate(
@@ -55,12 +54,10 @@ export default async function activate(
           workspace: ws,
           parser,
           linkResolver: createVsCodeLinkResolver(),
-          // Read once, like the markdown provider's copy in extension.ts.
-          directoryMode: Config.getLinksDirectoryMode(),
+          // `[[A/B]]` is a page name and never a folder
+          directoryMode: 'disabled',
           getCurrentResource,
           isVirtualWorkspace: () => isVirtualWorkspace(),
-          getEmbedNoteType: () =>
-            getFoamVsCodeConfig<string>(CONFIG_EMBED_NOTE_TYPE),
           // VS Code builds the preview engine once, so this is read once:
           // a change takes effect after a window reload.
           footnotes: getFoamVsCodeConfig<boolean>(

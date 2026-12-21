@@ -1,10 +1,5 @@
 import { Disposable, workspace } from 'vscode';
-import {
-  ALWAYS_EXCLUDED,
-  filesExcludeGlobs,
-  IFoamConfig,
-  LegacyDailyNoteSettings,
-} from '@foam/core';
+import { ALWAYS_EXCLUDED, filesExcludeGlobs, IFoamConfig } from '@foam/core';
 import { expandAlternateGroups } from './utils/glob-expand';
 
 export class VsCodeFoamConfig implements IFoamConfig {
@@ -25,29 +20,6 @@ export class VsCodeFoamConfig implements IFoamConfig {
     ].flatMap(expandAlternateGroups);
   }
 
-  getDefaultNoteExtension(): string {
-    return (
-      '.' +
-      (
-        workspace
-          .getConfiguration('foam')
-          .get('files.defaultNoteExtension', 'md') ?? 'md'
-      ).trim()
-    );
-  }
-
-  getNotesExtensions(): string[] {
-    const defaultExtension = this.getDefaultNoteExtension();
-    const extras = workspace
-      .getConfiguration('foam')
-      .get('files.notesExtensions', '')
-      .split(' ')
-      .map((e: string) => e.trim())
-      .filter((e: string) => e !== '')
-      .map((e: string) => '.' + e);
-    return [...new Set([...extras, defaultExtension])];
-  }
-
   getAttachmentExtensions(): string[] {
     return workspace
       .getConfiguration('foam')
@@ -59,43 +31,6 @@ export class VsCodeFoamConfig implements IFoamConfig {
       .map((e: string) => '.' + e.trim());
   }
 
-  getNewNotePath(): 'root' | 'currentDir' {
-    return workspace
-      .getConfiguration('foam')
-      .get('files.newNotePath', 'root') as 'root' | 'currentDir';
-  }
-
-  getLegacyDailyNoteSettings(): LegacyDailyNoteSettings {
-    const config = workspace.getConfiguration('foam');
-    // Only what the user set: these settings are declared so VS Code can say
-    // they are no longer used, not to give them a default
-    const userValue = (key: string) => {
-      const value = config.inspect<string | null>(`openDailyNote.${key}`);
-      return (
-        value?.workspaceFolderValue ??
-        value?.workspaceValue ??
-        value?.globalValue ??
-        undefined
-      );
-    };
-    return {
-      directory: userValue('directory'),
-      filenameFormat: userValue('filenameFormat'),
-      fileExtension: userValue('fileExtension'),
-      titleFormat: userValue('titleFormat'),
-    };
-  }
-
-  getOpenDailyNoteOnStartup(): boolean {
-    return workspace
-      .getConfiguration('foam')
-      .get('openDailyNote.onStartup', false);
-  }
-
-  getDateLocale(): string {
-    return workspace.getConfiguration('foam').get('dateLocale', 'default');
-  }
-
   getDateSnippetsAfterCompletion(): 'noop' | 'createNote' | 'navigateToNote' {
     return workspace
       .getConfiguration('foam')
@@ -105,52 +40,12 @@ export class VsCodeFoamConfig implements IFoamConfig {
       | 'navigateToNote';
   }
 
-  getLinksDirectoryMode(): 'resolve' | 'disabled' {
-    return workspace
-      .getConfiguration('foam')
-      .get('links.directory.mode', 'resolve') as 'resolve' | 'disabled';
-  }
-
   getLinksSyncEnable(): boolean {
     return workspace.getConfiguration('foam').get('links.sync.enable', true);
   }
 
   getLinksHoverEnable(): boolean {
     return workspace.getConfiguration('foam').get('links.hover.enable', true);
-  }
-
-  getCompletionLabel(): 'path' | 'title' | 'identifier' {
-    return workspace
-      .getConfiguration('foam')
-      .get('completion.label', 'path') as 'path' | 'title' | 'identifier';
-  }
-
-  getCompletionUseAlias(): 'never' | 'whenPathDiffersFromTitle' {
-    return workspace
-      .getConfiguration('foam')
-      .get('completion.useAlias', 'never') as
-      | 'never'
-      | 'whenPathDiffersFromTitle';
-  }
-
-  getCompletionLinkFormat(): 'wikilink' | 'link' {
-    return workspace
-      .getConfiguration('foam')
-      .get('completion.linkFormat', 'wikilink') as 'wikilink' | 'link';
-  }
-
-  getPreviewEmbedNoteType():
-    | 'full-inline'
-    | 'full-card'
-    | 'content-inline'
-    | 'content-card' {
-    return workspace
-      .getConfiguration('foam')
-      .get('preview.embedNoteType', 'full-card') as
-      | 'full-inline'
-      | 'full-card'
-      | 'content-inline'
-      | 'content-card';
   }
 
   getGraphOnStartup(): boolean {
@@ -165,12 +60,6 @@ export class VsCodeFoamConfig implements IFoamConfig {
 
   getGraphStyle(): object {
     return workspace.getConfiguration('foam').get('graph.style', {});
-  }
-
-  getSupportedLanguages(): string[] {
-    return workspace
-      .getConfiguration('foam')
-      .get('supportedLanguages', ['markdown']);
   }
 }
 

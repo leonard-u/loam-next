@@ -5,6 +5,9 @@ import { DEFAULT_LOGSEQ_CONFIG, LogseqConfig } from './config';
 import { formatJournalDate, parseJournalDate } from './dates';
 import { fileNameToPageName, pageKey, pageNameToFileName } from './page-name';
 
+/** The extension of every page and journal file */
+export const PAGE_EXTENSION = '.md';
+
 interface PageIndex {
   revision: number;
   pages: Map<string, Resource>;
@@ -41,7 +44,7 @@ export class LogseqGraph implements PageNaming {
   journalUri(date: Date): URI {
     return this.root.joinPath(
       this.config.journalsDirectory,
-      formatJournalDate(date, this.config.journalFileFormat) + '.md'
+      formatJournalDate(date, this.config.journalFileFormat) + PAGE_EXTENSION
     );
   }
 
@@ -58,7 +61,7 @@ export class LogseqGraph implements PageNaming {
       ? this.journalUri(date)
       : this.root.joinPath(
           this.config.pagesDirectory,
-          pageNameToFileName(page) + '.md'
+          pageNameToFileName(page) + PAGE_EXTENSION
         );
   }
 
@@ -74,7 +77,7 @@ export class LogseqGraph implements PageNaming {
   }
 
   identifierOf(workspace: FoamWorkspace, uri: URI): string | null {
-    if (uri.getExtension() !== '.md') {
+    if (uri.getExtension() !== PAGE_EXTENSION) {
       return null;
     }
     const resource = workspace.find(uri);

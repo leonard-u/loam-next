@@ -20,7 +20,6 @@ import {
   getUriInWorkspace,
   showInEditor,
   waitForNoteInFoamWorkspace,
-  withModifiedFoamConfiguration,
 } from '../../../test/test-utils-vscode';
 import { fromVsCodeUri, toVsCodeUri } from '../../utils/vsc-utils';
 import {
@@ -291,7 +290,7 @@ alias: alias-a
     expect(aliasCompletionItem.insertText).toBe('alias-a');
   });
 
-  it('should support linkFormat setting - wikilink format (default)', async () => {
+  it('completes a page with its identifier', async () => {
     const { uri: noteUri, content } = await createFile(`# My Note Title`);
     const workspace = createTestWorkspace();
     workspace.set(parser.parse(noteUri, content));
@@ -303,31 +302,17 @@ alias: alias-a
     const { uri } = await createFile('[[');
     const { doc } = await showInEditor(uri);
 
-    await withModifiedFoamConfiguration(
-      'completion.linkFormat',
-      'wikilink',
-      async () => {
-        await withModifiedFoamConfiguration(
-          'completion.useAlias',
-          'never',
-          async () => {
-            const links = await provider.provideCompletionItems(
-              doc,
-              new vscode.Position(0, 2)
-            );
-
-            expect(links.items.length).toBe(1);
-            expect(links.items[0].insertText).toBe(
-              workspace.getIdentifier(noteUri)
-            );
-          }
-        );
-      }
+    const links = await provider.provideCompletionItems(
+      doc,
+      new vscode.Position(0, 2)
     );
+
+    expect(links.items.length).toBe(1);
+    expect(links.items[0].insertText).toBe(workspace.getIdentifier(noteUri));
   });
 
   describe('Directory index completion', () => {
-    it('should use file identifier when mode is disabled', async () => {
+    it('uses the file identifier for an index file', async () => {
       const workspace = createTestWorkspace();
       workspace.set(createTestNote({ uri: '/root/bar/index.md' }));
       const provider = new WikilinkCompletionProvider(
@@ -338,89 +323,29 @@ alias: alias-a
       const { uri } = await createFile('[[');
       const { doc } = await showInEditor(uri);
 
-      await withModifiedFoamConfiguration(
-        'links.directory.mode',
-        'disabled',
-        async () => {
-          const links = await provider.provideCompletionItems(
-            doc,
-            new vscode.Position(0, 2)
-          );
-          expect(links.items.map(i => String(i.insertText))).toContain('index');
-        }
+      const links = await provider.provideCompletionItems(
+        doc,
+        new vscode.Position(0, 2)
       );
-    });
-
-    it('should fall back to file identifier when directory name is shadowed by a regular file', async () => {
-      const workspace = createTestWorkspace();
-      workspace.set(createTestNote({ uri: '/root/bar.md' }));
-      workspace.set(createTestNote({ uri: '/root/bar/index.md' }));
-      const provider = new WikilinkCompletionProvider(
-        workspace,
-        FoamGraph.fromWorkspace(workspace)
-      );
-
-      const { uri } = await createFile('[[');
-      const { doc } = await showInEditor(uri);
-
-      await withModifiedFoamConfiguration(
-        'links.directory.mode',
-        'resolve',
-        async () => {
-          const links = await provider.provideCompletionItems(
-            doc,
-            new vscode.Position(0, 2)
-          );
-          const insertTexts = links.items.map(i => String(i.insertText));
-          // bar.md gets 'bar', bar/index.md falls back to 'index' (not 'bar' again)
-          expect(insertTexts.filter(t => t === 'bar')).toHaveLength(1);
-          expect(insertTexts).toContain('index');
-        }
-      );
+      expect(links.items.map(i => String(i.insertText))).toContain('index');
     });
   });
 
-  it('should ignore linkFormat setting for placeholder completions', async () => {
+  it('completes a placeholder with its plain text', async () => {
     const { uri } = await createFile('[[');
     const { doc } = await showInEditor(uri);
     const provider = new WikilinkCompletionProvider(ws, graph);
 
-    // Test with wikilink format - should return plain text
-    await withModifiedFoamConfiguration(
-      'completion.linkFormat',
-      'wikilink',
-      async () => {
-        const links = await provider.provideCompletionItems(
-          doc,
-          new vscode.Position(0, 2)
-        );
-
-        const placeholderItem = links.items.find(
-          i => i.label === 'placeholder text'
-        );
-        expect(placeholderItem).not.toBeNull();
-        expect(placeholderItem.insertText).toBe('placeholder text');
-      }
+    const links = await provider.provideCompletionItems(
+      doc,
+      new vscode.Position(0, 2)
     );
 
-    // Test with markdown link format - should also return plain text (ignore format conversion)
-    await withModifiedFoamConfiguration(
-      'completion.linkFormat',
-      'link',
-      async () => {
-        const links = await provider.provideCompletionItems(
-          doc,
-          new vscode.Position(0, 2)
-        );
-
-        const placeholderItem = links.items.find(
-          i => i.label === 'placeholder text'
-        );
-        expect(placeholderItem).not.toBeNull();
-        // Placeholders should remain as plain text, not converted to wikilink format
-        expect(placeholderItem.insertText).toBe('placeholder text');
-      }
+    const placeholderItem = links.items.find(
+      i => i.label === 'placeholder text'
     );
+    expect(placeholderItem).not.toBeNull();
+    expect(placeholderItem.insertText).toBe('placeholder text');
   });
 });
 
@@ -428,7 +353,6 @@ describe('Link completion typed without accents', () => {
   // Notes resolve against the folder of the root, so their paths are
   // relative to the workspace folder
   const root = getUriInWorkspace('just-a-ref.md');
-  const labelStyles = ['identifier', 'title', 'path'];
 
   afterAll(async () => {
     await cleanWorkspace();
@@ -454,24 +378,16 @@ describe('Link completion typed without accents', () => {
     return links.items;
   };
 
-  it('finds a note typed without accents, whatever the completion label', async () => {
+  it('finds a note typed without accents', async () => {
     const workspace = createTestWorkspace().set(
       createTestNote({ root, uri: 'Café crème.md', title: 'Café crème' })
     );
 
-    for (const labelStyle of labelStyles) {
-      await withModifiedFoamConfiguration(
-        'completion.label',
-        labelStyle,
-        async () => {
-          const [item] = await completeWikilink(workspace);
+    const [item] = await completeWikilink(workspace);
 
-          expect(foundByTyping(item, 'cafe')).toBe(true);
-          expect(foundByTyping(item, 'creme')).toBe(true);
-          expect(foundByTyping(item, 'cafe creme')).toBe(true);
-        }
-      );
-    }
+    expect(foundByTyping(item, 'cafe')).toBe(true);
+    expect(foundByTyping(item, 'creme')).toBe(true);
+    expect(foundByTyping(item, 'cafe creme')).toBe(true);
   });
 
   it('inserts and sorts a note with accents as before', async () => {
@@ -479,18 +395,10 @@ describe('Link completion typed without accents', () => {
       createTestNote({ root, uri: 'Café crème.md', title: 'Café crème' })
     );
 
-    for (const labelStyle of labelStyles) {
-      await withModifiedFoamConfiguration(
-        'completion.label',
-        labelStyle,
-        async () => {
-          const [item] = await completeWikilink(workspace);
+    const [item] = await completeWikilink(workspace);
 
-          expect(item.insertText).toBe('Café crème');
-          expect(item.sortText).toBe(`0-${item.label}`);
-        }
-      );
-    }
+    expect(item.insertText).toBe('Café crème');
+    expect(item.sortText).toBe(`0-${item.label}`);
   });
 
   it('finds an alias typed without accents', async () => {
@@ -620,18 +528,12 @@ describe('Accepting a completion when no text editor is open', () => {
       toVsCodeUri(source.uri)
     );
 
-    await withModifiedFoamConfiguration(
-      'completion.useAlias',
-      'never',
-      async () => {
-        const item = await completeAt(
-          doc,
-          new vscode.Position(0, 'See [['.length),
-          'completion-target-no-editor'
-        );
-        await accept(item, doc);
-      }
+    const item = await completeAt(
+      doc,
+      new vscode.Position(0, 'See [['.length),
+      'completion-target-no-editor'
     );
+    await accept(item, doc);
 
     expect(doc.getText()).toBe('See [[completion-target-no-editor]] here');
 

@@ -18,7 +18,6 @@ import { getExcerpt, stripFrontMatter, stripImages } from '@foam/core';
 import { isSome } from '@foam/core';
 import { fromVsCodeUri, toVsCodeUri } from '../utils/vsc-utils';
 import { asAbsoluteUri, FoamWorkspace, URI } from '@foam/core';
-import { getFoamVsCodeConfig } from '../config';
 import { requireLogseqGraph } from '../../logseq/active-graph';
 import {
   GenericDataStore,
@@ -67,13 +66,11 @@ export function formatMarkdownTooltip(content: string): MarkdownString {
 
 // Generate the document selector dynamically
 export const getFoamDocSelectors = () =>
-  getFoamVsCodeConfig<string[]>('supportedLanguages', ['markdown']).flatMap(
-    lang => [
-      { language: lang, scheme: 'file' }, // Local files
-      { language: lang, scheme: 'vscode-vfs' }, // Remote files
-      { language: lang, scheme: 'untitled' }, // Untitled files
-    ]
-  );
+  ['markdown'].flatMap(lang => [
+    { language: lang, scheme: 'file' }, // Local files
+    { language: lang, scheme: 'vscode-vfs' }, // Remote files
+    { language: lang, scheme: 'untitled' }, // Untitled files
+  ]);
 
 /**
  * Resolves the URI of the currently active tab, falling back to the active text
@@ -200,11 +197,7 @@ export function onDidChangeActiveTab(listener: () => void): Disposable {
 
 // Check if the document is in a supported language
 export function isMdDocument(document: TextDocument): boolean {
-  const supportedLanguages = getFoamVsCodeConfig<string[]>(
-    'supportedLanguages',
-    ['markdown']
-  );
-  return supportedLanguages.includes(document.languageId);
+  return document.languageId === 'markdown';
 }
 
 /** Whether the graph is on a remote or virtual file system */
