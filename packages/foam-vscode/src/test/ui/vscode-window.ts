@@ -135,19 +135,20 @@ export class VSCodeWindow {
   ) {}
 
   /**
-   * Waits until VS Code has registered Foam's contributions. The palette
+   * Waits until VS Code has registered Lovs' contributions. The palette
    * lists the commands registered when it opens, so a command run before
    * then is not found. Commands are registered with the views, which are
-   * drawn.
+   * drawn in the Lovs sidebar, opened here.
    */
   async waitForFoamContributions() {
+    await this.runCommand('View: Show Lovs');
     await this.page
       .getByRole('button', { name: /^Connections/ })
       .waitFor({ timeout: 60_000 });
   }
 
   /**
-   * Loam Next activates when the workspace is a Logseq graph, and VS Code
+   * Lovs activates when the workspace is a Logseq graph, and VS Code
    * runs one of its commands only once it has finished activating, which
    * includes loading the workspace. So it is ready when the Logseq search
    * opens. Its command shows in the palette once the graph is found, so the

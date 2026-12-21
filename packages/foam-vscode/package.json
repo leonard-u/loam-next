@@ -61,29 +61,6 @@
       }
     ],
     "views": {
-      "explorer": [
-        {
-          "id": "lovs.connections",
-          "name": "Connections",
-          "icon": "$(references)",
-          "contextualTitle": "Lovs",
-          "when": "lovs.active"
-        },
-        {
-          "id": "lovs.tags",
-          "name": "Tag Explorer",
-          "icon": "$(tag)",
-          "contextualTitle": "Lovs",
-          "when": "lovs.active"
-        },
-        {
-          "id": "lovs.placeholders",
-          "name": "Placeholders",
-          "icon": "$(debug-disconnect)",
-          "contextualTitle": "Lovs",
-          "when": "lovs.active"
-        }
-      ],
       "lovs": [
         {
           "type": "webview",
@@ -102,13 +79,38 @@
           "when": "lovs.active"
         },
         {
+          "id": "lovs.connections",
+          "name": "Connections",
+          "icon": "$(references)",
+          "contextualTitle": "Lovs",
+          "when": "lovs.active",
+          "visibility": "collapsed"
+        },
+        {
           "id": "lovs.namespaces",
           "name": "Namespaces",
-          "when": "lovs.active"
+          "when": "lovs.active",
+          "visibility": "collapsed"
         },
         {
           "id": "lovs.pages",
           "name": "All Pages",
+          "when": "lovs.active",
+          "visibility": "collapsed"
+        },
+        {
+          "id": "lovs.tags",
+          "name": "Tag Explorer",
+          "icon": "$(tag)",
+          "contextualTitle": "Lovs",
+          "when": "lovs.active",
+          "visibility": "collapsed"
+        },
+        {
+          "id": "lovs.placeholders",
+          "name": "Placeholders",
+          "icon": "$(debug-disconnect)",
+          "contextualTitle": "Lovs",
           "when": "lovs.active",
           "visibility": "collapsed"
         }
@@ -240,7 +242,7 @@
         {
           "command": "lovs.agenda.refresh",
           "when": "view == lovs.agenda",
-          "group": "navigation"
+          "group": "navigation@9"
         },
         {
           "command": "lovs.namespaces.reveal",
@@ -260,6 +262,66 @@
         {
           "command": "lovs.pages.toggle-journals",
           "when": "view == lovs.pages",
+          "group": "navigation@3"
+        },
+        {
+          "command": "lovs.search",
+          "when": "view == lovs.calendar",
+          "group": "navigation@0"
+        },
+        {
+          "command": "lovs.open-daily-note",
+          "when": "view == lovs.calendar",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lovs.create-note",
+          "when": "view == lovs.calendar",
+          "group": "navigation@2"
+        },
+        {
+          "command": "lovs.show-graph",
+          "when": "view == lovs.calendar",
+          "group": "navigation@3"
+        },
+        {
+          "command": "lovs.search",
+          "when": "view == lovs.agenda",
+          "group": "navigation@0"
+        },
+        {
+          "command": "lovs.open-daily-note",
+          "when": "view == lovs.agenda",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lovs.create-note",
+          "when": "view == lovs.agenda",
+          "group": "navigation@2"
+        },
+        {
+          "command": "lovs.show-graph",
+          "when": "view == lovs.agenda",
+          "group": "navigation@3"
+        },
+        {
+          "command": "lovs.search",
+          "when": "view == lovs.references",
+          "group": "navigation@0"
+        },
+        {
+          "command": "lovs.open-daily-note",
+          "when": "view == lovs.references",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lovs.create-note",
+          "when": "view == lovs.references",
+          "group": "navigation@2"
+        },
+        {
+          "command": "lovs.show-graph",
+          "when": "view == lovs.references",
           "group": "navigation@3"
         }
       ],
@@ -510,7 +572,8 @@
       {
         "command": "lovs.create-note",
         "title": "Create New Page",
-        "category": "Lovs"
+        "category": "Lovs",
+        "icon": "$(new-file)"
       },
       {
         "command": "lovs.set-log-level",
@@ -520,12 +583,14 @@
       {
         "command": "lovs.show-graph",
         "title": "Show Graph",
-        "category": "Lovs"
+        "category": "Lovs",
+        "icon": "$(type-hierarchy)"
       },
       {
         "command": "lovs.open-daily-note",
         "title": "Open Today's Journal",
-        "category": "Lovs"
+        "category": "Lovs",
+        "icon": "$(calendar)"
       },
       {
         "command": "lovs.open-daily-note-for-date",
@@ -658,7 +723,8 @@
       {
         "command": "lovs.search",
         "title": "Search Pages and Blocks",
-        "category": "Lovs"
+        "category": "Lovs",
+        "icon": "$(search)"
       },
       {
         "command": "lovs.show-tasks",
@@ -1109,7 +1175,7 @@
         {
           "id": "lovs",
           "title": "Lovs",
-          "icon": "assets/logseq-views.svg"
+          "icon": "assets/icon/lovs-activity.svg"
         }
       ]
     },
