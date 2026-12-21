@@ -245,7 +245,7 @@ The content of file B`);
       expect(result.contents[0]).toEqual(null);
       expect(result.contents[1]).toEqual(null);
       expect(getValue(result.contents[2])).toMatch(
-        "[Create page 'wikilink'](command:foam-vscode.create-note?"
+        "[Create page 'wikilink'](command:lovs.create-note?"
       );
       ws.dispose();
       graph.dispose();
@@ -329,7 +329,7 @@ The content of file B`);
         /^Also referenced in 2 notes:/
       );
       expect(getValue(result.contents[2])).toMatch(
-        "[Create page 'placeholder'](command:foam-vscode.create-note?"
+        "[Create page 'placeholder'](command:lovs.create-note?"
       );
       ws.dispose();
       graph.dispose();

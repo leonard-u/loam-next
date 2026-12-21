@@ -546,11 +546,6 @@
   },
   {
     "kind": "snippet",
-    "old": "webview('foam-graph')",
-    "new": "webview('lovs-graph')"
-  },
-  {
-    "kind": "snippet",
     "old": "`foam-vscode.views.${",
     "new": "`lovs.views.${"
   },
@@ -608,5 +603,10 @@
     "kind": "snippet",
     "old": "getConfiguration('logseq.pomodoro')",
     "new": "getConfiguration('lovs.pomodoro')"
+  },
+  {
+    "kind": "snippet",
+    "old": "command:foam-vscode.",
+    "new": "command:lovs."
   }
 ]

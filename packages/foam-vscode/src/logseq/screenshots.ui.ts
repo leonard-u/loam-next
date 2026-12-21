@@ -71,10 +71,7 @@ test('takes the README screenshots', async () => {
 
   await vscode.openFile(today);
   await page.keyboard.press('ControlOrMeta+End');
-  await page
-    .getByRole('tab', { name: /^Logseq/ })
-    .first()
-    .click();
+  await vscode.runCommand('View: Show Lovs');
   await settle();
   await vscode.screenshot('journal');
 

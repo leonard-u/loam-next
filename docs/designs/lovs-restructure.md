@@ -1106,9 +1106,11 @@ Phase 2 starts only after Leonard has searched the VS Code Marketplace for
   - The graph webview's panel type `foam-graph` is renamed by snippets, not by
     a whole-name row, because graph-view's custom element is also called
     `foam-graph` and keeps its name: `GRAPH_VIEW_TYPE = 'foam-graph'`,
-    `onWebviewPanel:foam-graph`, `viewType: 'foam-graph'` (in
-    `editor.spec.ts`) and `webview('foam-graph')` (in the UI tests), each
-    with `lovs-graph`.
+    `onWebviewPanel:foam-graph` and `viewType: 'foam-graph'` (in
+    `editor.spec.ts`), each with `lovs-graph`. The UI tests' `webview('foam-graph')`
+    keeps its name: it looks for the custom element inside the webview.
+    `command:foam-vscode.` → `command:lovs.` renames the command links that
+    the specs expect in hovers.
   - snippets: `` `foam-vscode.views.${ `` → `` `lovs.views.${ ``;
     `` `logseq.${ `` → `` `lovs.${ ``; `` `foam.${ `` → `` `lovs.${ ``;
     `'foam.' +` → `'lovs.' +`; `config.foam.` → `config.lovs.`;
