@@ -9,7 +9,6 @@ import graphWebview from './graph-webview';
 import lint from './lint';
 import ai from './ai';
 import smartFolders from './smart-folders';
-import exportHtmlPage from './export-html-page';
 import logseq from '../../logseq';
 
 export const features: FoamFeature[] = [
@@ -23,6 +22,5 @@ export const features: FoamFeature[] = [
   graphWebview,
   lint,
   ai,
-  exportHtmlPage,
   logseq,
 ];

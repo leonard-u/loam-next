@@ -328,10 +328,6 @@
       ],
       "commandPalette": [
         {
-          "command": "foam-vscode.export-html-page",
-          "when": "config.foam.experimental"
-        },
-        {
           "command": "foam-vscode.show-similar-notes",
           "when": "config.foam.experimental"
         },
@@ -565,10 +561,6 @@
       {
         "command": "foam-vscode.create-note",
         "title": "Foam: Create New Note"
-      },
-      {
-        "command": "foam-vscode.export-html-page",
-        "title": "Foam: Export to HTML page"
       },
       {
         "command": "foam-vscode.set-log-level",
