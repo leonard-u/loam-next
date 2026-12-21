@@ -6,7 +6,6 @@ import { isSome } from '@foam/core';
 import { getFoamVsCodeConfig } from '../../config';
 import { getActiveTabUri, onDidChangeActiveTab } from '../../services/editor';
 import { buildGraphData } from '@foam/core';
-import { getTelemetry } from '../../services/telemetry';
 import type {
   GraphStyle,
   GraphViewConfig,
@@ -89,7 +88,6 @@ export default async function activate(
     vscode.commands.registerCommand(
       'foam-vscode.show-graph',
       async (args?: ShowGraphArgs) => {
-        getTelemetry()?.trackCommand('foam-vscode.show-graph');
         const { style, view } = resolveViewStyle(args);
         panelArgs = args;
         if (panel) {

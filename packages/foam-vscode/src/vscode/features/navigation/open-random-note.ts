@@ -2,7 +2,6 @@ import { ExtensionContext, commands, window } from 'vscode';
 import { Foam } from '@foam/core';
 import { getActiveTabUri } from '../../services/editor';
 import { toVsCodeUri } from '../../utils/vsc-utils';
-import { getTelemetry } from '../../services/telemetry';
 
 export default async function activate(
   context: ExtensionContext,
@@ -10,7 +9,6 @@ export default async function activate(
 ) {
   context.subscriptions.push(
     commands.registerCommand('foam-vscode.open-random-note', async () => {
-      getTelemetry()?.trackCommand('foam-vscode.open-random-note');
       const foam = await foamPromise;
       const currentFile = getActiveTabUri(foam.workspace)?.path;
       const notes = foam.workspace.list().filter(r => r.uri.isMarkdown());

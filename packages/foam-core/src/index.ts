@@ -185,28 +185,6 @@ export type { PlatformEnv, PlatformInfo } from './common/platform';
 export { TaskDeduplicator } from './utils/task-deduplicator';
 export type { Progress, ProgressCallback } from './services/progress';
 export { CancellationError } from './services/progress';
-export type {
-  ITelemetryReporter,
-  WorkspaceSizeBucket,
-  DurationBucket,
-  ConsentValue,
-  ConsentInput,
-  ConsentDecision,
-  AppInsightsConnection,
-  AppInsightsEventInput,
-} from './services/telemetry';
-export {
-  NoopTelemetryReporter,
-  InMemoryTelemetryReporter,
-  bucketNoteCount,
-  bucketDuration,
-  TELEMETRY_CONNECTION_STRING,
-  TELEMETRY_FIRST_RUN_NOTICE,
-  TELEMETRY_NON_INTERACTIVE_NOTICE,
-  decideConsent,
-  parseAppInsightsConnectionString,
-  buildAppInsightsEnvelope,
-} from './services/telemetry';
 
 // Graph builder
 export { buildGraphData } from './services/graph-data-builder';

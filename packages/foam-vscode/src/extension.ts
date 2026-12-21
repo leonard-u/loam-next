@@ -4,7 +4,6 @@ import {
   workspace,
   ExtensionContext,
   window,
-  TextEditor,
   RelativePattern,
   FileType,
   Uri,
@@ -31,13 +30,7 @@ import { bootstrap, createMarkdownParser } from '@foam/core';
 import VsCodeBasedParserCache from './vscode/services/cache';
 import { createMatcherAndDataStore } from './vscode/services/editor';
 import { buildWorkspaceWatchGlob } from './vscode/utils/watch-glob';
-import { initTelemetry } from './vscode/services/telemetry';
 import { detectLogseqGraph, excludesOf } from './logseq/active-graph';
-
-// Injected by esbuild's `define` (and the vitest config), so telemetry can
-// attach version dimensions without a runtime package.json read
-declare const __FOAM_VSCODE_VERSION__: string;
-declare const __CORE_VERSION__: string;
 
 export async function activate(context: ExtensionContext) {
   const logger = new VsCodeOutputLogger();
@@ -55,27 +48,12 @@ export async function activate(context: ExtensionContext) {
     return;
   }
   try {
-    const telemetry = initTelemetry({
-      foamVersion: __FOAM_VSCODE_VERSION__,
-      coreVersion: __CORE_VERSION__,
-    });
-    context.subscriptions.push(telemetry);
-    telemetry.trackSession();
-
     Logger.info('Starting Foam');
 
     if (workspace.workspaceFolders === undefined) {
       Logger.info('No workspace open. Foam will not start');
       return;
     }
-
-    context.subscriptions.push(
-      window.onDidChangeActiveTextEditor((editor: TextEditor | undefined) => {
-        if (editor?.document.languageId === 'markdown') {
-          telemetry.trackNoteOpened();
-        }
-      })
-    );
 
     // Prepare Foam
     const includes = Config.getFilesInclude();
@@ -237,12 +215,6 @@ export async function activate(context: ExtensionContext) {
       .map(r => r.value)
       .filter((r): r is FoamFeatureResult => r != null);
 
-    const featureTelemetry = feats.reduce(
-      (acc, r) => ({ ...acc, ...r.telemetry }),
-      {} as Record<string, string>
-    );
-    telemetry.trackConfigSnapshot();
-    telemetry.trackWorkspaceStats(noteCount, attachmentCount, featureTelemetry);
 
     context.subscriptions.push(
       workspace.onDidChangeConfiguration(e => {

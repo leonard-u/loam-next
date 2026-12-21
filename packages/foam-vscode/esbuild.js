@@ -1,7 +1,5 @@
 // also see https://code.visualstudio.com/api/working-with-extensions/bundling-extension
 const assert = require('assert');
-const fs = require('fs');
-const path = require('path');
 const esbuild = require('esbuild');
 const polyfillPlugin = require('esbuild-plugin-polyfill-node');
 
@@ -25,22 +23,6 @@ assert(
 const production = process.argv.includes('--production');
 const watch = process.argv.includes('--watch');
 
-// Versions baked into the bundle at build time so telemetry can attach
-// `foam.version` / `foam.coreVersion` without runtime package.json reads.
-const pkg = JSON.parse(
-  fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')
-);
-const corePkg = JSON.parse(
-  fs.readFileSync(
-    path.join(__dirname, '../foam-core/package.json'),
-    'utf8'
-  )
-);
-const versionDefines = {
-  __FOAM_VSCODE_VERSION__: JSON.stringify(pkg.version),
-  __CORE_VERSION__: JSON.stringify(corePkg.version),
-};
-
 const config = {
   extension: {
     web: {
@@ -49,7 +31,6 @@ const config = {
       outfile: `out/bundles/extension-web.js`,
       define: {
         global: 'globalThis',
-        ...versionDefines,
       },
       plugins: [
         polyfillPlugin.polyfillNode({
@@ -114,7 +95,6 @@ const config = {
       platform: 'node',
       format: 'cjs',
       outfile: `out/bundles/extension-node.js`,
-      define: versionDefines,
       plugins: [],
       entryPoints: ['src/extension.ts'],
       external: ['vscode'],

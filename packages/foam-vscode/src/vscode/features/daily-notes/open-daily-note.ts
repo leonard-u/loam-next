@@ -2,7 +2,6 @@ import { ExtensionContext, commands } from 'vscode';
 import { getFoamVsCodeConfig } from '../../../vscode/config';
 import { openDailyNoteFor } from './daily-note-service';
 import { Foam } from '@foam/core';
-import { getTelemetry } from '../../services/telemetry';
 
 export default async function activate(
   context: ExtensionContext,
@@ -10,7 +9,6 @@ export default async function activate(
 ) {
   context.subscriptions.push(
     commands.registerCommand('foam-vscode.open-daily-note', async () => {
-      getTelemetry()?.trackCommand('foam-vscode.open-daily-note');
       return openDailyNoteFor(new Date(), await foamPromise);
     })
   );
