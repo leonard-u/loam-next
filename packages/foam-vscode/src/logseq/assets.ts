@@ -5,7 +5,7 @@ import { fromVsCodeUri, toVsCodeUri } from '../vscode/utils/vsc-utils';
 const TITLE = 'Insert image into assets';
 
 /** The kind of edit, which `editor.pasteAs.preferences` puts first */
-export const assetEditKind = () =>
+const assetEditKind = () =>
   vscode.DocumentDropOrPasteEditKind.Empty.append(
     'markdown',
     'link',

@@ -21,7 +21,6 @@ export const WIKILINK_EMBED_REGEX =
 // use WIKILINK_EMBED_REGEX_GROUPER to parse it into the modifier(content-card) and the wikilink(note)
 export const WIKILINK_EMBED_REGEX_GROUPS =
   /((?:\w+)|(?:(?:\w+)-(?:\w+)))?!\[\[([^|[\]]+?)(\|[^[\]]+?)?\]\]/;
-export const CONFIG_EMBED_NOTE_TYPE = 'preview.embedNoteType';
 
 /**
  * Options for the wikilink embed plugin. Pass the same `renderContext` into
@@ -48,7 +47,7 @@ export interface WikilinkEmbedOptions {
   getEmbedNoteType?: () => string;
 }
 
-export const markdownItWikilinkEmbed = (
+const markdownItWikilinkEmbed = (
   md: markdownit,
   workspace: FoamWorkspace,
   parser: ResourceParser,

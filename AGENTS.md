@@ -75,7 +75,7 @@ Lint is oxlint (`yarn lint`; the pre-push hook runs it too). Formatting is Prett
 
 ## Conventions with teeth
 
-**`packages/foam-core` is the platform-agnostic core.** No `vscode` import. No Node `path` — it runs in browser and React Native too, so use the POSIX-safe helpers in `src/utils/path.ts` (`relativeTo`, `joinPath`, `getBasename`, `getExtension`, `getDirectory`). vm-dependent scripting exports (`TemplateLoader`, `resolveDailyNote`, `noteCreate`, `renderJsQuery`) live behind the `@foam/core/scripting` subpath to keep the main barrel bundler-safe.
+**`packages/foam-core` is the platform-agnostic core.** No `vscode` import. No Node `path` — it runs in browser and React Native too, so use the POSIX-safe helpers in `src/utils/path.ts` (`relativeTo`, `joinPath`, `getBasename`, `getExtension`, `getDirectory`).
 
 **Separate domain logic from VS Code bindings everywhere, not only in core.** In `foam-vscode`, `src/lint/` and `src/daily-note/` are domain code with no `vscode` import; `src/vscode/` is the adapter that reads config, registers commands and providers, and calls in. Domain functions take explicit parameters — the VS Code layer reads `getFoamVsCodeConfig` and passes values in; the domain function never reads config itself. A thin `vscode` dependency (progress, logging) doesn't make a file VS Code-specific: replace that one import with a small interface rather than moving the whole file into the adapter layer.
 

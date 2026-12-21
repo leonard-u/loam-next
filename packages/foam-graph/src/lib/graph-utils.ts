@@ -70,7 +70,7 @@ export function createGraphModel(graph: GraphData): GraphModel {
   return model;
 }
 
-export function getNeighbors(
+function getNeighbors(
   nodeId: string,
   depth: number,
   nodeInfo: Record<string, GraphModelNode>
@@ -91,7 +91,7 @@ export function getNeighbors(
   return neighbors;
 }
 
-export function computeFocusSets(
+function computeFocusSets(
   selectedNodes: Set<string>,
   hoverNode: string | null,
   neighborDepth: number,
@@ -120,7 +120,7 @@ export function computeFocusSets(
   return { focusNodes, focusLinks };
 }
 
-export function getNodeState(
+function getNodeState(
   nodeId: string,
   selectedNodes: Set<string>,
   hoverNode: string | null,
@@ -128,25 +128,6 @@ export function getNodeState(
 ): 'regular' | 'highlighted' | 'lessened' {
   if (selectedNodes.has(nodeId) || hoverNode === nodeId) return 'highlighted';
   if (focusNodes.size === 0 || focusNodes.has(nodeId)) return 'regular';
-  return 'lessened';
-}
-
-export function getLinkState(
-  link: GraphModelLink,
-  focusNodes: Set<string>,
-  focusLinks: Set<GraphModelLink>
-): 'regular' | 'highlighted' | 'lessened' {
-  if (focusNodes.size === 0) return 'regular';
-  const src = GraphModelLink.getNodeId(link.source);
-  const tgt = GraphModelLink.getNodeId(link.target);
-  for (const fl of focusLinks) {
-    if (
-      GraphModelLink.getNodeId(fl.source) === src &&
-      GraphModelLink.getNodeId(fl.target) === tgt
-    ) {
-      return 'highlighted';
-    }
-  }
   return 'lessened';
 }
 

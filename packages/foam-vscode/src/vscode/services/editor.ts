@@ -195,11 +195,6 @@ export function onDidChangeActiveTab(listener: () => void): Disposable {
   };
 }
 
-// Check if the document is in a supported language
-export function isMdDocument(document: TextDocument): boolean {
-  return document.languageId === 'markdown';
-}
-
 /** Whether the graph is on a remote or virtual file system */
 export function isVirtualWorkspace(): boolean {
   const scheme = getWorkspaceDefaultScheme();
@@ -211,27 +206,7 @@ export function getWorkspaceDefaultScheme(): string {
   return requireLogseqGraph().root.scheme;
 }
 
-export function findSelectionContent(): SelectionInfo | undefined {
-  const editor = window.activeTextEditor;
-  if (editor === undefined) {
-    return undefined;
-  }
-
-  const document = editor.document;
-  const selection = editor.selection;
-
-  if (!document || selection.isEmpty) {
-    return undefined;
-  }
-
-  return {
-    document,
-    selection,
-    content: document.getText(selection),
-  };
-}
-
-export async function focusNote(
+async function focusNote(
   notePath: URI,
   moveCursorToEnd: boolean,
   viewColumn: ViewColumn = ViewColumn.Active
@@ -249,55 +224,12 @@ export async function focusNote(
   return { document, editor };
 }
 
-export async function createDocAndFocus(
-  text: SnippetString,
-  filepath: URI,
-  viewColumn: ViewColumn = ViewColumn.Active
-) {
-  await workspace.fs.writeFile(
-    toVsCodeUri(filepath),
-    new TextEncoder().encode('')
-  );
-  const note = await focusNote(filepath, true, viewColumn);
-  await note.editor.insertSnippet(text);
-  await note.document.save();
-}
-
-/**
- * Opens the note in an editor without saving it, inserting the content as a
- * snippet so tabstops stay active. Without `filepath`, an untitled editor
- * opens and the user picks where to save. With it, saving writes there
- * without a dialog: usually through an untitled editor associated with the
- * path; when something is already there (kept by `onFileExists` for an
- * overwrite), its editor opens with the content replaced, so the existing
- * note changes only when the user saves. VS Code refuses an untitled
- * editor over an existing file, which is why that case reuses the file's.
- */
-export async function openUnsavedDocAndFocus(
-  text: SnippetString,
-  filepath: URI | undefined,
-  viewColumn: ViewColumn = ViewColumn.Active
-) {
-  const document = !filepath
-    ? await workspace.openTextDocument({ language: 'markdown' })
-    : findUnsavedDocAt(filepath) ??
-      (await workspace.openTextDocument(
-        (await fileExists(filepath))
-          ? toVsCodeUri(filepath)
-          : toVsCodeUri(filepath).with({ scheme: 'untitled' })
-      ));
-  const editor = await window.showTextDocument(document, viewColumn);
-  const end = document.lineAt(document.lineCount - 1).range.end;
-  editor.selection = new Selection(0, 0, end.line, end.character);
-  await editor.insertSnippet(text);
-}
-
 /**
  * The unsaved (untitled) document associated with `uri`, if one is open.
  * Such a document claims its path as a file on disk would: saving it writes
  * there without asking.
  */
-export function findUnsavedDocAt(uri: URI): TextDocument | undefined {
+function findUnsavedDocAt(uri: URI): TextDocument | undefined {
   const path = toVsCodeUri(uri).path;
   return workspace.textDocuments.find(
     doc => doc.uri.scheme === 'untitled' && doc.uri.path === path
@@ -312,13 +244,6 @@ export async function replaceSelection(
   const originatingFileEdit = new WorkspaceEdit();
   originatingFileEdit.replace(document.uri, selection, content);
   await workspace.applyEdit(originatingFileEdit);
-}
-
-/**
- * Returns the EOL character sequence of the document.
- */
-export function getDocumentEOL(document: TextDocument): string {
-  return document.eol === EndOfLine.CRLF ? '\r\n' : '\n';
 }
 
 /**

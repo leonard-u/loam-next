@@ -22,9 +22,6 @@ import { LintIssue } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
 import { Logger } from '@foam/core';
 
-export const toVsCodePosition = (p: FoamPosition): Position =>
-  new Position(p.line, p.character);
-
 export const toVsCodeRange = (r: FoamRange): Range =>
   new Range(r.start.line, r.start.character, r.end.line, r.end.character);
 
@@ -38,9 +35,6 @@ export const fromVsCodeUri = (u: Uri): FoamURI =>
     query: u.query,
     fragment: u.fragment,
   });
-
-export const toVsCodeTextEdit = (edit: FoamTextEdit): TextEdit =>
-  new TextEdit(toVsCodeRange(edit.range), edit.newText);
 
 /**
  * Convert WorkspaceTextEdit array to VS Code WorkspaceEdit.

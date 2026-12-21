@@ -12,7 +12,7 @@ import { Position } from '@foam/core';
  * This command provides workspace-wide tag renaming capabilities with multiple
  * invocation methods: command palette, context menus, and programmatic calls.
  */
-export const RENAME_TAG_COMMAND = {
+const RENAME_TAG_COMMAND = {
   /** VS Code command identifier */
   command: 'foam-vscode.rename-tag',
   /** Display name shown in command palette */

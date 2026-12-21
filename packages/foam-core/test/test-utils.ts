@@ -74,8 +74,6 @@ export const TEST_DATA_DIR = URI.file(__dirname).joinPath('..', 'test-data');
 
 const position = Range.create(0, 0, 0, 100);
 
-export const strToUri = URI.file;
-
 /**
  * Default root for test workspaces. Tests that don't care about specific
  * workspace roots get one automatically so absolute-path resolution works
@@ -126,7 +124,7 @@ export const createTestNote = (params: {
     uri: root.resolve(params.uri),
     type: params.type ?? 'note',
     properties: params.properties ?? {},
-    title: params.title ?? strToUri(params.uri).getBasename(),
+    title: params.title ?? URI.file(params.uri).getBasename(),
     sections:
       params.sections?.map(label => ({
         label,

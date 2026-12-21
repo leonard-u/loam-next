@@ -503,7 +503,7 @@ function pathSegments(path: string): string[] {
  * The root whose folder name is `name`, e.g. `notes` for `/home/me/notes`.
  * The first one wins when several roots share a name.
  */
-export function findRootByName(name: string, roots: URI[]): URI | undefined {
+function findRootByName(name: string, roots: URI[]): URI | undefined {
   return roots.find(root => root.path.split('/').pop() === name);
 }
 

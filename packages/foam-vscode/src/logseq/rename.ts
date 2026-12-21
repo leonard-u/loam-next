@@ -113,7 +113,7 @@ export function planRename(
 }
 
 /** Edits that point the links naming `page` at `newName` instead */
-export function linkEdits(
+function linkEdits(
   foam: Foam,
   graph: LogseqGraph,
   page: Resource,

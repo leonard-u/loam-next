@@ -8,9 +8,9 @@ import { getNoteTooltip, getFoamDocSelectors } from '../../services/editor';
 import { getContentCacheFor } from '../../services/content-cache';
 import { completionAt, withFoldedForm } from '@foam/core';
 
-export const aliasCommitCharacters = ['#'];
-export const linkCommitCharacters = ['#', '|'];
-export const sectionCommitCharacters = ['|'];
+const aliasCommitCharacters = ['#'];
+const linkCommitCharacters = ['#', '|'];
+const sectionCommitCharacters = ['|'];
 
 const COMPLETION_CURSOR_MOVE = {
   command: 'foam-vscode.completion-move-cursor',

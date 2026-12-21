@@ -19,7 +19,7 @@ const ADD_ID = 'logseq.block-refs.add-id';
 const MAX_ITEMS = 50;
 
 /** The reference the position is on */
-export function blockRefAt(
+function blockRefAt(
   document: vscode.TextDocument,
   position: vscode.Position
 ): BlockRefSpan | undefined {
@@ -132,7 +132,7 @@ export class BlockRefCompletionProvider
 }
 
 /** Writes `id:: <id>` to the block at `line`, unless it has an ID already */
-export async function addBlockId(uri: vscode.Uri, line: number, id: string) {
+async function addBlockId(uri: vscode.Uri, line: number, id: string) {
   const document = await vscode.workspace.openTextDocument(uri);
   const lines = document.getText().split(/\r?\n/);
   const found = ensureBlockId(lines, { line, character: 0 }, id);

@@ -24,7 +24,7 @@ import { FoamWorkspace } from '@foam/core';
 import { FolderTreeItem } from '../../utils/tree-views/folder-tree-provider';
 
 /** Retrieve the placeholders configuration */
-export function getPlaceholdersConfig(): GroupedResourcesConfig {
+function getPlaceholdersConfig(): GroupedResourcesConfig {
   const placeholderCfg = vscode.workspace.getConfiguration('foam.placeholders');
   const exclude: string[] = placeholderCfg.get('exclude') ?? [];
   return { exclude };
@@ -96,7 +96,7 @@ export default async function activate(
   );
 }
 
-export class PlaceholderTreeView extends GroupedResourcesTreeDataProvider {
+class PlaceholderTreeView extends GroupedResourcesTreeDataProvider {
   public show = new ContextMemento<'all' | 'for-current-file'>(
     this.state,
     `foam-vscode.views.${this.providerId}.show`,

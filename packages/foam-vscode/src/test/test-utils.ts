@@ -25,7 +25,6 @@ export const buildFoamLike = (
 
 export {
   InMemoryDataStore,
-  strToUri,
   createTestWorkspace,
   createTestNote,
   createNoteFromMarkdown,

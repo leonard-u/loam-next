@@ -29,8 +29,7 @@
   "browser": "./out/bundles/extension-web.js",
   "capabilities": {
     "untrustedWorkspaces": {
-      "supported": "limited",
-      "description": "JavaScript queries and templates are disabled, and new notes must be created inside the workspace."
+      "supported": true
     }
   },
   "contributes": {
@@ -1098,8 +1097,6 @@
     "@types/markdown-it": "^12.0.1",
     "@types/micromatch": "^4.0.10",
     "@types/node": "^18.0.0",
-    "@types/picomatch": "^2.2.1",
-    "@types/remove-markdown": "^0.3.4",
     "@types/vscode": "~1.110.0",
     "@vscode/markdown-it-katex": "^1.1.2",
     "@vscode/test-electron": "^3.1.0",
@@ -1113,16 +1110,13 @@
     "oxlint": "^1.57.0",
     "playwright-core": "^1.65.1",
     "rimraf": "^3.0.2",
-    "tslib": "^2.8.1",
     "typescript": "^5.8.0",
     "vitest": "^3.2.6",
     "wait-for-expect": "^3.0.2"
   },
   "dependencies": {
     "dayjs": "^1.11.13",
-    "detect-newline": "^3.1.0",
     "github-slugger": "^1.4.0",
-    "gray-matter": "^4.0.2",
     "js-sha1": "^0.7.0",
     "lodash": "^4.17.21",
     "lru-cache": "^11.0.0",

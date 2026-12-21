@@ -17,17 +17,6 @@ import { FoamWorkspace } from '@foam/core';
 Logger.setLevel('error');
 
 /**
- * Creates a minimal Foam mock with a workspace rooted at all VS Code workspace folders.
- * Shared by spec files that need a Foam instance without a full bootstrap.
- */
-export function makeFoamMock() {
-  const roots = vscode.workspace.workspaceFolders.map(f =>
-    fromVsCodeUri(f.uri)
-  );
-  return { workspace: new FoamWorkspace(roots) } as any;
-}
-
-/**
  * Deletes all files in the workspace, except for .vscode and .keep files.
  * Optionally waits for the Foam workspace to be empty after the cleanup.
  *
@@ -152,7 +141,7 @@ export const waitForNoteRemovedFromFoamWorkspace = async (
   );
 };
 
-export const waitForEmptyFoamWorkspace = async (timeout = 5000) => {
+const waitForEmptyFoamWorkspace = async (timeout = 5000) => {
   const start = Date.now();
   const foam = await getFoamFromVSCode();
   const workspace = foam.workspace;
@@ -214,7 +203,7 @@ export const createNote = (r: Resource) => {
   );
 };
 
-export const runCommand = async <T>(command: string, args: T = undefined) =>
+const runCommand = async <T>(command: string, args: T = undefined) =>
   vscode.commands.executeCommand(command, args);
 
 /**
@@ -292,57 +281,6 @@ export const getActiveTabViewType = (): string | undefined =>
       viewType?: string;
     }
   )?.viewType;
-
-/**
- * Runs `fn` as if a fresh temporary directory were a second workspace root,
- * after the real one: both the unit mock and the e2e host open one folder.
- */
-export async function withSecondRoot(fn: (root: URI) => Promise<void>) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'foam-second-root-'));
-  const root = URI.file(dir);
-  const [first] = vscode.workspace.workspaceFolders;
-  const folders = vi
-    .spyOn(vscode.workspace, 'workspaceFolders', 'get')
-    .mockReturnValue([
-      first,
-      { uri: toVsCodeUri(root), name: 'notes', index: 1 },
-    ]);
-  try {
-    await fn(root);
-  } finally {
-    folders.mockRestore();
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-}
-
-/**
- * Runs `fn` and returns the folders that `workspace.findFiles` was asked to
- * search for `pattern`, as file system paths.
- *
- * Only the calls using that glob are reported: the spy is on the `workspace`
- * object the running extension shares, and the extension lists folders with
- * `findFiles` of its own whenever one appears (`listFilesInFolder` in
- * extension.ts), so its calls land in the same recording.
- */
-export async function foldersSearchedFor(
-  pattern: string,
-  fn: () => Promise<unknown>
-): Promise<string[]> {
-  const findFiles = vi.spyOn(vscode.workspace, 'findFiles');
-  try {
-    await fn();
-    return findFiles.mock.calls
-      .map(([include]) => include)
-      .filter(
-        (include): include is vscode.RelativePattern =>
-          include instanceof vscode.RelativePattern &&
-          include.pattern === pattern
-      )
-      .map(include => include.baseUri.fsPath);
-  } finally {
-    findFiles.mockRestore();
-  }
-}
 
 /**
  * Utility function to check if two URIs are the same.

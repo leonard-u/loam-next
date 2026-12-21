@@ -233,7 +233,7 @@ export function walk<T, R>(node: Folder<T>, fn: (value: T) => R): R[] {
  * Removes folder nodes that have no values in their subtree.
  * Returns true if the node should be kept.
  */
-export function pruneEmptyFolders<T>(node: Folder<T>): boolean {
+function pruneEmptyFolders<T>(node: Folder<T>): boolean {
   for (const key of Object.keys(node.children)) {
     if (!pruneEmptyFolders(node.children[key])) {
       delete node.children[key];

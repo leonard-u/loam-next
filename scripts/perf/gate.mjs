@@ -40,7 +40,7 @@ const LINEAR_MAX_NORMALIZED = 1.8;
 const FLAT_MAX_NORMALIZED = 1.0;
 
 /** Parse `vitest bench` JSON into groups of { fullName, marker, points }. */
-export function readGroups(json) {
+function readGroups(json) {
   const groups = [];
   for (const file of json.files ?? []) {
     for (const group of file.groups ?? []) {

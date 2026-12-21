@@ -15,10 +15,6 @@
       "types": "./out/src/index.d.ts",
       "default": "./out/src/index.js"
     },
-    "./scripting": {
-      "types": "./out/src/scripting/index.d.ts",
-      "default": "./out/src/scripting/index.js"
-    },
     "./test": {
       "types": "./out/test/test-utils.d.ts",
       "default": "./out/test/test-utils.js"
@@ -49,12 +45,9 @@
   },
   "dependencies": {
     "dayjs": "^1.11.13",
-    "detect-newline": "^3.1.0",
     "github-slugger": "^1.4.0",
-    "gray-matter": "^4.0.2",
     "js-sha1": "^0.7.0",
     "lodash": "^4.17.21",
-    "lru-cache": "^11.0.0",
     "mnemonist": "^0.39.8",
     "picomatch": "^4.0.4",
     "remark-frontmatter": "^2.0.0",

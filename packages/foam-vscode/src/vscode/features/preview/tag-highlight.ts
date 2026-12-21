@@ -4,7 +4,7 @@ import markdownItRegex from 'markdown-it-regex';
 import { FoamWorkspace } from '@foam/core';
 import { Logger } from '@foam/core';
 
-export const markdownItFoamTags = (
+const markdownItFoamTags = (
   md: markdownit,
   workspace: FoamWorkspace
 ) => {

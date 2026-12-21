@@ -1,16 +1,3 @@
-/**
- * The `foam.openDailyNote.*` settings that used to place and title daily
- * notes; a setting the user did not set is `undefined`. Foam no longer
- * follows them: it reads them only to say they are ignored and to offer a
- * daily-note template that does what they did.
- */
-export interface LegacyDailyNoteSettings {
-  directory?: string;
-  filenameFormat?: string;
-  fileExtension?: string;
-  titleFormat?: string;
-}
-
 export interface IFoamConfig {
   // Files
   getFilesInclude(): string[];

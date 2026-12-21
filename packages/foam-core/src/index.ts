@@ -56,79 +56,12 @@ export {
   listDirectoryRenamePairs,
 } from './services/link-integrity';
 
-// Templates / note creation
-// NOTE: functionality that executes user-supplied JavaScript via Node's `vm`
-// (TemplateLoader, resolveDailyNote, noteCreate, renderJsQuery) lives in the
-// `@foam/core/scripting` subpath so this barrel stays bundler-safe for
-// non-Node runtimes (browsers, React Native).
-export { NoteCreationEngine } from './templates/note-creation-engine';
-export {
-  createNote,
-  isNoteTargetAllowed,
-  DEFAULT_NEW_NOTE_TEXT,
-} from './services/note-creation-flow';
-export type {
-  NoteCreationHooks,
-  NoteCreationRequest,
-  NoteCreationOutcome,
-  NoteTargetIntent,
-} from './services/note-creation-flow';
-export type {
-  NoteCreationResult,
-  NoteCreationTrigger,
-  ProcessedTemplate,
-  UnsavedNoteResult,
-} from './templates/note-creation-types';
-export type { Template, TemplateContext } from './templates/note-creation-types';
-export { TriggerFactory } from './templates/note-creation-triggers';
-export {
-  findFirstTemplate,
-  getDailyNoteTemplateCandidateUris,
-  getNewNoteTemplateCandidateUris,
-  getTemplatesDir,
-} from './templates/template-discovery';
-export {
-  Resolver,
-  DEFAULT_FOAM_DATE_FORMAT,
-} from './templates/variable-resolver';
-export type { VariableProvider } from './templates/variable-resolver';
-export {
-  partsFromDayjsFormat,
-  partsFromTemplateFilepath,
-  dailyNotePathMatcher,
-} from './templates/daily-note-path-pattern';
-export type {
-  PatternPart,
-  DateToken,
-} from './templates/daily-note-path-pattern';
-export {
-  dailyNoteDateMatcher,
-  findPreviousDailyNote,
-} from './templates/previous-daily-note';
-export {
-  DEFAULT_DAILY_NOTE_TEMPLATE,
-  dailyNoteName,
-  dailyNotePattern,
-  dailyNoteRule,
-  defaultDailyNotePath,
-  ignoredDailyNoteSettingsNotice,
-  legacyDailyNoteFrontmatter,
-  legacyDailyNoteTemplate,
-} from './templates/daily-note-location';
-export type {
-  DailyNoteRule,
-  IgnoredDailyNoteSettingsFix,
-  IgnoredDailyNoteSettingsNotice,
-} from './templates/daily-note-location';
-export { prepareDailyNote } from './templates/daily-note-creation';
-export type { DailyNoteCreation } from './templates/daily-note-creation';
-
 // Rendering
 export type { RenderContext } from './services/render-context';
 export { createRenderContext } from './services/render-context';
 
 // Config
-export type { IFoamConfig, LegacyDailyNoteSettings } from './config';
+export type { IFoamConfig } from './config';
 export {
   Config,
   DefaultFoamConfig,
@@ -161,10 +94,6 @@ export {
 export type { ICache } from './utils/cache';
 export { isNotNull, isSome, isNone, isNumeric, hash, firstFrom, lazyExecutor } from './utils/core';
 export { getHeadingFromFileName } from './utils/index';
-export {
-  extractFoamTemplateFrontmatterMetadata,
-  removeFoamMetadata,
-} from './utils/template-frontmatter-parser';
 export {
   joinPath,
   changeExtension,

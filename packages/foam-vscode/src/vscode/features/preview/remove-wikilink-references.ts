@@ -2,7 +2,7 @@
 
 import { FoamWorkspace } from '@foam/core';
 
-export const markdownItRemoveLinkReferences = (
+const markdownItRemoveLinkReferences = (
   md: markdownit,
   workspace: FoamWorkspace
 ) => {

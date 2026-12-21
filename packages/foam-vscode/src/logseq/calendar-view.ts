@@ -133,7 +133,7 @@ const nonce = () =>
     )
   ).join('');
 
-export const calendarHtml = (n: string) => `<!DOCTYPE html>
+const calendarHtml = (n: string) => `<!DOCTYPE html>
 <html><head><meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${n}'; script-src 'nonce-${n}';">
 <style nonce="${n}">

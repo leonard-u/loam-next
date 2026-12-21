@@ -85,7 +85,7 @@ export const toMatcherPathFormat = isWindows
   ? (uri: URI) => uri.toFsPath().replace(/\\/g, '/')
   : (uri: URI) => uri.toFsPath();
 
-export const toFsPath = isWindows
+const toFsPath = isWindows
   ? (path: string): string => path.replace(/\//g, '\\')
   : (path: string): string => path;
 

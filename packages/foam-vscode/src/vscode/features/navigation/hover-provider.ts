@@ -19,7 +19,7 @@ import {
 } from '../../services/editor';
 import { isSome } from '@foam/core';
 
-export const CONFIG_KEY = 'links.hover.enable';
+const CONFIG_KEY = 'links.hover.enable';
 
 export default async function activate(
   context: vscode.ExtensionContext,

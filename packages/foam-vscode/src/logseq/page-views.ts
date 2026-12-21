@@ -33,7 +33,7 @@ export function ago(time: number, now = Date.now()): string {
   return months < 12 ? `${months} mo ago` : `${Math.round(months / 12)} y ago`;
 }
 
-export function sortPages(
+function sortPages(
   pages: PageEntry[],
   sort: PageSort,
   options: { orphansOnly?: boolean; journals?: boolean } = {}

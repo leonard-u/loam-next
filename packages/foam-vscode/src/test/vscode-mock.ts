@@ -218,7 +218,7 @@ export interface Uri {
 }
 
 // Adapter to convert Foam URI to VS Code Uri
-export function createVSCodeUri(foamUri: URI): Uri {
+function createVSCodeUri(foamUri: URI): Uri {
   const uri: Uri = Object.defineProperties(
     {
       scheme: foamUri.scheme,
@@ -262,7 +262,7 @@ export function createVSCodeUri(foamUri: URI): Uri {
 /**
  * Convert VS Code Uri to Foam URI
  */
-export function fromVsCodeUri(vsCodeUri: Uri): URI {
+function fromVsCodeUri(vsCodeUri: Uri): URI {
   return URI.file(vsCodeUri.fsPath);
 }
 
@@ -2785,7 +2785,7 @@ export function initializeWorkspace(workspaceRoot: string): void {
 // ===== Utility Functions =====
 
 // Clean up state for tests
-export function resetMockState(): void {
+function resetMockState(): void {
   // Clean up existing Foam instance
   TestFoam.dispose();
   mockState.activeTextEditor = undefined;

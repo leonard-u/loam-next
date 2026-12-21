@@ -22,7 +22,7 @@ export const GRAPH_VIEW_TYPE = 'foam-graph';
 const GRAPH_PANEL_TITLE = 'Foam Graph';
 const GRAPH_PANEL_TITLE_PREFIX = `${GRAPH_PANEL_TITLE}: `;
 
-export function graphPanelTitle(view?: string): string {
+function graphPanelTitle(view?: string): string {
   return view ? `${GRAPH_PANEL_TITLE_PREFIX}${view}` : GRAPH_PANEL_TITLE;
 }
 

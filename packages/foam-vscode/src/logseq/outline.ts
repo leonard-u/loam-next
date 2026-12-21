@@ -11,7 +11,7 @@ import {
 const isMarkdown = (document: vscode.TextDocument) =>
   document.languageId === 'markdown';
 
-export class BlockFoldingProvider implements vscode.FoldingRangeProvider {
+class BlockFoldingProvider implements vscode.FoldingRangeProvider {
   provideFoldingRanges(document: vscode.TextDocument): vscode.FoldingRange[] {
     return parseBlocks(document.getText())
       .filter(b => !b.isPageProperties && b.treeEndLine > b.line)

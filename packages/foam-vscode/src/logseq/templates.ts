@@ -34,7 +34,7 @@ export async function listTemplates(
 }
 
 /** The lines of a template, filled in for `currentPage` */
-export async function renderTemplate(
+async function renderTemplate(
   foam: Foam,
   graph: LogseqGraph,
   template: FoundTemplate,

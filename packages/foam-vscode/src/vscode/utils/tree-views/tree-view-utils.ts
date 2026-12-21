@@ -245,7 +245,7 @@ export function createConnectionItemsForResource(
  * @param element - The element to expand
  * @param when - A function that returns true if the node should be expanded
  */
-export async function expandNode<T>(
+async function expandNode<T>(
   treeView: vscode.TreeView<any>,
   provider: vscode.TreeDataProvider<T>,
   element: T,

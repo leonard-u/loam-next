@@ -4,7 +4,7 @@ import type { GraphModelNode, ResolvedStyle } from './types';
 import type { GroupRule } from '../protocol';
 import { resolveGroupColor } from './groups';
 
-export function getNodeTypeColor(type: string, style: ResolvedStyle): string {
+function getNodeTypeColor(type: string, style: ResolvedStyle): string {
   return style.node[type] ?? style.node['note'];
 }
 

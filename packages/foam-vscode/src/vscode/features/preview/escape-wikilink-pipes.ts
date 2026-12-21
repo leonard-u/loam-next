@@ -60,7 +60,7 @@ function decodePipesInWikilinks(text: string): string {
   return text.split(PIPE_PLACEHOLDER).join('|');
 }
 
-export const escapeWikilinkPipes = (md: markdownit) => {
+const escapeWikilinkPipes = (md: markdownit) => {
   // ENCODE once, before block parsing sees the source. The table parser then
   // never splits a piped wikilink across cells. O(docSize), once per render.
   md.core.ruler.before('block', 'foam_encode_wikilink_pipes', state => {

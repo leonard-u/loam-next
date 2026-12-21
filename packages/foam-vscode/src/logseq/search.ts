@@ -165,7 +165,7 @@ export function taskItems(pages: IndexedPage[]): SearchItem[] {
     .flatMap(m => [separator(m), ...groups.get(m)]);
 }
 
-export async function openItem(item: SearchItem | undefined) {
+async function openItem(item: SearchItem | undefined) {
   if (!item?.uri) {
     return;
   }

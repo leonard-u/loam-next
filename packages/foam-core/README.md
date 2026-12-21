@@ -7,7 +7,6 @@ npm install foam-core
 ```
 
 - **Runtimes**: Node, and anything you can bundle for. The main entry point imports no `vscode` and no Node built-ins; every build bundles it for the browser to keep it that way.
-- **Scripting**: `foam-core/scripting` runs user JavaScript through Node's `vm`, so it needs Node. See [Scripting](#scripting).
 - **Modules**: CommonJS with TypeScript types; works with both `import` and `require`.
 
 ## Quick start
@@ -126,29 +125,6 @@ const dataStore = new GenericDataStore(
 ```
 
 The CLI's [filesystem data store](https://github.com/foambubble/foam/blob/main/packages/foam-cli/src/support/filesystem.ts) and [watcher](https://github.com/foambubble/foam/blob/main/packages/foam-cli/src/support/watcher.ts) are complete Node implementations.
-
-## Scripting
-
-Templates and queries can be written in JavaScript, which Foam runs in Node's `vm`. Everything that may run that code lives in `foam-core/scripting`, so the main entry point stays bundleable outside Node:
-
-- `noteCreate` — create a note from the workspace's `.foam/templates/new-note.md` (or `.js`)
-- `resolveDailyNote` — the path and content of a date's daily note, from its template
-- `TemplateLoader` — load a Markdown or JavaScript template
-- `renderJsQuery` — render a `foam-query-js` block
-
-```ts
-import { noteCreate } from 'foam-core/scripting';
-
-// Writes through the data store, so it needs `write` and `exists` (see above).
-// The last argument lets JavaScript templates run: pass true only for
-// workspaces you trust.
-const { uri } = await noteCreate(
-  foam,
-  dataStore,
-  { title: 'Weekly review', dir: 'journal' },
-  false
-);
-```
 
 ## Development
 
