@@ -54,9 +54,9 @@ order of work.
 
 4. **Run everything from the repo root**: `yarn test` and `yarn lint`, which
    Lerna runs across every package — a change to `@foam/core` breaks
-   `foam-vscode` and `@foam/cli` without touching a file in either. Fix what
-   you broke. `yarn test` runs no UI test and CI runs none either, so also
-   run every `*.ui.ts` you added or changed. While iterating,
+   `foam-vscode` without touching a file in it. Fix what you broke.
+   `yarn test` runs no UI test (CI's UI tests workflow does), so also run
+   every `*.ui.ts` you added or changed. While iterating,
    `yarn workspace <name> test:unit` is the fast loop, but it is not what you
    report.
 

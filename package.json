@@ -14,7 +14,6 @@
     "tag-release": "node scripts/tag-release.js",
     "package-extension": "yarn workspace loam-next package",
     "install-extension": "yarn workspace loam-next install-extension",
-    "publish:docs-site": "yarn build && node packages/foam-cli/out/index.js export ./docs --out ./.tmp/foam-docs-site --title \"Foam\" --description \"Using Foam\" --content-root user --site-url https://docs.foam.md",
     "reset": "yarn && yarn clean && yarn build",
     "clean": "lerna run clean",
     "build": "lerna run build",
@@ -25,8 +24,6 @@
     "lint": "lerna run lint",
     "format": "prettier --write \"**/*.ts\"",
     "watch": "lerna run watch --concurrency 20",
-    "foam": "yarn workspace @foam/cli foam",
-    "agent-loop": "yarn workspace @foam/agent-loop start",
     "prepare": "husky"
   },
   "devDependencies": {

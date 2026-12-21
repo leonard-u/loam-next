@@ -55,67 +55,37 @@ export interface IFoamConfig {
 }
 
 /**
- * A partial config source — represents one layer of a cascade.
+ * Paths that are never knowledge base content, excluded regardless of
+ * configuration.
  *
- * Each getter may return a value (the source has an opinion for that key) or
- * be omitted entirely (no opinion; defer to lower-priority sources). The final
- * source in any cascade should be a fully-resolved {@link IFoamConfig} (e.g.
- * {@link DefaultFoamConfig}) so the cascade always resolves to a concrete value.
+ * `foam.files.exclude` is an array setting, so a user value replaces the
+ * default instead of extending it — anything left to that default disappears
+ * the moment someone adds a single pattern of their own.
  */
-export type IFoamConfigSource = {
-  [K in keyof IFoamConfig]?: IFoamConfig[K];
-};
+export const ALWAYS_EXCLUDED = [
+  '**/.foam/**',
+  '**/.git/**',
+  '**/.hg/**',
+  '**/.svn/**',
+  '**/.DS_Store',
+  '**/Thumbs.db',
+];
 
 /**
- * Composes layered config sources. Higher-priority sources come first; the
- * cascade returns the first defined value for each getter. The final source
- * must be a fully-resolved {@link IFoamConfig} (no `undefined` returns) so
- * every getter is guaranteed to resolve.
+ * The exclude globs in the value of VS Code's `files.exclude` setting.
+ *
+ * Only keys set to `true` are used. `false` switches a pattern off. A
+ * `{ "when": ... }` value hides a file only next to a matching sibling, which
+ * a glob can't check, so those files stay in.
+ *
+ * Keys starting with `!` are exceptions (VS Code 1.145+) that re-include part
+ * of an excluded folder. Foam doesn't apply them, so what they re-include stays
+ * excluded; passed on as a glob, a lone `!x` would match every path but `x`.
  */
-export function cascadeFoamConfig(
-  sources: readonly IFoamConfigSource[],
-  fallback: IFoamConfig
-): IFoamConfig {
-  const get = <K extends keyof IFoamConfig>(
-    key: K
-  ): ReturnType<IFoamConfig[K]> => {
-    for (const source of sources) {
-      const method = source[key];
-      if (method !== undefined) {
-        const value = (method as () => ReturnType<IFoamConfig[K]>).call(source);
-        if (value !== undefined) {
-          return value;
-        }
-      }
-    }
-    return fallback[key]() as ReturnType<IFoamConfig[K]>;
-  };
-
-  return {
-    getFilesInclude: () => get('getFilesInclude'),
-    getFilesExclude: () => get('getFilesExclude'),
-    getDefaultNoteExtension: () => get('getDefaultNoteExtension'),
-    getNotesExtensions: () => get('getNotesExtensions'),
-    getAttachmentExtensions: () => get('getAttachmentExtensions'),
-    getNewNotePath: () => get('getNewNotePath'),
-    getTemplatesFolder: () => get('getTemplatesFolder'),
-    getLegacyDailyNoteSettings: () => get('getLegacyDailyNoteSettings'),
-    getOpenDailyNoteOnStartup: () => get('getOpenDailyNoteOnStartup'),
-    getDateLocale: () => get('getDateLocale'),
-    getDateSnippetsAfterCompletion: () => get('getDateSnippetsAfterCompletion'),
-    getLinksDirectoryMode: () => get('getLinksDirectoryMode'),
-    getLinksSyncEnable: () => get('getLinksSyncEnable'),
-    getLinksHoverEnable: () => get('getLinksHoverEnable'),
-    getEditLinkReferenceDefinitions: () => get('getEditLinkReferenceDefinitions'),
-    getCompletionLabel: () => get('getCompletionLabel'),
-    getCompletionUseAlias: () => get('getCompletionUseAlias'),
-    getCompletionLinkFormat: () => get('getCompletionLinkFormat'),
-    getPreviewEmbedNoteType: () => get('getPreviewEmbedNoteType'),
-    getGraphOnStartup: () => get('getGraphOnStartup'),
-    getGraphNavigateToPreview: () => get('getGraphNavigateToPreview'),
-    getGraphStyle: () => get('getGraphStyle'),
-    getSupportedLanguages: () => get('getSupportedLanguages'),
-  };
+export function filesExcludeGlobs(filesExclude: Record<string, unknown>) {
+  return Object.keys(filesExclude).filter(
+    glob => filesExclude[glob] === true && !glob.trimStart().startsWith('!')
+  );
 }
 
 export class DefaultFoamConfig implements IFoamConfig {

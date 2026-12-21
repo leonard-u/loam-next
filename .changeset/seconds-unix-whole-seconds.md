@@ -1,6 +1,5 @@
 ---
 '@foam/core': patch
-'@foam/cli': patch
 'foam-vscode': patch
 ---
 

@@ -16,22 +16,10 @@ function getPlatform() {
   throw new Error('No platform specified. Pass --platform <web|node|webview>.');
 }
 
-function getEntry() {
-  const args = process.argv.slice(2);
-  const entryArg = args.find(arg => arg.startsWith('--entry='));
-  return entryArg ? entryArg.split('=')[1] : 'extension';
-}
-
 const platform = getPlatform();
-const entry = getEntry();
 assert(
   ['web', 'node'].includes(platform),
   'Platform must be "web" or "node".'
-);
-assert(['extension', 'cli'].includes(entry), 'Entry must be "extension" or "cli".');
-assert(
-  !(entry === 'cli' && platform !== 'node'),
-  'CLI entry must be built for the node platform.'
 );
 
 const production = process.argv.includes('--production');
@@ -39,7 +27,6 @@ const watch = process.argv.includes('--watch');
 
 // Versions baked into the bundle at build time so telemetry can attach
 // `foam.version` / `foam.coreVersion` without runtime package.json reads.
-// Mirrors the pattern used by `packages/foam-cli/esbuild.js`.
 const pkg = JSON.parse(
   fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')
 );
@@ -145,17 +132,6 @@ const config = {
       external: ['vscode'],
     },
   },
-  cli: {
-    platform: 'node',
-    format: 'cjs',
-    outfile: `out/cli/index.js`,
-    plugins: [],
-    entryPoints: ['src/cli/index.ts'],
-    external: [],
-    banner: {
-      js: '#!/usr/bin/env node',
-    },
-  },
 };
 
 async function buildTarget(targetConfig) {
@@ -180,26 +156,8 @@ async function buildTarget(targetConfig) {
   }
 }
 
-async function buildExtension() {
-  const targetConfig =
-    entry === 'extension' ? config.extension[platform] : config.cli;
-  await buildTarget(targetConfig);
-}
-
-function copyGraphBundleForCli() {
-  const src = path.join(__dirname, '../foam-graph/out/foam-graph.standalone.js');
-  const dest = path.join(__dirname, 'out/cli/foam-graph.standalone.js');
-  if (fs.existsSync(src)) {
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(src, dest);
-  }
-}
-
 async function main() {
-  await buildExtension();
-  if (entry === 'cli') {
-    copyGraphBundleForCli();
-  }
+  await buildTarget(config.extension[platform]);
 }
 
 /**

@@ -42,7 +42,7 @@ Yarn v1 workspaces + Lerna. Node 22 (`.nvmrc`): `nvm use` from the repo root is 
 
 From the repo root, each runs across every package via Lerna: `yarn build`, `yarn watch`, `yarn clean`, `yarn reset` (clean, install, build), `yarn test:unit`, `yarn test:e2e`, `yarn test`, `yarn lint`, `yarn bench`, `yarn format`.
 
-Per package: `yarn workspace <name> <script>`, where `<name>` is `@foam/core`, `loam-next` (in `packages/foam-vscode`), `@foam/cli`, `@foam/graph-view`, `@foam/mcp`, or `@foam/agent-loop`.
+Per package: `yarn workspace <name> <script>`, where `<name>` is `@foam/core`, `loam-next` (in `packages/foam-vscode`) or `@foam/graph-view`.
 
 In `foam-vscode`:
 
@@ -81,7 +81,7 @@ Lint is oxlint (`yarn lint`; the pre-push hook runs it too). Formatting is Prett
 
 `packages/foam-vscode/src/core/` is a legacy shim holding only `model/foam.ts` (extends core's `Foam` with `embeddings`). Don't add to it.
 
-**Changes don't carry changeset fragments.** Leave `.changeset/` alone: fragments are written at release time from the history on `main`, following `docs/dev/releasing-foam.md`. That includes its rule that a `@foam/core` bump also lists `foam-vscode` and `@foam/cli`, which bundle core and so aren't cascaded by Changesets.
+**Changes don't carry changeset fragments.** Leave `.changeset/` alone: fragments are written at release time from the history on `main`, following `docs/dev/releasing-foam.md`. That includes its rule that a `@foam/core` bump also lists `foam-vscode`, which bundles core and so isn't cascaded by Changesets.
 
 **URIs throughout, paths only at the edges.** Domain code takes and returns `URI`, not path strings — consistent with `FoamWorkspace.find(uri)`, `FoamGraph.getLinks(uri)`, `Resource.uri`.
 
@@ -108,7 +108,7 @@ Prefer pure functions where practical. Reuse existing helpers and constants inst
 
 ## Non-obvious architecture
 
-Monorepo: `packages/{foam-core,foam-vscode,foam-graph,foam-cli,foam-mcp,agent-loop}`. `agent-loop` is development tooling, not part of Foam: the implement and review loop, run as `yarn agent-loop`.
+Monorepo: `packages/{foam-core,foam-vscode,foam-graph}`.
 
 Things you won't infer quickly from reading:
 

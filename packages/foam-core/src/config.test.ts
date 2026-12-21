@@ -1,80 +1,49 @@
-import { describe, expect, it } from 'vitest';
-import {
-  DefaultFoamConfig,
-  IFoamConfigSource,
-  cascadeFoamConfig,
-} from './config';
+import { ALWAYS_EXCLUDED, filesExcludeGlobs } from './config';
+import { URI } from './model/uri';
+import { GlobMatcher } from './services/glob-matcher';
 
-describe('cascadeFoamConfig', () => {
-  it('falls back to defaults when no source has an opinion', () => {
-    const config = cascadeFoamConfig([], new DefaultFoamConfig());
+describe('ALWAYS_EXCLUDED', () => {
+  it('excludes what is never workspace content', () => {
+    const root = URI.file('/workspace');
+    const matcher = new GlobMatcher([
+      { uri: root, include: ['**/*'], exclude: ALWAYS_EXCLUDED },
+    ]);
 
-    expect(config.getCompletionLinkFormat()).toBe('wikilink');
-    expect(config.getDateLocale()).toBe('default');
-    expect(config.getFilesInclude()).toEqual(['**/*']);
+    for (const path of [
+      '.foam/trash/note.md',
+      '.git/note.md',
+      '.hg/note.md',
+      '.svn/note.md',
+      'notes/.DS_Store',
+      'notes/Thumbs.db',
+    ]) {
+      expect(matcher.isMatch(root.joinPath(...path.split('/')))).toBe(false);
+    }
+    expect(matcher.isMatch(root.joinPath('notes', 'note.md'))).toBe(true);
+  });
+});
+
+describe('filesExcludeGlobs', () => {
+  it('uses the files.exclude keys set to true, not those set to false', () => {
+    // `false` switches a pattern off, typically one of VS Code's own defaults
+    expect(
+      filesExcludeGlobs({ '**/drafts/**': true, '**/archive/**': false })
+    ).toEqual(['**/drafts/**']);
   });
 
-  it('uses the value from the highest-priority source that has an opinion', () => {
-    const userSource: IFoamConfigSource = {
-      getCompletionLinkFormat: () => 'link',
-    };
-    const workspaceSource: IFoamConfigSource = {
-      getCompletionLinkFormat: () => 'wikilink',
-      getDateLocale: () => 'fr-FR',
-    };
-
-    const config = cascadeFoamConfig(
-      [workspaceSource, userSource],
-      new DefaultFoamConfig()
-    );
-
-    // workspace wins for keys it defines
-    expect(config.getCompletionLinkFormat()).toBe('wikilink');
-    expect(config.getDateLocale()).toBe('fr-FR');
+  it('leaves out files.exclude exceptions', () => {
+    // Since VS Code 1.145 a `!` key re-includes part of an excluded folder.
+    // Passed on as a glob, `!archive/2024` would match every path but that one.
+    expect(
+      filesExcludeGlobs({ '**/archive/**': true, '!archive/2024': true })
+    ).toEqual(['**/archive/**']);
   });
 
-  it('skips a source whose getter returns undefined and tries the next', () => {
-    const partialUser: IFoamConfigSource = {
-      // Explicitly defined but returns undefined — should be skipped.
-      getDateLocale: () => undefined as unknown as string,
-    };
-    const workspaceSource: IFoamConfigSource = {
-      getDateLocale: () => 'fr-FR',
-    };
-
-    const config = cascadeFoamConfig(
-      [partialUser, workspaceSource],
-      new DefaultFoamConfig()
-    );
-
-    expect(config.getDateLocale()).toBe('fr-FR');
-  });
-
-  it('falls through past every partial source to the fallback', () => {
-    const partialA: IFoamConfigSource = { getDateLocale: () => 'fr-FR' };
-    const partialB: IFoamConfigSource = { getTemplatesFolder: () => '.tpl' };
-
-    const config = cascadeFoamConfig(
-      [partialA, partialB],
-      new DefaultFoamConfig()
-    );
-
-    // Neither partial source set this — defaults win.
-    expect(config.getCompletionLinkFormat()).toBe('wikilink');
-    // Each partial source's contribution still resolves correctly.
-    expect(config.getDateLocale()).toBe('fr-FR');
-    expect(config.getTemplatesFolder()).toBe('.tpl');
-  });
-
-  it('treats a fully-resolved IFoamConfig as just another source', () => {
-    // Passing an existing IFoamConfig (e.g. another DefaultFoamConfig)
-    // as a source should work — every getter is defined.
-    const defaults = new DefaultFoamConfig();
-    const override: IFoamConfigSource = { getDateLocale: () => 'fr-FR' };
-
-    const config = cascadeFoamConfig([override, defaults], new DefaultFoamConfig());
-
-    expect(config.getDateLocale()).toBe('fr-FR');
-    expect(config.getCompletionLinkFormat()).toBe('wikilink');
+  it('leaves out patterns that files.exclude applies only next to a sibling', () => {
+    // A glob can't check for the sibling, and excluding every match would drop
+    // all notes here, not just the ones VS Code hides
+    expect(
+      filesExcludeGlobs({ '**/*.md': { when: '$(basename).ipynb' } })
+    ).toEqual([]);
   });
 });

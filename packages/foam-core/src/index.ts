@@ -180,17 +180,13 @@ export type { RenderContext } from './query/render-context';
 export { createRenderContext } from './query/render-context';
 
 // Config
-export type {
-  IFoamConfig,
-  IFoamConfigSource,
-  LegacyDailyNoteSettings,
-} from './config';
-export { Config, DefaultFoamConfig, cascadeFoamConfig } from './config';
+export type { IFoamConfig, LegacyDailyNoteSettings } from './config';
 export {
+  Config,
+  DefaultFoamConfig,
   ALWAYS_EXCLUDED,
   filesExcludeGlobs,
-  foamConfigFromVsCodeSettings,
-} from './vscode-settings';
+} from './config';
 
 // Utilities
 export { Logger, BaseLogger, ConsoleLogger, NoOpLogger } from './utils/log';
@@ -341,68 +337,17 @@ export { Variable } from './common/snippetParser';
 export { FoamError } from './common/errors';
 export type { FoamErrorCode } from './common/errors';
 
-// Commands (high-level workspace operations, used by CLI / MCP / VS Code)
-export { uriToWorkspacePath, getRootUriFor, resolveNote } from './commands/workspace';
-export type { NoteRef } from './commands/workspace';
-export {
-  listNotes,
-  listTags,
-  getOrphans,
-  listOrphans,
-  listDeadends,
-  listPlaceholders,
-} from './commands/list';
+// Commands (high-level workspace operations)
+export { uriToWorkspacePath, getRootUriFor } from './commands/workspace';
+export { listTags, getOrphans } from './commands/list';
+export type { NoteItem, TagItem, OrphansOptions } from './commands/list';
+export { traverseGraph } from './commands/links';
 export type {
-  NoteItem,
-  NoteSummary,
-  TagItem,
-  PlaceholderItem,
-  OrphansOptions,
-} from './commands/list';
-export { linksData, traverseGraph } from './commands/links';
-export type {
-  LinkEntry,
-  LinksResult,
   TraversalDirection,
   TraversalNode,
   TraversalEdge,
   TraversalResult,
 } from './commands/links';
-export { outlineData } from './commands/outline';
-export type { OutlineSection, OutlineResult } from './commands/outline';
-export { searchWorkspace } from './commands/search';
-export type {
-  SearchMatch,
-  PropertyFilter,
-  SearchOptions,
-} from './commands/search';
-export {
-  noteShowData,
-  noteIdData,
-  noteMove,
-  noteDelete,
-} from './commands/note';
-export type {
-  NoteDetail,
-  NoteIdResult,
-  NoteMoveResult,
-  NoteDeleteResult,
-} from './commands/note';
-export { renameNote, renameTag, renameSection, renameBlock } from './commands/rename';
-export type {
-  RenameNoteResult,
-  RenameTagResult,
-  RenameSectionResult,
-  RenameBlockResult,
-} from './commands/rename';
-export {
-  parseFrontmatter,
-  stringifyFrontmatter,
-  mergeFrontmatter,
-  addTagsToFrontmatter,
-  removeTagsFromFrontmatter,
-} from './commands/frontmatter';
-export type { FrontmatterResult } from './commands/frontmatter';
 
 // Logseq
 export * from './logseq';

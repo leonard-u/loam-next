@@ -14,5 +14,4 @@ packages/foam-vscode/src/features/panels/dataviz/graph-protocol.ts
 .agent
 .tmp
 specs.local
-.agent-loop
 .nx

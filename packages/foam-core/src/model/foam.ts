@@ -15,7 +15,7 @@ import {
   AttachmentResourceProvider,
   defaultAttachmentExtensions,
 } from '../services/attachment-provider';
-import { ALWAYS_EXCLUDED } from '../vscode-settings';
+import { ALWAYS_EXCLUDED } from '../config';
 import { getDirectory } from '../utils/path';
 
 export interface Services {
