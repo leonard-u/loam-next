@@ -3,8 +3,8 @@ import path from 'path';
 import { test } from 'vitest';
 import { openVSCode } from '../test/ui/vscode-window';
 
-// The pictures in the README, taken from an invented graph. The Screenshots
-// workflow runs this and commits them to assets/screenshots.
+// The pictures in the README, taken from an invented graph. The UI tests
+// workflow runs this and, on main, commits them to assets/screenshots.
 
 const DEMO = path.join(__dirname, '..', '..', 'test-data', 'demo-graph');
 

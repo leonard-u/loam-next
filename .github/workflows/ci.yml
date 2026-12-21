@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - 'restructure/**'
   pull_request:
     branches:
       - main

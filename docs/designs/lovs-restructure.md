@@ -661,12 +661,10 @@ Publishing (no stored tokens).
 #### 2. Workflows (Modify)
 
 - Rename `.github/workflows/screenshots.yml` to `ui-tests.yml`. It runs every
-  `*.ui.ts`. Triggers: every push to `restructure/**`; pushes to `main` that
-  change `ui-tests.yml` itself, `vscode/src/**/*.ui.ts`, `vscode/src/test/ui/**`
-  or the demo graph; and by hand.
-- Screenshots are committed only on `main`. On other branches they are uploaded
-  as a workflow artifact, and the `screenshots-failed` branch is pushed only
-  from `main`.
+  `*.ui.ts`, on every push to `main` and to `restructure/**`, and by hand.
+- Screenshots are committed only on `main`. On other branches they are only
+  uploaded as a workflow artifact (as on `main`), and the
+  `screenshots-failed` branch is pushed only from `main`.
 - `.github/workflows/ci.yml`: also runs on pushes to `restructure/**`.
 
 ### Phase 1, step 2: remove features (one commit per item)
