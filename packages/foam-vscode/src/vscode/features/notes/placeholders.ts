@@ -25,14 +25,14 @@ import { FolderTreeItem } from '../../utils/tree-views/folder-tree-provider';
 
 /** Retrieve the placeholders configuration */
 function getPlaceholdersConfig(): GroupedResourcesConfig {
-  const placeholderCfg = vscode.workspace.getConfiguration('foam.placeholders');
+  const placeholderCfg = vscode.workspace.getConfiguration('lovs.placeholders');
   const exclude: string[] = placeholderCfg.get('exclude') ?? [];
   return { exclude };
 }
 
 /**
- * Decides which placeholders the panel shows: `foam.placeholders.exclude`
- * applies, `foam.files.include` doesn't — see {@link PlaceholderMatcher}.
+ * Decides which placeholders the panel shows: `lovs.placeholders.exclude`
+ * applies, `lovs.files.include` doesn't — see {@link PlaceholderMatcher}.
  */
 export async function createPlaceholderMatcher(): Promise<IMatcher> {
   const root = requireLogseqGraph().root;
@@ -60,7 +60,7 @@ export default async function activate(
     await createPlaceholderMatcher()
   );
 
-  const treeView = vscode.window.createTreeView('foam-vscode.placeholders', {
+  const treeView = vscode.window.createTreeView('lovs.placeholders', {
     treeDataProvider: provider,
     showCollapseAll: true,
   });
@@ -78,7 +78,7 @@ export default async function activate(
       treeView.title = baseTitle + ` (${provider.nValues})`;
     }),
     vscode.commands.registerCommand(
-      `foam-vscode.views.placeholders.expand-all`,
+      `lovs.views.placeholders.expand-all`,
       () =>
         expandAll(
           treeView,
@@ -99,7 +99,7 @@ export default async function activate(
 class PlaceholderTreeView extends GroupedResourcesTreeDataProvider {
   public show = new ContextMemento<'all' | 'for-current-file'>(
     this.state,
-    `foam-vscode.views.${this.providerId}.show`,
+    `lovs.views.${this.providerId}.show`,
     'all'
   );
 
@@ -112,14 +112,14 @@ class PlaceholderTreeView extends GroupedResourcesTreeDataProvider {
     super('placeholders', state, matcher);
     this.disposables.push(
       vscode.commands.registerCommand(
-        `foam-vscode.views.${this.providerId}.show:all`,
+        `lovs.views.${this.providerId}.show:all`,
         () => {
           this.show.update('all');
           this.refresh();
         }
       ),
       vscode.commands.registerCommand(
-        `foam-vscode.views.${this.providerId}.show:for-current-file`,
+        `lovs.views.${this.providerId}.show:for-current-file`,
         () => {
           this.show.update('for-current-file');
           this.refresh();

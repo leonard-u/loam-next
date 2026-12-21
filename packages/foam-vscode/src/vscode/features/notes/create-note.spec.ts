@@ -52,7 +52,7 @@ describe('Create New Page', () => {
       .mockResolvedValueOnce('Garden/Beans');
     const page = getUriInWorkspace('pages', 'Garden___Beans.md');
 
-    await commands.executeCommand('foam-vscode.create-note');
+    await commands.executeCommand('lovs.create-note');
 
     expect(ask).toHaveBeenCalledWith({
       prompt: 'Name of the new page',

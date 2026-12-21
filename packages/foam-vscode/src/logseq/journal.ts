@@ -70,7 +70,7 @@ export function registerJournal(
     await vscode.window.showTextDocument(toVsCodeUri(uri));
   };
   return [
-    vscode.commands.registerCommand('logseq.previous-journal', go(-1)),
-    vscode.commands.registerCommand('logseq.next-journal', go(1)),
+    vscode.commands.registerCommand('lovs.previous-journal', go(-1)),
+    vscode.commands.registerCommand('lovs.next-journal', go(1)),
   ];
 }

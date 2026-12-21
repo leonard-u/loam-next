@@ -240,7 +240,7 @@ export const withModifiedFoamConfiguration = (
   key,
   value,
   fn: () => void | Promise<void>
-) => withModifiedConfiguration(`foam.${key}`, value, fn);
+) => withModifiedConfiguration(`lovs.${key}`, value, fn);
 
 /**
  * Whether VS Code's suggest list would keep `item` once `typed` follows the

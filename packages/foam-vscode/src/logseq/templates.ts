@@ -135,7 +135,7 @@ export function registerTemplates(
 ): vscode.Disposable[] {
   return [
     vscode.commands.registerTextEditorCommand(
-      'logseq.insert-template',
+      'lovs.insert-template',
       async editor => {
         const templates = await listTemplates(index);
         if (!templates.length) {

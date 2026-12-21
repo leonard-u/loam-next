@@ -32,7 +32,7 @@ export default async function activate(
 ) {
   const foam = await foamPromise;
   const graph = requireLogseqGraph();
-  commands.executeCommand('setContext', 'logseq.active', true);
+  commands.executeCommand('setContext', 'lovs.active', true);
   const index = new BlockIndex(foam, graph);
   // Kept current, for what needs blocks at once: references, the previews
   let refresh: ReturnType<typeof setTimeout> | undefined;

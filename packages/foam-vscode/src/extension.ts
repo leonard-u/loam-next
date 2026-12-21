@@ -233,9 +233,9 @@ export async function activate(context: ExtensionContext) {
       workspace.onDidChangeConfiguration(e => {
         if (
           [
-            'foam.files.exclude',
-            'foam.files.include',
-            'foam.files.attachmentExtensions',
+            'lovs.files.exclude',
+            'lovs.files.include',
+            'lovs.files.attachmentExtensions',
           ].some(setting => e.affectsConfiguration(setting))
         ) {
           window.showInformationMessage(

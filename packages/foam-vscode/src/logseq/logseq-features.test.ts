@@ -390,17 +390,17 @@ describe('plugin features in a Logseq graph', () => {
     expect(editor.selection.active).toMatchObject({ line: 1, character: 4 });
     await indentOrOutdent(editor, -1);
     expect(editor.document.getText()).toEqual('- a\n- b\n\t- b1\n- c');
-    await vscode.commands.executeCommand('logseq.outliner.move-down');
+    await vscode.commands.executeCommand('lovs.outliner.move-down');
     expect(editor.document.getText()).toEqual('- a\n- c\n- b\n\t- b1');
     expect(editor.selection.active.line).toEqual(2);
-    await vscode.commands.executeCommand('logseq.outliner.enter');
+    await vscode.commands.executeCommand('lovs.outliner.enter');
     expect(editor.document.getText()).toEqual('- a\n- c\n- b\n\t- \n\t- b1');
     const typed: string[] = [];
     const fallback = vscode.commands.registerCommand('default:type', a => {
       typed.push(a.text);
     });
     const fence = await edit('- ```\n  code\n  ```', 1);
-    await vscode.commands.executeCommand('logseq.outliner.enter');
+    await vscode.commands.executeCommand('lovs.outliner.enter');
     expect(typed).toEqual(['\n']);
     expect(fence.document.getText()).toEqual('- ```\n  code\n  ```');
     fallback.dispose();

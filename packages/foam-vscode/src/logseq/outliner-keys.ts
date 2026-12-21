@@ -90,9 +90,9 @@ export function registerOutliner(): vscode.Disposable[] {
   const type = (text: string) => () =>
     vscode.commands.executeCommand('default:type', { text });
   return [
-    register('logseq.outliner.indent', e => indentOrOutdent(e, 1)),
-    register('logseq.outliner.outdent', e => indentOrOutdent(e, -1)),
-    register('logseq.outliner.move-up', e =>
+    register('lovs.outliner.indent', e => indentOrOutdent(e, 1)),
+    register('lovs.outliner.outdent', e => indentOrOutdent(e, -1)),
+    register('lovs.outliner.move-up', e =>
       outline(
         e,
         lines =>
@@ -106,7 +106,7 @@ export function registerOutliner(): vscode.Disposable[] {
         async () => undefined
       )
     ),
-    register('logseq.outliner.move-down', e =>
+    register('lovs.outliner.move-down', e =>
       outline(
         e,
         lines =>
@@ -120,21 +120,21 @@ export function registerOutliner(): vscode.Disposable[] {
         async () => undefined
       )
     ),
-    register('logseq.outliner.enter', e =>
+    register('lovs.outliner.enter', e =>
       outline(
         e,
         lines => enterInBlock(lines, position(e.selection.active)),
         type('\n')
       )
     ),
-    register('logseq.outliner.soft-break', e =>
+    register('lovs.outliner.soft-break', e =>
       outline(
         e,
         lines => softBreak(lines, position(e.selection.active)),
         type('\n')
       )
     ),
-    register('logseq.outliner.backspace', e =>
+    register('lovs.outliner.backspace', e =>
       outline(
         e,
         lines => backspaceInBlock(lines, position(e.selection.active)),

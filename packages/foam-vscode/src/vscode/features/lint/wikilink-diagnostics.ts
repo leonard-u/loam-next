@@ -31,7 +31,7 @@ interface FindIdentifierCommandArgs {
 }
 
 const FIND_IDENTIFIER_COMMAND: FoamCommand<FindIdentifierCommandArgs> = {
-  name: 'foam:compute-identifier',
+  name: 'lovs:compute-identifier',
   execute: async ({ target, amongst, range, defaultExtension }) => {
     if (vscode.window.activeTextEditor) {
       let identifier = FoamWorkspace.getShortestIdentifier(
@@ -56,7 +56,7 @@ interface ReplaceTextCommandArgs {
 }
 
 const REPLACE_TEXT_COMMAND: FoamCommand<ReplaceTextCommandArgs> = {
-  name: 'foam:replace-text',
+  name: 'lovs:replace-text',
   execute: async ({ range, value }) => {
     await vscode.window.activeTextEditor.edit(builder => {
       builder.replace(range, value);

@@ -22,7 +22,7 @@
     "Other"
   ],
   "activationEvents": [
-    "onWebviewPanel:foam-graph",
+    "onWebviewPanel:lovs-graph",
     "workspaceContains:logseq/config.edn"
   ],
   "main": "./out/bundles/extension-node.js",
@@ -51,7 +51,7 @@
     ],
     "colors": [
       {
-        "id": "foam.placeholder",
+        "id": "lovs.placeholder",
         "description": "Color of foam placeholders.",
         "defaults": {
           "dark": "editorWarning.foreground",
@@ -63,19 +63,19 @@
     "views": {
       "explorer": [
         {
-          "id": "foam-vscode.connections",
+          "id": "lovs.connections",
           "name": "Connections",
           "icon": "$(references)",
           "contextualTitle": "Foam"
         },
         {
-          "id": "foam-vscode.tags-explorer",
+          "id": "lovs.tags",
           "name": "Tag Explorer",
           "icon": "$(tag)",
           "contextualTitle": "Foam"
         },
         {
-          "id": "foam-vscode.placeholders",
+          "id": "lovs.placeholders",
           "name": "Placeholders",
           "icon": "$(debug-disconnect)",
           "contextualTitle": "Foam"
@@ -84,75 +84,75 @@
       "logseq": [
         {
           "type": "webview",
-          "id": "logseq.calendar",
+          "id": "lovs.calendar",
           "name": "Calendar",
-          "when": "logseq.active"
+          "when": "lovs.active"
         },
         {
-          "id": "logseq.agenda",
+          "id": "lovs.agenda",
           "name": "Agenda",
-          "when": "logseq.active"
+          "when": "lovs.active"
         },
         {
-          "id": "logseq.references",
+          "id": "lovs.references",
           "name": "Linked References",
-          "when": "logseq.active"
+          "when": "lovs.active"
         },
         {
-          "id": "logseq.namespaces",
+          "id": "lovs.namespaces",
           "name": "Namespaces",
-          "when": "logseq.active"
+          "when": "lovs.active"
         },
         {
-          "id": "logseq.pages",
+          "id": "lovs.pages",
           "name": "All Pages",
-          "when": "logseq.active",
+          "when": "lovs.active",
           "visibility": "collapsed"
         }
       ]
     },
     "viewsWelcome": [
       {
-        "view": "foam-vscode.tags-explorer",
+        "view": "lovs.tags",
         "contents": "No tags found. Notes that contain tags will show up here. You may add tags to a note with a hashtag (#tag) or by adding a tag list to the front matter (tags: tag1, tag2)."
       },
       {
-        "view": "foam-vscode.connections",
+        "view": "lovs.connections",
         "contents": "Nothing found for the selected resource and the current filter."
       },
       {
-        "view": "foam-vscode.placeholders",
+        "view": "lovs.placeholders",
         "contents": "No placeholders found for selected resource or workspace."
       }
     ],
     "menus": {
       "view/item/context": [
         {
-          "command": "foam-vscode.search-tag",
-          "when": "view == foam-vscode.tags-explorer && viewItem == tag",
+          "command": "lovs.search-tag",
+          "when": "view == lovs.tags && viewItem == tag",
           "group": "inline",
           "icon": "$(search)"
         },
         {
-          "command": "foam-vscode.rename-tag",
-          "when": "view == foam-vscode.tags-explorer && viewItem == tag",
+          "command": "lovs.rename-tag",
+          "when": "view == lovs.tags && viewItem == tag",
           "group": "inline",
           "icon": "$(edit)"
         },
         {
-          "command": "logseq.rename-page",
-          "when": "view == logseq.namespaces",
+          "command": "lovs.rename-page",
+          "when": "view == lovs.namespaces",
           "group": "inline"
         },
         {
-          "command": "logseq.rename-page",
-          "when": "view == logseq.pages && viewItem == page",
+          "command": "lovs.rename-page",
+          "when": "view == lovs.pages && viewItem == page",
           "group": "inline"
         }
       ],
       "editor/context": [
         {
-          "command": "foam-vscode.rename-tag",
+          "command": "lovs.rename-tag",
           "when": "editorTextFocus && resourceExtname == '.md'",
           "group": "foam",
           "title": "Rename Tag"
@@ -160,614 +160,614 @@
       ],
       "view/title": [
         {
-          "command": "foam-vscode.views.connections.show:backlinks",
-          "when": "view == foam-vscode.connections && foam-vscode.views.connections.show == 'all links'",
+          "command": "lovs.views.connections.show:backlinks",
+          "when": "view == lovs.connections && lovs.views.connections.show == 'all links'",
           "group": "navigation@1"
         },
         {
-          "command": "foam-vscode.views.connections.show:forward-links",
-          "when": "view == foam-vscode.connections && foam-vscode.views.connections.show == 'backlinks'",
+          "command": "lovs.views.connections.show:forward-links",
+          "when": "view == lovs.connections && lovs.views.connections.show == 'backlinks'",
           "group": "navigation@1"
         },
         {
-          "command": "foam-vscode.views.connections.show:all-links",
-          "when": "view == foam-vscode.connections && foam-vscode.views.connections.show == 'forward links'",
+          "command": "lovs.views.connections.show:all-links",
+          "when": "view == lovs.connections && lovs.views.connections.show == 'forward links'",
           "group": "navigation@1"
         },
         {
-          "command": "foam-vscode.views.connections.include:notes-only",
-          "when": "view == foam-vscode.connections && foam-vscode.views.connections.include == 'all'",
+          "command": "lovs.views.connections.include:notes-only",
+          "when": "view == lovs.connections && lovs.views.connections.include == 'all'",
           "group": "navigation@2"
         },
         {
-          "command": "foam-vscode.views.connections.include:all",
-          "when": "view == foam-vscode.connections && foam-vscode.views.connections.include == 'notes-only'",
+          "command": "lovs.views.connections.include:all",
+          "when": "view == lovs.connections && lovs.views.connections.include == 'notes-only'",
           "group": "navigation@2"
         },
         {
-          "command": "foam-vscode.views.tags-explorer.show:for-current-file",
-          "when": "view == foam-vscode.tags-explorer && foam-vscode.views.tags-explorer.show == 'all'",
+          "command": "lovs.views.tags-explorer.show:for-current-file",
+          "when": "view == lovs.tags && lovs.views.tags-explorer.show == 'all'",
           "group": "navigation@1"
         },
         {
-          "command": "foam-vscode.views.tags-explorer.show:all",
-          "when": "view == foam-vscode.tags-explorer && foam-vscode.views.tags-explorer.show == 'for-current-file'",
+          "command": "lovs.views.tags-explorer.show:all",
+          "when": "view == lovs.tags && lovs.views.tags-explorer.show == 'for-current-file'",
           "group": "navigation@1"
         },
         {
-          "command": "foam-vscode.views.tags-explorer.group-by:folder",
-          "when": "view == foam-vscode.tags-explorer && foam-vscode.views.tags-explorer.group-by == 'off'",
+          "command": "lovs.views.tags-explorer.group-by:folder",
+          "when": "view == lovs.tags && lovs.views.tags-explorer.group-by == 'off'",
           "group": "navigation@2"
         },
         {
-          "command": "foam-vscode.views.tags-explorer.group-by:off",
-          "when": "view == foam-vscode.tags-explorer && foam-vscode.views.tags-explorer.group-by == 'folder'",
+          "command": "lovs.views.tags-explorer.group-by:off",
+          "when": "view == lovs.tags && lovs.views.tags-explorer.group-by == 'folder'",
           "group": "navigation@2"
         },
         {
-          "command": "foam-vscode.views.tags-explorer.expand-all",
-          "when": "view == foam-vscode.tags-explorer",
+          "command": "lovs.views.tags-explorer.expand-all",
+          "when": "view == lovs.tags",
           "group": "navigation@3"
         },
         {
-          "command": "foam-vscode.views.placeholders.show:for-current-file",
-          "when": "view == foam-vscode.placeholders && foam-vscode.views.placeholders.show == 'all'",
+          "command": "lovs.views.placeholders.show:for-current-file",
+          "when": "view == lovs.placeholders && lovs.views.placeholders.show == 'all'",
           "group": "navigation@1"
         },
         {
-          "command": "foam-vscode.views.placeholders.show:all",
-          "when": "view == foam-vscode.placeholders && foam-vscode.views.placeholders.show == 'for-current-file'",
+          "command": "lovs.views.placeholders.show:all",
+          "when": "view == lovs.placeholders && lovs.views.placeholders.show == 'for-current-file'",
           "group": "navigation@1"
         },
         {
-          "command": "foam-vscode.views.placeholders.group-by:folder",
-          "when": "view == foam-vscode.placeholders && foam-vscode.views.placeholders.group-by == 'off'",
+          "command": "lovs.views.placeholders.group-by:folder",
+          "when": "view == lovs.placeholders && lovs.views.placeholders.group-by == 'off'",
           "group": "navigation@2"
         },
         {
-          "command": "foam-vscode.views.placeholders.group-by:off",
-          "when": "view == foam-vscode.placeholders && foam-vscode.views.placeholders.group-by == 'folder'",
+          "command": "lovs.views.placeholders.group-by:off",
+          "when": "view == lovs.placeholders && lovs.views.placeholders.group-by == 'folder'",
           "group": "navigation@2"
         },
         {
-          "command": "foam-vscode.views.placeholders.expand-all",
-          "when": "view == foam-vscode.placeholders",
+          "command": "lovs.views.placeholders.expand-all",
+          "when": "view == lovs.placeholders",
           "group": "navigation@3"
         },
         {
-          "command": "logseq.agenda.refresh",
-          "when": "view == logseq.agenda",
+          "command": "lovs.agenda.refresh",
+          "when": "view == lovs.agenda",
           "group": "navigation"
         },
         {
-          "command": "logseq.namespaces.reveal",
-          "when": "view == logseq.namespaces",
+          "command": "lovs.namespaces.reveal",
+          "when": "view == lovs.namespaces",
           "group": "navigation"
         },
         {
-          "command": "logseq.pages.sort",
-          "when": "view == logseq.pages",
+          "command": "lovs.pages.sort",
+          "when": "view == lovs.pages",
           "group": "navigation@1"
         },
         {
-          "command": "logseq.pages.toggle-orphans",
-          "when": "view == logseq.pages",
+          "command": "lovs.pages.toggle-orphans",
+          "when": "view == lovs.pages",
           "group": "navigation@2"
         },
         {
-          "command": "logseq.pages.toggle-journals",
-          "when": "view == logseq.pages",
+          "command": "lovs.pages.toggle-journals",
+          "when": "view == lovs.pages",
           "group": "navigation@3"
         }
       ],
       "commandPalette": [
         {
-          "command": "foam-vscode.views.connections.show:all-links",
+          "command": "lovs.views.connections.show:all-links",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.connections.show:backlinks",
+          "command": "lovs.views.connections.show:backlinks",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.connections.show:forward-links",
+          "command": "lovs.views.connections.show:forward-links",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.connections.include:notes-only",
+          "command": "lovs.views.connections.include:notes-only",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.connections.include:all",
+          "command": "lovs.views.connections.include:all",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.tags-explorer.show:for-current-file",
+          "command": "lovs.views.tags-explorer.show:for-current-file",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.tags-explorer.show:all",
+          "command": "lovs.views.tags-explorer.show:all",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.tags-explorer.group-by:folder",
+          "command": "lovs.views.tags-explorer.group-by:folder",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.tags-explorer.group-by:off",
+          "command": "lovs.views.tags-explorer.group-by:off",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.tags-explorer.expand-all",
+          "command": "lovs.views.tags-explorer.expand-all",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.placeholders.show:for-current-file",
+          "command": "lovs.views.placeholders.show:for-current-file",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.placeholders.show:all",
+          "command": "lovs.views.placeholders.show:all",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.placeholders.group-by:folder",
+          "command": "lovs.views.placeholders.group-by:folder",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.placeholders.group-by:off",
+          "command": "lovs.views.placeholders.group-by:off",
           "when": "false"
         },
         {
-          "command": "foam-vscode.views.placeholders.expand-all",
+          "command": "lovs.views.placeholders.expand-all",
           "when": "false"
         },
         {
-          "command": "foam-vscode.open-resource",
+          "command": "lovs.open-resource",
           "when": "false"
         },
         {
-          "command": "foam-vscode.completion-move-cursor",
+          "command": "lovs.completion-move-cursor",
           "when": "false"
         },
         {
-          "command": "logseq.search",
-          "when": "logseq.active"
+          "command": "lovs.search",
+          "when": "lovs.active"
         },
         {
-          "command": "logseq.show-tasks",
-          "when": "logseq.active"
+          "command": "lovs.show-tasks",
+          "when": "lovs.active"
         },
         {
-          "command": "logseq.previous-journal",
-          "when": "logseq.active"
+          "command": "lovs.previous-journal",
+          "when": "lovs.active"
         },
         {
-          "command": "logseq.next-journal",
-          "when": "logseq.active"
+          "command": "lovs.next-journal",
+          "when": "lovs.active"
         },
         {
-          "command": "logseq.toggle-collapsed",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.toggle-collapsed",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.cycle-task",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.cycle-task",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.set-task",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.set-task",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.table.insert",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.table.insert",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.table.format",
-          "when": "logseq.active && editorLangId == markdown && logseq.inTable"
+          "command": "lovs.table.format",
+          "when": "lovs.active && editorLangId == markdown && lovs.inTable"
         },
         {
-          "command": "logseq.table.add-column",
-          "when": "logseq.active && editorLangId == markdown && logseq.inTable"
+          "command": "lovs.table.add-column",
+          "when": "lovs.active && editorLangId == markdown && lovs.inTable"
         },
         {
-          "command": "logseq.table.next-cell",
-          "when": "logseq.active && editorLangId == markdown && logseq.inTable"
+          "command": "lovs.table.next-cell",
+          "when": "lovs.active && editorLangId == markdown && lovs.inTable"
         },
         {
-          "command": "logseq.table.previous-cell",
-          "when": "logseq.active && editorLangId == markdown && logseq.inTable"
+          "command": "lovs.table.previous-cell",
+          "when": "lovs.active && editorLangId == markdown && lovs.inTable"
         },
         {
-          "command": "logseq.insert-timestamp",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.insert-timestamp",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.schedule",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.schedule",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.deadline",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.deadline",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.copy-block-ref",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.copy-block-ref",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.insert-template",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.insert-template",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.agenda.refresh",
-          "when": "logseq.active"
+          "command": "lovs.agenda.refresh",
+          "when": "lovs.active"
         },
         {
-          "command": "logseq.namespaces.reveal",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.namespaces.reveal",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.pomodoro.toggle",
-          "when": "logseq.active"
+          "command": "lovs.pomodoro.toggle",
+          "when": "lovs.active"
         },
         {
-          "command": "logseq.pomodoro.stop",
-          "when": "logseq.active"
+          "command": "lovs.pomodoro.stop",
+          "when": "lovs.active"
         },
         {
-          "command": "logseq.open-page",
+          "command": "lovs.open-page",
           "when": "false"
         },
         {
-          "command": "logseq.rename-page",
-          "when": "logseq.active"
+          "command": "lovs.rename-page",
+          "when": "lovs.active"
         },
         {
-          "command": "logseq.toggle-live-preview",
-          "when": "logseq.active"
+          "command": "lovs.toggle-live-preview",
+          "when": "lovs.active"
         },
         {
-          "command": "logseq.pages.sort",
-          "when": "logseq.active"
+          "command": "lovs.pages.sort",
+          "when": "lovs.active"
         },
         {
-          "command": "logseq.pages.toggle-orphans",
-          "when": "logseq.active"
+          "command": "lovs.pages.toggle-orphans",
+          "when": "lovs.active"
         },
         {
-          "command": "logseq.pages.toggle-journals",
-          "when": "logseq.active"
+          "command": "lovs.pages.toggle-journals",
+          "when": "lovs.active"
         },
         {
-          "command": "logseq.outliner.indent",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.outliner.indent",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.outliner.outdent",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.outliner.outdent",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.outliner.move-up",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.outliner.move-up",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.outliner.move-down",
-          "when": "logseq.active && editorLangId == markdown"
+          "command": "lovs.outliner.move-down",
+          "when": "lovs.active && editorLangId == markdown"
         },
         {
-          "command": "logseq.outliner.enter",
+          "command": "lovs.outliner.enter",
           "when": "false"
         },
         {
-          "command": "logseq.outliner.soft-break",
+          "command": "lovs.outliner.soft-break",
           "when": "false"
         },
         {
-          "command": "logseq.outliner.backspace",
+          "command": "lovs.outliner.backspace",
           "when": "false"
         },
         {
-          "command": "logseq.block-refs.add-id",
+          "command": "lovs.block-refs.add-id",
           "when": "false"
         }
       ]
     },
     "commands": [
       {
-        "command": "foam-vscode.create-note",
+        "command": "lovs.create-note",
         "title": "Foam: Create New Note"
       },
       {
-        "command": "foam-vscode.set-log-level",
+        "command": "lovs.set-log-level",
         "title": "Foam: Set Log Level"
       },
       {
-        "command": "foam-vscode.show-graph",
+        "command": "lovs.show-graph",
         "title": "Foam: Show Graph"
       },
       {
-        "command": "foam-vscode.open-daily-note",
+        "command": "lovs.open-daily-note",
         "title": "Foam: Open Today's Note"
       },
       {
-        "command": "foam-vscode.open-daily-note-for-date",
+        "command": "lovs.open-daily-note-for-date",
         "title": "Foam: Open Daily Note"
       },
       {
-        "command": "foam-vscode.open-random-note",
+        "command": "lovs.open-random-note",
         "title": "Foam: Open Random Note"
       },
       {
-        "command": "foam-vscode.open-resource",
+        "command": "lovs.open-resource",
         "title": "Foam: Open Resource"
       },
       {
-        "command": "foam-vscode.search-tag",
+        "command": "lovs.search-tag",
         "title": "Foam: Search Tag",
         "icon": "$(search)"
       },
       {
-        "command": "foam-vscode.rename-tag",
+        "command": "lovs.rename-tag",
         "title": "Foam: Rename Tag",
         "icon": "$(edit)"
       },
       {
-        "command": "foam-vscode.views.connections.show:backlinks",
+        "command": "lovs.views.connections.show:backlinks",
         "title": "Show Backlinks",
         "icon": "$(arrow-left)"
       },
       {
-        "command": "foam-vscode.views.connections.show:forward-links",
+        "command": "lovs.views.connections.show:forward-links",
         "title": "Show Links",
         "icon": "$(arrow-right)"
       },
       {
-        "command": "foam-vscode.views.connections.show:all-links",
+        "command": "lovs.views.connections.show:all-links",
         "title": "Show All",
         "icon": "$(arrow-swap)"
       },
       {
-        "command": "foam-vscode.views.connections.include:notes-only",
+        "command": "lovs.views.connections.include:notes-only",
         "title": "Show notes only",
         "icon": "$(markdown)"
       },
       {
-        "command": "foam-vscode.views.connections.include:all",
+        "command": "lovs.views.connections.include:all",
         "title": "Show all files",
         "icon": "$(file-media)"
       },
       {
-        "command": "foam-vscode.views.tags-explorer.show:for-current-file",
+        "command": "lovs.views.tags-explorer.show:for-current-file",
         "title": "Show tags in current file",
         "icon": "$(file)"
       },
       {
-        "command": "foam-vscode.views.tags-explorer.show:all",
+        "command": "lovs.views.tags-explorer.show:all",
         "title": "Show tags in workspace",
         "icon": "$(files)"
       },
       {
-        "command": "foam-vscode.views.tags-explorer.group-by:folder",
+        "command": "lovs.views.tags-explorer.group-by:folder",
         "title": "Group By Folder",
         "icon": "$(list-tree)"
       },
       {
-        "command": "foam-vscode.views.tags-explorer.group-by:off",
+        "command": "lovs.views.tags-explorer.group-by:off",
         "title": "Flat list",
         "icon": "$(list-flat)"
       },
       {
-        "command": "foam-vscode.views.tags-explorer.expand-all",
+        "command": "lovs.views.tags-explorer.expand-all",
         "title": "Expand all",
         "icon": "$(expand-all)"
       },
       {
-        "command": "foam-vscode.views.tags-explorer.focus",
+        "command": "lovs.views.tags-explorer.focus",
         "title": "Focus on tag",
         "icon": "$(symbol-number)"
       },
       {
-        "command": "foam-vscode.views.placeholders.show:for-current-file",
+        "command": "lovs.views.placeholders.show:for-current-file",
         "title": "Show placeholders in current file",
         "icon": "$(file)"
       },
       {
-        "command": "foam-vscode.views.placeholders.show:all",
+        "command": "lovs.views.placeholders.show:all",
         "title": "Show placeholders in workspace",
         "icon": "$(files)"
       },
       {
-        "command": "foam-vscode.views.placeholders.group-by:folder",
+        "command": "lovs.views.placeholders.group-by:folder",
         "title": "Group By Folder",
         "icon": "$(list-tree)"
       },
       {
-        "command": "foam-vscode.views.placeholders.group-by:off",
+        "command": "lovs.views.placeholders.group-by:off",
         "title": "Flat list",
         "icon": "$(list-flat)"
       },
       {
-        "command": "foam-vscode.views.placeholders.expand-all",
+        "command": "lovs.views.placeholders.expand-all",
         "title": "Expand all",
         "icon": "$(expand-all)"
       },
       {
-        "command": "foam-vscode.completion-move-cursor",
+        "command": "lovs.completion-move-cursor",
         "title": "Foam: Move cursor after completion"
       },
       {
-        "command": "logseq.search",
+        "command": "lovs.search",
         "title": "Search Pages and Blocks",
         "category": "Logseq"
       },
       {
-        "command": "logseq.show-tasks",
+        "command": "lovs.show-tasks",
         "title": "Show Open Tasks",
         "category": "Logseq"
       },
       {
-        "command": "logseq.previous-journal",
+        "command": "lovs.previous-journal",
         "title": "Previous Journal",
         "category": "Logseq"
       },
       {
-        "command": "logseq.next-journal",
+        "command": "lovs.next-journal",
         "title": "Next Journal",
         "category": "Logseq"
       },
       {
-        "command": "logseq.toggle-collapsed",
+        "command": "lovs.toggle-collapsed",
         "title": "Toggle Collapsed",
         "category": "Logseq"
       },
       {
-        "command": "logseq.cycle-task",
+        "command": "lovs.cycle-task",
         "title": "Cycle Task Marker",
         "category": "Logseq"
       },
       {
-        "command": "logseq.set-task",
+        "command": "lovs.set-task",
         "title": "Set Task Marker…",
         "category": "Logseq"
       },
       {
-        "command": "logseq.table.insert",
+        "command": "lovs.table.insert",
         "title": "Insert Table",
         "category": "Logseq"
       },
       {
-        "command": "logseq.table.format",
+        "command": "lovs.table.format",
         "title": "Format Table",
         "category": "Logseq"
       },
       {
-        "command": "logseq.table.add-column",
+        "command": "lovs.table.add-column",
         "title": "Add Table Column",
         "category": "Logseq"
       },
       {
-        "command": "logseq.table.next-cell",
+        "command": "lovs.table.next-cell",
         "title": "Next Table Cell",
         "category": "Logseq"
       },
       {
-        "command": "logseq.table.previous-cell",
+        "command": "lovs.table.previous-cell",
         "title": "Previous Table Cell",
         "category": "Logseq"
       },
       {
-        "command": "logseq.insert-timestamp",
+        "command": "lovs.insert-timestamp",
         "title": "Insert Timestamp",
         "category": "Logseq"
       },
       {
-        "command": "logseq.schedule",
+        "command": "lovs.schedule",
         "title": "Schedule",
         "category": "Logseq"
       },
       {
-        "command": "logseq.deadline",
+        "command": "lovs.deadline",
         "title": "Set Deadline",
         "category": "Logseq"
       },
       {
-        "command": "logseq.copy-block-ref",
+        "command": "lovs.copy-block-ref",
         "title": "Copy Block Reference",
         "category": "Logseq"
       },
       {
-        "command": "logseq.insert-template",
+        "command": "lovs.insert-template",
         "title": "Insert Template…",
         "category": "Logseq",
         "icon": "$(note)"
       },
       {
-        "command": "logseq.agenda.refresh",
+        "command": "lovs.agenda.refresh",
         "title": "Refresh Agenda",
         "category": "Logseq",
         "icon": "$(refresh)"
       },
       {
-        "command": "logseq.namespaces.reveal",
+        "command": "lovs.namespaces.reveal",
         "title": "Show Current Page in Namespaces",
         "category": "Logseq",
         "icon": "$(target)"
       },
       {
-        "command": "logseq.pomodoro.toggle",
+        "command": "lovs.pomodoro.toggle",
         "title": "Start or Pause Pomodoro",
         "category": "Logseq"
       },
       {
-        "command": "logseq.pomodoro.stop",
+        "command": "lovs.pomodoro.stop",
         "title": "Stop Pomodoro",
         "category": "Logseq"
       },
       {
-        "command": "logseq.open-page",
+        "command": "lovs.open-page",
         "title": "Open Page",
         "category": "Logseq"
       },
       {
-        "command": "logseq.rename-page",
+        "command": "lovs.rename-page",
         "title": "Rename Page…",
         "category": "Logseq",
         "icon": "$(edit)"
       },
       {
-        "command": "logseq.toggle-live-preview",
+        "command": "lovs.toggle-live-preview",
         "title": "Toggle Live Preview",
         "category": "Logseq"
       },
       {
-        "command": "logseq.pages.sort",
+        "command": "lovs.pages.sort",
         "title": "Sort Pages…",
         "category": "Logseq",
         "icon": "$(list-ordered)"
       },
       {
-        "command": "logseq.pages.toggle-orphans",
+        "command": "lovs.pages.toggle-orphans",
         "title": "Show Only Orphan Pages / All Pages",
         "category": "Logseq",
         "icon": "$(filter)"
       },
       {
-        "command": "logseq.pages.toggle-journals",
+        "command": "lovs.pages.toggle-journals",
         "title": "Include Journals in All Pages",
         "category": "Logseq",
         "icon": "$(calendar)"
       },
       {
-        "command": "logseq.outliner.indent",
+        "command": "lovs.outliner.indent",
         "title": "Indent Block",
         "category": "Logseq"
       },
       {
-        "command": "logseq.outliner.outdent",
+        "command": "lovs.outliner.outdent",
         "title": "Outdent Block",
         "category": "Logseq"
       },
       {
-        "command": "logseq.outliner.move-up",
+        "command": "lovs.outliner.move-up",
         "title": "Move Block Up",
         "category": "Logseq"
       },
       {
-        "command": "logseq.outliner.move-down",
+        "command": "lovs.outliner.move-down",
         "title": "Move Block Down",
         "category": "Logseq"
       },
       {
-        "command": "logseq.outliner.enter",
+        "command": "lovs.outliner.enter",
         "title": "New Block",
         "category": "Logseq"
       },
       {
-        "command": "logseq.outliner.soft-break",
+        "command": "lovs.outliner.soft-break",
         "title": "New Line in Block",
         "category": "Logseq"
       },
       {
-        "command": "logseq.outliner.backspace",
+        "command": "lovs.outliner.backspace",
         "title": "Delete Empty Block",
         "category": "Logseq"
       }
@@ -775,7 +775,7 @@
     "configuration": {
       "title": "Foam",
       "properties": {
-        "foam.files.exclude": {
+        "lovs.files.exclude": {
           "type": [
             "array"
           ],
@@ -805,7 +805,7 @@
           ],
           "description": "Specifies the list of globs that will be excluded by Foam (e.g. they will not be considered when creating the graph). To exclude all the content of a given folder, use `<folderName>/**/*`. This setting is combined with 'files.exclude'."
         },
-        "foam.files.include": {
+        "lovs.files.include": {
           "type": [
             "array"
           ],
@@ -814,12 +814,12 @@
           ],
           "description": "Specifies the list of glob patterns for files to include in Foam. Files must match at least one include pattern and not match any exclude patterns. Use this to limit Foam to specific directories (e.g., [\"notes/**\"]) or file types (e.g., [\"**/*.md\"]). Defaults to all files."
         },
-        "foam.files.attachmentExtensions": {
+        "lovs.files.attachmentExtensions": {
           "type": "string",
           "default": "pdf mp3 webm wav m4a mp4 avi mov rtf txt doc docx pages xls xlsx numbers ppt pptm pptx",
           "description": "Space separated list of file extensions that will be considered attachments"
         },
-        "foam.logging.level": {
+        "lovs.logging.level": {
           "type": "string",
           "default": "info",
           "enum": [
@@ -830,29 +830,29 @@
             "error"
           ]
         },
-        "foam.links.sync.enable": {
+        "lovs.links.sync.enable": {
           "description": "Automatically update wikilinks when a note is renamed or moved. For standard markdown links, enable VS Code's built-in 'markdown.updateLinksOnFileMove.enabled' setting.",
           "type": "boolean",
           "default": true
         },
-        "foam.links.hover.enable": {
+        "lovs.links.hover.enable": {
           "description": "Enable displaying note content on hover links",
           "type": "boolean",
           "default": true
         },
-        "foam.footnotes.enable": {
+        "lovs.footnotes.enable": {
           "description": "Enable Foam's footnote support: preview rendering, hover, go to definition and highlighting of `[^id]` references. Turn off if another extension handles footnotes. The preview picks up a change after reloading the window.",
           "type": "boolean",
           "default": true
         },
-        "foam.placeholders.exclude": {
+        "lovs.placeholders.exclude": {
           "type": [
             "array"
           ],
           "default": [],
           "markdownDescription": "Specifies the list of glob patterns that will be excluded from the placeholders report. To ignore the all the content of a given folder, use `**<folderName>/**/*`"
         },
-        "foam.dateSnippets.afterCompletion": {
+        "lovs.dateSnippets.afterCompletion": {
           "type": "string",
           "default": "createNote",
           "enum": [
@@ -867,12 +867,12 @@
           ],
           "description": "Whether or not to navigate to the target daily note when a daily note snippet is selected."
         },
-        "foam.graph.style": {
+        "lovs.graph.style": {
           "type": "object",
           "description": "Custom graph styling settings. An example is present in the documentation.",
           "default": {}
         },
-        "foam.graph.views": {
+        "lovs.graph.views": {
           "type": "array",
           "default": [],
           "description": "Named graph views. A view named \"Default\" is applied automatically when the graph opens with no arguments. Other views can be opened via keybindings by passing { \"view\": \"<name>\" } as command args.",
@@ -918,12 +918,12 @@
             }
           }
         },
-        "foam.graph.onStartup": {
+        "lovs.graph.onStartup": {
           "type": "boolean",
           "default": false,
           "description": "Whether to open the graph on startup."
         },
-        "foam.graph.navigateToPreview": {
+        "lovs.graph.navigateToPreview": {
           "type": "boolean",
           "default": false,
           "description": "When clicking a node in the graph, open the markdown preview instead of the source editor."
@@ -933,29 +933,29 @@
           "default": true,
           "description": "Open today's journal when a graph is opened."
         },
-        "logseq.timestamp.format": {
+        "lovs.timestamp.format": {
           "type": "string",
           "default": "**HH:mm**",
           "markdownDescription": "What `Ctrl+T` inserts, e.g. `**HH:mm**`, `[HH:mm]` or `dd.MM.yyyy HH:mm`. Put plain letters in single quotes: `HH:mm 'Uhr'`."
         },
-        "logseq.pomodoro.workMinutes": {
+        "lovs.pomodoro.workMinutes": {
           "type": "number",
           "default": 25,
           "minimum": 1,
           "description": "Length of a pomodoro focus round, in minutes."
         },
-        "logseq.pomodoro.breakMinutes": {
+        "lovs.pomodoro.breakMinutes": {
           "type": "number",
           "default": 5,
           "minimum": 1,
           "description": "Length of a pomodoro break, in minutes."
         },
-        "logseq.outliner": {
+        "lovs.outliner": {
           "type": "boolean",
           "default": true,
           "markdownDescription": "Outliner keys in a Logseq graph: `Tab`/`Shift+Tab` indent blocks with their children, `Enter` starts a new block, `Alt+Shift+Up`/`Down` move blocks."
         },
-        "logseq.livePreview": {
+        "lovs.livePreview": {
           "type": "boolean",
           "default": true,
           "description": "Hide Markdown syntax outside the block being edited, as Logseq does."
@@ -964,81 +964,81 @@
     },
     "keybindings": [
       {
-        "command": "foam-vscode.open-daily-note",
+        "command": "lovs.open-daily-note",
         "key": "alt+d"
       },
       {
-        "command": "foam-vscode.open-daily-note-for-date",
+        "command": "lovs.open-daily-note-for-date",
         "key": "alt+h"
       },
       {
-        "command": "logseq.search",
+        "command": "lovs.search",
         "key": "ctrl+alt+k",
         "mac": "cmd+alt+k",
-        "when": "logseq.active"
+        "when": "lovs.active"
       },
       {
-        "command": "logseq.cycle-task",
+        "command": "lovs.cycle-task",
         "key": "ctrl+enter",
         "mac": "cmd+enter",
-        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown"
+        "when": "editorTextFocus && !editorReadonly && lovs.active && editorLangId == markdown"
       },
       {
-        "command": "logseq.toggle-collapsed",
+        "command": "lovs.toggle-collapsed",
         "key": "alt+c",
         "mac": "alt+c",
-        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown"
+        "when": "editorTextFocus && !editorReadonly && lovs.active && editorLangId == markdown"
       },
       {
-        "command": "logseq.table.next-cell",
+        "command": "lovs.table.next-cell",
         "key": "tab",
-        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && logseq.inTable && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+        "when": "editorTextFocus && !editorReadonly && lovs.active && editorLangId == markdown && lovs.inTable && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
       },
       {
-        "command": "logseq.table.previous-cell",
+        "command": "lovs.table.previous-cell",
         "key": "shift+tab",
-        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && logseq.inTable && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+        "when": "editorTextFocus && !editorReadonly && lovs.active && editorLangId == markdown && lovs.inTable && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
       },
       {
-        "command": "logseq.insert-timestamp",
+        "command": "lovs.insert-timestamp",
         "key": "ctrl+t",
         "mac": "cmd+t",
-        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown"
+        "when": "editorTextFocus && !editorReadonly && lovs.active && editorLangId == markdown"
       },
       {
-        "command": "logseq.outliner.indent",
+        "command": "lovs.outliner.indent",
         "key": "tab",
-        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner && !logseq.inTable && !editorTabMovesFocus && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+        "when": "editorTextFocus && !editorReadonly && lovs.active && editorLangId == markdown && config.lovs.outliner && !lovs.inTable && !editorTabMovesFocus && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
       },
       {
-        "command": "logseq.outliner.outdent",
+        "command": "lovs.outliner.outdent",
         "key": "shift+tab",
-        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner && !logseq.inTable && !editorTabMovesFocus && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+        "when": "editorTextFocus && !editorReadonly && lovs.active && editorLangId == markdown && config.lovs.outliner && !lovs.inTable && !editorTabMovesFocus && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
       },
       {
-        "command": "logseq.outliner.enter",
+        "command": "lovs.outliner.enter",
         "key": "enter",
-        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner && !logseq.inTable && !editorHasSelection && !editorHasMultipleSelections && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+        "when": "editorTextFocus && !editorReadonly && lovs.active && editorLangId == markdown && config.lovs.outliner && !lovs.inTable && !editorHasSelection && !editorHasMultipleSelections && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
       },
       {
-        "command": "logseq.outliner.soft-break",
+        "command": "lovs.outliner.soft-break",
         "key": "shift+enter",
-        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+        "when": "editorTextFocus && !editorReadonly && lovs.active && editorLangId == markdown && config.lovs.outliner && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
       },
       {
-        "command": "logseq.outliner.move-up",
+        "command": "lovs.outliner.move-up",
         "key": "alt+shift+up",
-        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner"
+        "when": "editorTextFocus && !editorReadonly && lovs.active && editorLangId == markdown && config.lovs.outliner"
       },
       {
-        "command": "logseq.outliner.move-down",
+        "command": "lovs.outliner.move-down",
         "key": "alt+shift+down",
-        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner"
+        "when": "editorTextFocus && !editorReadonly && lovs.active && editorLangId == markdown && config.lovs.outliner"
       },
       {
-        "command": "logseq.outliner.backspace",
+        "command": "lovs.outliner.backspace",
         "key": "backspace",
-        "when": "editorTextFocus && !editorReadonly && logseq.active && editorLangId == markdown && config.logseq.outliner && !editorHasSelection && !editorHasMultipleSelections && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
+        "when": "editorTextFocus && !editorReadonly && lovs.active && editorLangId == markdown && config.lovs.outliner && !editorHasSelection && !editorHasMultipleSelections && !suggestWidgetVisible && !inlineSuggestionVisible && !inSnippetMode"
       }
     ],
     "viewsContainers": {

@@ -11,7 +11,7 @@ export default async function activate(
   foamPromise: Promise<Foam>
 ) {
   context.subscriptions.push(
-    commands.registerCommand('foam-vscode.open-dated-note', async date => {
+    commands.registerCommand('lovs.open-dated-note', async date => {
       switch (getFoamVsCodeConfig('dateSnippets.afterCompletion')) {
         case 'navigateToNote':
           return openDailyNoteFor(date);

@@ -66,7 +66,7 @@ export class AllPagesProvider implements vscode.TreeDataProvider<PageEntry> {
     private graph: LogseqGraph,
     private state: vscode.Memento
   ) {
-    this.sort = state.get<PageSort>('logseq.pages.sort') ?? 'name';
+    this.sort = state.get<PageSort>('lovs.pages.sort') ?? 'name';
   }
 
   refresh(changed?: URI) {
@@ -78,7 +78,7 @@ export class AllPagesProvider implements vscode.TreeDataProvider<PageEntry> {
 
   setSort(sort: PageSort) {
     this.sort = sort;
-    void this.state.update('logseq.pages.sort', sort);
+    void this.state.update('lovs.pages.sort', sort);
     this.refresh();
   }
 
@@ -305,11 +305,11 @@ export function registerPageViews(
   state: vscode.Memento
 ): vscode.Disposable[] {
   const pages = new AllPagesProvider(foam, graph, state);
-  const pagesView = vscode.window.createTreeView('logseq.pages', {
+  const pagesView = vscode.window.createTreeView('lovs.pages', {
     treeDataProvider: pages,
   });
   const refs = new ReferencesProvider(index, foam, graph);
-  const refsView = vscode.window.createTreeView('logseq.references', {
+  const refsView = vscode.window.createTreeView('lovs.references', {
     treeDataProvider: refs,
   });
   const describe = () => {
@@ -345,7 +345,7 @@ export function registerPageViews(
     foam.workspace.onDidAdd(r => later(r.uri)),
     foam.workspace.onDidDelete(r => later(r.uri)),
     foam.workspace.onDidUpdate(e => later(e.new.uri)),
-    vscode.commands.registerCommand('logseq.pages.sort', async () => {
+    vscode.commands.registerCommand('lovs.pages.sort', async () => {
       const picked = await vscode.window.showQuickPick(
         [
           { label: 'Name', sort: 'name' as const },
@@ -359,12 +359,12 @@ export function registerPageViews(
         describe();
       }
     }),
-    vscode.commands.registerCommand('logseq.pages.toggle-orphans', () => {
+    vscode.commands.registerCommand('lovs.pages.toggle-orphans', () => {
       pages.orphansOnly = !pages.orphansOnly;
       describe();
       pages.refresh();
     }),
-    vscode.commands.registerCommand('logseq.pages.toggle-journals', () => {
+    vscode.commands.registerCommand('lovs.pages.toggle-journals', () => {
       pages.journals = !pages.journals;
       describe();
       pages.refresh();

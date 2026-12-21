@@ -58,7 +58,7 @@ async function pickDate(
 export const registerPlanning = (): vscode.Disposable[] =>
   (['SCHEDULED', 'DEADLINE'] as const).map(kind =>
     vscode.commands.registerTextEditorCommand(
-      kind === 'SCHEDULED' ? 'logseq.schedule' : 'logseq.deadline',
+      kind === 'SCHEDULED' ? 'lovs.schedule' : 'lovs.deadline',
       async editor => {
         const date = await pickDate(kind);
         if (date !== undefined) {

@@ -414,7 +414,7 @@ export class NavigationProvider
     const plainTags = resource.tags.filter(tag => !isPageLink(tag.range));
     const tags: vscode.DocumentLink[] = plainTags.map(tag => {
       const command = {
-        name: 'foam-vscode.views.tags-explorer.focus',
+        name: 'lovs.views.tags-explorer.focus',
         params: [tag.label, documentUri],
       };
 

@@ -21,7 +21,7 @@ export interface IFoamConfig {
  * Paths that are never knowledge base content, excluded regardless of
  * configuration.
  *
- * `foam.files.exclude` is an array setting, so a user value replaces the
+ * `lovs.files.exclude` is an array setting, so a user value replaces the
  * default instead of extending it — anything left to that default disappears
  * the moment someone adds a single pattern of their own.
  */

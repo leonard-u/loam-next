@@ -13,7 +13,7 @@ const linkCommitCharacters = ['#', '|'];
 const sectionCommitCharacters = ['|'];
 
 const COMPLETION_CURSOR_MOVE = {
-  command: 'foam-vscode.completion-move-cursor',
+  command: 'lovs.completion-move-cursor',
   title: 'Foam: Move cursor after completion',
 };
 

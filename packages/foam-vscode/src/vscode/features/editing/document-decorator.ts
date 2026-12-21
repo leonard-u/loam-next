@@ -11,7 +11,7 @@ import { CONFIG_FOOTNOTES_ENABLE } from '../navigation/navigation-provider';
 const placeholderDecoration = vscode.window.createTextEditorDecorationType({
   rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed,
   textDecoration: 'none',
-  color: { id: 'foam.placeholder' },
+  color: { id: 'lovs.placeholder' },
   cursor: 'pointer',
 });
 

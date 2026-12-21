@@ -44,7 +44,7 @@ const hiddenPlaceholders = async () => {
 };
 
 describe('Placeholders panel filter', () => {
-  it('shows every placeholder when foam.files.include is restricted to a subfolder (#1702)', async () => {
+  it('shows every placeholder when lovs.files.include is restricted to a subfolder (#1702)', async () => {
     await withModifiedFoamConfiguration(
       'files.include',
       ['docs/**/*.md'],
@@ -56,7 +56,7 @@ describe('Placeholders panel filter', () => {
     );
   });
 
-  it('hides placeholders matching foam.placeholders.exclude', async () => {
+  it('hides placeholders matching lovs.placeholders.exclude', async () => {
     await withModifiedFoamConfiguration(
       'placeholders.exclude',
       ['elsewhere/**'],

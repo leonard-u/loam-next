@@ -200,7 +200,7 @@ export function registerCalendar(
     timer = setTimeout(() => provider.update(), 300);
   };
   return [
-    vscode.window.registerWebviewViewProvider('logseq.calendar', provider),
+    vscode.window.registerWebviewViewProvider('lovs.calendar', provider),
     foam.workspace.onDidAdd(later),
     foam.workspace.onDidDelete(later),
     { dispose: () => clearTimeout(timer) },

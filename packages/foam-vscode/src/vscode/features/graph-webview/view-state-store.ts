@@ -1,7 +1,7 @@
 import { Memento } from 'vscode';
 import type { GraphViewState } from '@foam/graph-view/protocol' with { 'resolution-mode': 'import' };
 
-export const VIEW_STATE_KEY = 'foam.graph.viewState';
+export const VIEW_STATE_KEY = 'lovs.graph.viewState';
 
 /**
  * One bucket per view name. Buckets and fields are carried as-is so state

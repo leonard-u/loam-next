@@ -6,7 +6,7 @@ import {
   formatTable,
 } from '@foam/core';
 
-const IN_TABLE = 'logseq.inTable';
+const IN_TABLE = 'lovs.inTable';
 
 const linesOf = (document: vscode.TextDocument) =>
   document.getText().split(/\r?\n/);
@@ -136,10 +136,10 @@ export function registerTables(): vscode.Disposable[] {
   return [
     vscode.window.onDidChangeTextEditorSelection(e => update(e.textEditor)),
     vscode.window.onDidChangeActiveTextEditor(update),
-    register('logseq.table.format', e => void formatTableAtCursor(e)),
-    register('logseq.table.next-cell', e => void moveCell(e, 1)),
-    register('logseq.table.previous-cell', e => void moveCell(e, -1)),
-    register('logseq.table.insert', e => void insertTable(e)),
-    register('logseq.table.add-column', e => void addColumn(e)),
+    register('lovs.table.format', e => void formatTableAtCursor(e)),
+    register('lovs.table.next-cell', e => void moveCell(e, 1)),
+    register('lovs.table.previous-cell', e => void moveCell(e, -1)),
+    register('lovs.table.insert', e => void insertTable(e)),
+    register('lovs.table.add-column', e => void addColumn(e)),
   ];
 }

@@ -50,7 +50,7 @@ export async function createNote(args: CreateNoteArgs = {}) {
 }
 
 export const CREATE_NOTE_COMMAND = {
-  command: 'foam-vscode.create-note',
+  command: 'lovs.create-note',
 
   /** The command that creates the page a link to a missing page points to */
   forPlaceholder: (

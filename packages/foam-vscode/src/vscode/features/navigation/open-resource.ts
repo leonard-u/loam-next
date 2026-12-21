@@ -24,7 +24,7 @@ export interface OpenResourceArgs {
 }
 
 export const OPEN_COMMAND = {
-  command: 'foam-vscode.open-resource',
+  command: 'lovs.open-resource',
   title: 'Foam: Open Resource',
 
   forURI: (uri: URI): CommandDescriptor<OpenResourceArgs> => {

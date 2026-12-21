@@ -102,10 +102,10 @@ export function registerAgenda(
   // "Today" moves on even when nothing changes
   const hourly = setInterval(() => provider.refresh(), 60 * 60 * 1000);
   return [
-    vscode.window.registerTreeDataProvider('logseq.agenda', provider),
+    vscode.window.registerTreeDataProvider('lovs.agenda', provider),
     index.onDidChange(later),
     { dispose: () => (clearTimeout(timer), clearInterval(hourly)) },
-    vscode.commands.registerCommand('logseq.agenda.refresh', () =>
+    vscode.commands.registerCommand('lovs.agenda.refresh', () =>
       provider.refresh()
     ),
   ];

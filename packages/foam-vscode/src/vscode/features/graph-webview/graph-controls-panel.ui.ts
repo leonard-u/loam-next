@@ -19,7 +19,7 @@ const DRAWN = { timeout: 15_000 };
 test('the controls panel is still hidden after the window is reloaded', async () => {
   const vscode = await openVSCode({ files: NOTES });
   await vscode.runCommand('Foam: Show Graph');
-  let graph = await vscode.webview('foam-graph');
+  let graph = await vscode.webview('lovs-graph');
   await graph.getByRole('button', { name: 'Hide the controls panel' }).click();
   await expect
     .poll(
@@ -41,7 +41,7 @@ test('the controls panel is still hidden after the window is reloaded', async ()
     .toBe(true);
   await vscode.runCommand('Foam: Show Graph');
 
-  graph = await vscode.webview('foam-graph');
+  graph = await vscode.webview('lovs-graph');
   await expect
     .poll(
       () =>
@@ -65,7 +65,7 @@ test('the controls panel is still hidden after the window is reloaded', async ()
 test('the show control takes its colours from the colour theme', async () => {
   const vscode = await openVSCode({ files: NOTES });
   await vscode.runCommand('Foam: Show Graph');
-  const graph = await vscode.webview('foam-graph');
+  const graph = await vscode.webview('lovs-graph');
   await graph.getByRole('button', { name: 'Hide the controls panel' }).click();
   const show = graph.getByRole('button', { name: 'Show the controls panel' });
   await show.waitFor();

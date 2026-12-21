@@ -31,7 +31,7 @@ describe('open-random-note command', () => {
     const notes = await createTwoNotes();
 
     await withMarkdownEditorAssociation(async () => {
-      await commands.executeCommand('foam-vscode.open-random-note');
+      await commands.executeCommand('lovs.open-random-note');
 
       await waitForExpect(() => {
         expect(getActiveTabViewType()).toEqual(MARKDOWN_EDITOR_VIEW_TYPE);
@@ -46,7 +46,7 @@ describe('open-random-note command', () => {
     await closeEditors();
     const notes = await createTwoNotes();
 
-    await commands.executeCommand('foam-vscode.open-random-note');
+    await commands.executeCommand('lovs.open-random-note');
 
     await waitForExpect(() => {
       expect(getActiveTabViewType()).toBeUndefined();

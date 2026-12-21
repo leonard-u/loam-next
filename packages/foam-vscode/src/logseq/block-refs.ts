@@ -15,7 +15,7 @@ import { BlockIndex, blockLabel } from './block-index';
 import { applyOutlineEdit } from './outliner-keys';
 import { BlockRefLookup } from './block-refs-markdown-it';
 
-const ADD_ID = 'logseq.block-refs.add-id';
+const ADD_ID = 'lovs.block-refs.add-id';
 const MAX_ITEMS = 50;
 
 /** The reference the position is on */
@@ -247,7 +247,7 @@ export function registerBlockRefs(index: BlockIndex): vscode.Disposable[] {
     ),
     vscode.commands.registerCommand(ADD_ID, addBlockId),
     vscode.commands.registerTextEditorCommand(
-      'logseq.copy-block-ref',
+      'lovs.copy-block-ref',
       editor => void copyBlockRef(editor)
     ),
   ];

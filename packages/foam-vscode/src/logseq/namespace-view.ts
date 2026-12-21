@@ -114,7 +114,7 @@ export class NamespaceProvider
       item.description = String(node.children.length);
     }
     item.command = {
-      command: 'logseq.open-page',
+      command: 'lovs.open-page',
       title: 'Open',
       arguments: [node.name],
     };
@@ -128,7 +128,7 @@ export function registerNamespaces(
   openPage: (name: string) => Promise<unknown>
 ): vscode.Disposable[] {
   const provider = new NamespaceProvider(foam, graph);
-  const view = vscode.window.createTreeView('logseq.namespaces', {
+  const view = vscode.window.createTreeView('lovs.namespaces', {
     treeDataProvider: provider,
     showCollapseAll: true,
   });
@@ -147,10 +147,10 @@ export function registerNamespaces(
         later();
       }
     }),
-    vscode.commands.registerCommand('logseq.open-page', (name: string) =>
+    vscode.commands.registerCommand('lovs.open-page', (name: string) =>
       openPage(name)
     ),
-    vscode.commands.registerCommand('logseq.namespaces.reveal', async () => {
+    vscode.commands.registerCommand('lovs.namespaces.reveal', async () => {
       const uri = vscode.window.activeTextEditor?.document.uri;
       const node = uri && provider.nodeFor(fromVsCodeUri(uri));
       if (!node) {

@@ -59,20 +59,20 @@ export abstract class GroupedResourcesTreeDataProvider extends FolderTreeProvide
     super();
     this.groupBy = new ContextMemento<'off' | 'folder'>(
       this.state,
-      `foam-vscode.views.${this.providerId}.group-by`,
+      `lovs.views.${this.providerId}.group-by`,
       'folder'
     );
 
     this.disposables.push(
       vscode.commands.registerCommand(
-        `foam-vscode.views.${this.providerId}.group-by:folder`,
+        `lovs.views.${this.providerId}.group-by:folder`,
         () => {
           this.groupBy.update('folder');
           this.refresh();
         }
       ),
       vscode.commands.registerCommand(
-        `foam-vscode.views.${this.providerId}.group-by:off`,
+        `lovs.views.${this.providerId}.group-by:off`,
         () => {
           this.groupBy.update('off');
           this.refresh();

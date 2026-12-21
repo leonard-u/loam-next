@@ -6,14 +6,14 @@ export class VsCodeFoamConfig implements IFoamConfig {
   getFilesInclude(): string[] {
     return workspace
       .getConfiguration()
-      .get('foam.files.include', ['**/*'])
+      .get('lovs.files.include', ['**/*'])
       .flatMap(expandAlternateGroups);
   }
 
   getFilesExclude(): string[] {
     return [
       ...ALWAYS_EXCLUDED,
-      ...workspace.getConfiguration().get('foam.files.exclude', []),
+      ...workspace.getConfiguration().get('lovs.files.exclude', []),
       ...filesExcludeGlobs(
         workspace.getConfiguration().get('files.exclude', {})
       ),
@@ -22,7 +22,7 @@ export class VsCodeFoamConfig implements IFoamConfig {
 
   getAttachmentExtensions(): string[] {
     return workspace
-      .getConfiguration('foam')
+      .getConfiguration('lovs')
       .get(
         'files.attachmentExtensions',
         'pdf mp3 webm wav m4a mp4 avi mov rtf txt doc docx pages xls xlsx numbers ppt pptm pptx'
@@ -33,7 +33,7 @@ export class VsCodeFoamConfig implements IFoamConfig {
 
   getDateSnippetsAfterCompletion(): 'noop' | 'createNote' | 'navigateToNote' {
     return workspace
-      .getConfiguration('foam')
+      .getConfiguration('lovs')
       .get('dateSnippets.afterCompletion', 'createNote') as
       | 'noop'
       | 'createNote'
@@ -41,25 +41,25 @@ export class VsCodeFoamConfig implements IFoamConfig {
   }
 
   getLinksSyncEnable(): boolean {
-    return workspace.getConfiguration('foam').get('links.sync.enable', true);
+    return workspace.getConfiguration('lovs').get('links.sync.enable', true);
   }
 
   getLinksHoverEnable(): boolean {
-    return workspace.getConfiguration('foam').get('links.hover.enable', true);
+    return workspace.getConfiguration('lovs').get('links.hover.enable', true);
   }
 
   getGraphOnStartup(): boolean {
-    return workspace.getConfiguration('foam').get('graph.onStartup', false);
+    return workspace.getConfiguration('lovs').get('graph.onStartup', false);
   }
 
   getGraphNavigateToPreview(): boolean {
     return workspace
-      .getConfiguration('foam')
+      .getConfiguration('lovs')
       .get('graph.navigateToPreview', false);
   }
 
   getGraphStyle(): object {
-    return workspace.getConfiguration('foam').get('graph.style', {});
+    return workspace.getConfiguration('lovs').get('graph.style', {});
   }
 }
 
@@ -68,14 +68,14 @@ export interface ConfigurationMonitor<T> extends Disposable {
 }
 
 export const getFoamVsCodeConfig = <T>(key: string, defaultValue?: T): T =>
-  workspace.getConfiguration('foam').get(key, defaultValue);
+  workspace.getConfiguration('lovs').get(key, defaultValue);
 
 export const monitorFoamVsCodeConfig = <T>(
   key: string
 ): ConfigurationMonitor<T> => {
   let value: T = getFoamVsCodeConfig(key);
   const listener = workspace.onDidChangeConfiguration(e => {
-    if (e.affectsConfiguration('foam.' + key)) {
+    if (e.affectsConfiguration('lovs.' + key)) {
       value = getFoamVsCodeConfig(key);
     }
   });

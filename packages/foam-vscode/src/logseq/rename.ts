@@ -338,7 +338,7 @@ export function registerRename(
 ): vscode.Disposable[] {
   return [
     vscode.commands.registerCommand(
-      'logseq.rename-page',
+      'lovs.rename-page',
       async (node?: { name?: string }) => {
         let name = node?.name;
         if (!name) {

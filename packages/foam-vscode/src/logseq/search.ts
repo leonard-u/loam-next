@@ -178,7 +178,7 @@ async function openItem(item: SearchItem | undefined) {
   });
 }
 
-const RECENT_KEY = 'logseq.recentPages';
+const RECENT_KEY = 'lovs.recentPages';
 
 export function registerSearch(
   index: BlockIndex,
@@ -201,7 +201,7 @@ export function registerSearch(
   remember(vscode.window.activeTextEditor);
   return [
     vscode.window.onDidChangeActiveTextEditor(remember),
-    vscode.commands.registerCommand('logseq.search', async () => {
+    vscode.commands.registerCommand('lovs.search', async () => {
       const pick = vscode.window.createQuickPick<SearchItem>();
       pick.placeholder = 'Search pages and blocks, or type a new page name';
       pick.matchOnDescription = false;
@@ -226,7 +226,7 @@ export function registerSearch(
       pick.busy = false;
       update();
     }),
-    vscode.commands.registerCommand('logseq.show-tasks', async () => {
+    vscode.commands.registerCommand('lovs.show-tasks', async () => {
       const items = taskItems(await index.getPages());
       if (!items.length) {
         vscode.window.showInformationMessage('Logseq: No open tasks.');

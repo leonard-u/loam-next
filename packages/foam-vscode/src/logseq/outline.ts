@@ -211,13 +211,13 @@ export function registerOutline(graph: LogseqGraph): vscode.Disposable[] {
       { language: 'markdown' },
       new BlockFoldingProvider()
     ),
-    vscode.commands.registerTextEditorCommand('logseq.toggle-collapsed', e =>
+    vscode.commands.registerTextEditorCommand('lovs.toggle-collapsed', e =>
       toggleCollapsed(e)
     ),
-    vscode.commands.registerTextEditorCommand('logseq.cycle-task', e =>
+    vscode.commands.registerTextEditorCommand('lovs.cycle-task', e =>
       setMarkers(e, m => nextMarker(m, graph.config.workflow))
     ),
-    vscode.commands.registerCommand('logseq.set-task', async () => {
+    vscode.commands.registerCommand('lovs.set-task', async () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor || !isMarkdown(editor.document)) {
         return;

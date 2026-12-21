@@ -8,7 +8,7 @@ export async function insertTimestamp(
 ) {
   const format =
     vscode.workspace
-      .getConfiguration('logseq')
+      .getConfiguration('lovs')
       .get<string>('timestamp.format') || '**HH:mm**';
   const { start, end } = editor.selection;
   const before = editor.document
@@ -26,7 +26,7 @@ export async function insertTimestamp(
 
 export const registerTimestamp = (): vscode.Disposable[] => [
   vscode.commands.registerTextEditorCommand(
-    'logseq.insert-timestamp',
+    'lovs.insert-timestamp',
     editor => void insertTimestamp(editor)
   ),
 ];

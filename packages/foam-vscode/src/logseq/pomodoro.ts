@@ -17,14 +17,14 @@ export class Pomodoro implements vscode.Disposable {
       vscode.StatusBarAlignment.Left,
       -100
     );
-    this.item.command = 'logseq.pomodoro.toggle';
+    this.item.command = 'lovs.pomodoro.toggle';
     this.render();
     this.item.show();
   }
 
   private minutes(kind: 'workMinutes' | 'breakMinutes', fallback: number) {
     const value = vscode.workspace
-      .getConfiguration('logseq.pomodoro')
+      .getConfiguration('lovs.pomodoro')
       .get<number>(kind);
     return (value && value > 0 ? value : fallback) * 60 * 1000;
   }
@@ -127,10 +127,10 @@ export function registerPomodoro(): vscode.Disposable[] {
   const pomodoro = new Pomodoro();
   return [
     pomodoro,
-    vscode.commands.registerCommand('logseq.pomodoro.toggle', () =>
+    vscode.commands.registerCommand('lovs.pomodoro.toggle', () =>
       pomodoro.toggle()
     ),
-    vscode.commands.registerCommand('logseq.pomodoro.stop', () =>
+    vscode.commands.registerCommand('lovs.pomodoro.stop', () =>
       pomodoro.stop()
     ),
   ];

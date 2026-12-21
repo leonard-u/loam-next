@@ -41,7 +41,7 @@ export default class VsCodeBasedParserCache implements ParserCache {
   // v9: Section.labelRange added
   // v10: no wikilinks or tags read inside math ($…$, $$…$$)
   static CACHE_VERSION = 10;
-  static CACHE_VERSION_KEY = 'foam-cache-version';
+  static CACHE_VERSION_KEY = 'lovs-cache-version';
   static CACHE_DIR_NAME = 'parser-cache';
   static BUCKET_COUNT = 64;
 

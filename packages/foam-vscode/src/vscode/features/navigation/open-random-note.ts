@@ -8,7 +8,7 @@ export default async function activate(
   foamPromise: Promise<Foam>
 ) {
   context.subscriptions.push(
-    commands.registerCommand('foam-vscode.open-random-note', async () => {
+    commands.registerCommand('lovs.open-random-note', async () => {
       const foam = await foamPromise;
       const currentFile = getActiveTabUri(foam.workspace)?.path;
       const notes = foam.workspace.list().filter(r => r.uri.isMarkdown());

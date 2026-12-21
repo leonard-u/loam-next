@@ -115,7 +115,7 @@ export function registerLivePreview(index: BlockIndex): vscode.Disposable[] {
     }),
   };
   const enabled = () =>
-    vscode.workspace.getConfiguration('logseq').get<boolean>(SETTING, true);
+    vscode.workspace.getConfiguration('lovs').get<boolean>(SETTING, true);
 
   let shownRaw = '';
   const render = (editor: vscode.TextEditor | undefined, force = false) => {
@@ -161,13 +161,13 @@ export function registerLivePreview(index: BlockIndex): vscode.Disposable[] {
       }
     }),
     vscode.workspace.onDidChangeConfiguration(e => {
-      if (e.affectsConfiguration(`logseq.${SETTING}`)) {
+      if (e.affectsConfiguration(`lovs.${SETTING}`)) {
         vscode.window.visibleTextEditors.forEach(ed => render(ed, true));
       }
     }),
-    vscode.commands.registerCommand('logseq.toggle-live-preview', () =>
+    vscode.commands.registerCommand('lovs.toggle-live-preview', () =>
       vscode.workspace
-        .getConfiguration('logseq')
+        .getConfiguration('lovs')
         .update(SETTING, !enabled(), vscode.ConfigurationTarget.Global)
     ),
   ];

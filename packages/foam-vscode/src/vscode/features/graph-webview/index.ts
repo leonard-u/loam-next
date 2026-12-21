@@ -18,7 +18,7 @@ import {
   saveViewState,
 } from './view-state-store';
 
-export const GRAPH_VIEW_TYPE = 'foam-graph';
+export const GRAPH_VIEW_TYPE = 'lovs-graph';
 const GRAPH_PANEL_TITLE = 'Foam Graph';
 const GRAPH_PANEL_TITLE_PREFIX = `${GRAPH_PANEL_TITLE}: `;
 
@@ -48,7 +48,7 @@ export default async function activate(
   let panelArgs: ShowGraphArgs | undefined = undefined;
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration(event => {
-      if (panel && event.affectsConfiguration('foam.graph.style')) {
+      if (panel && event.affectsConfiguration('lovs.graph.style')) {
         postRestyledView(panel, panelArgs);
       }
     })
@@ -86,7 +86,7 @@ export default async function activate(
 
   context.subscriptions.push(
     vscode.commands.registerCommand(
-      'foam-vscode.show-graph',
+      'lovs.show-graph',
       async (args?: ShowGraphArgs) => {
         const { style, view } = resolveViewStyle(args);
         panelArgs = args;
@@ -106,7 +106,7 @@ export default async function activate(
   );
   const shouldOpenGraphOnStartup = getFoamVsCodeConfig('graph.onStartup');
   if (shouldOpenGraphOnStartup) {
-    vscode.commands.executeCommand('foam-vscode.show-graph');
+    vscode.commands.executeCommand('lovs.show-graph');
   }
 }
 
@@ -316,7 +316,7 @@ async function getWebviewContent(
 
 export function getGraphStyle(): GraphStyle {
   const styleConfig =
-    vscode.workspace.getConfiguration('foam.graph').get('style') ?? {};
+    vscode.workspace.getConfiguration('lovs.graph').get('style') ?? {};
   return { style: styleConfig };
 }
 
@@ -372,7 +372,7 @@ export function resolveViewStyle(args?: ShowGraphArgs): {
   view?: string;
 } {
   const views: GraphViewConfig[] =
-    vscode.workspace.getConfiguration('foam.graph').get('views') ?? [];
+    vscode.workspace.getConfiguration('lovs.graph').get('views') ?? [];
 
   let style: GraphStyle = getGraphStyle();
 
