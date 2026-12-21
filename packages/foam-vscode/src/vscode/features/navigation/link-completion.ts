@@ -8,7 +8,6 @@ import { fromVsCodeUri, toVsCodeUri } from '../../utils/vsc-utils';
 import { getNoteTooltip, getFoamDocSelectors } from '../../services/editor';
 import { getContentCacheFor } from '../../services/content-cache';
 import { getLogseqGraph } from '../../../logseq/active-graph';
-import { CONVERT_WIKILINK_TO_MDLINK } from '../editing/convert-links';
 import { Config, completionAt, withFoldedForm } from '@foam/core';
 
 export const aliasCommitCharacters = ['#'];
@@ -183,20 +182,12 @@ export class WikilinkCompletionProvider
     const isLogseq = getLogseqGraph() !== undefined;
     const labelStyle = isLogseq ? 'title' : Config.getCompletionLabel();
     const aliasSetting = Config.getCompletionUseAlias();
-    const linkFormat = isLogseq ? 'wikilink' : Config.getCompletionLinkFormat();
 
     // Use safe range that VS Code accepts - replace content inside brackets only
     const replacementRange = new vscode.Range(
       document.positionAt(context.start + 2),
       position
     );
-
-    // The inserted text never moves the start of the replacement range, so
-    // the link is still there when the command runs.
-    const convertToMarkdownLink: vscode.Command = {
-      ...CONVERT_WIKILINK_TO_MDLINK,
-      arguments: [document.uri, replacementRange.start],
-    };
 
     const directoryMode = Config.getLinksDirectoryMode();
 
@@ -251,7 +242,6 @@ export class WikilinkCompletionProvider
       const useAlias =
         !isLogseq &&
         resourceIsDocument &&
-        linkFormat !== 'link' &&
         aliasSetting !== 'never' &&
         wikilinkRequiresAlias(resource, this.ws.defaultExtension);
 
@@ -259,15 +249,10 @@ export class WikilinkCompletionProvider
         ? `${identifier}|${resource.title}`
         : identifier;
       item.insertText = insertText;
-      // When using aliases or markdown link format, don't allow commit characters
-      // since we either have the full text or will convert it
-      item.commitCharacters =
-        useAlias || linkFormat === 'link' ? [] : linkCommitCharacters;
+      // With an alias the full text is already there, so no commit characters
+      item.commitCharacters = useAlias ? [] : linkCommitCharacters;
       item.range = replacementRange;
-      item.command =
-        linkFormat === 'link'
-          ? convertToMarkdownLink
-          : completionCursorMove(replacementRange.start, insertText);
+      item.command = completionCursorMove(replacementRange.start, insertText);
       return item;
     });
     const aliases = this.ws.list().flatMap(resource =>
@@ -287,16 +272,9 @@ export class WikilinkCompletionProvider
         if (filterText !== a.title) {
           item.filterText = filterText;
         }
-        // When using markdown link format, don't allow commit characters
-        item.commitCharacters =
-          linkFormat === 'link' ? [] : aliasCommitCharacters;
+        item.commitCharacters = aliasCommitCharacters;
         item.range = replacementRange;
-
-        // If link format is enabled, convert after completion
-        item.command =
-          linkFormat === 'link'
-            ? convertToMarkdownLink
-            : completionCursorMove(replacementRange.start, insertText);
+        item.command = completionCursorMove(replacementRange.start, insertText);
 
         item.detail = `Alias of ${vscode.workspace.asRelativePath(
           toVsCodeUri(resource.uri)
