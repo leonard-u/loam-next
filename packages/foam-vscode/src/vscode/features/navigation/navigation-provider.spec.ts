@@ -115,11 +115,7 @@ describe('Document navigation', () => {
       expect(links[0].target).toEqual(
         commandAsURI(
           CREATE_NOTE_COMMAND.forPlaceholder(
-            Location.forObjectWithRange(noteA.uri, noteA.links[0]),
-            '.md',
-            {
-              onFileExists: 'open',
-            }
+            Location.forObjectWithRange(noteA.uri, noteA.links[0])
           )
         )
       );

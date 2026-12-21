@@ -8,7 +8,7 @@ export default async function activate(
   context: ExtensionContext,
   foamPromise: Promise<Foam>
 ): Promise<void> {
-  await createNote(context, foamPromise);
+  await createNote(context);
   await placeholders(context, foamPromise);
   await backlinks(context, foamPromise);
 }

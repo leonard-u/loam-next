@@ -327,7 +327,6 @@ alias: alias-a
   });
 
   describe('Directory index completion', () => {
-
     it('should use file identifier when mode is disabled', async () => {
       const workspace = createTestWorkspace();
       workspace.set(createTestNote({ uri: '/root/bar/index.md' }));

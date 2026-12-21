@@ -386,11 +386,7 @@ export class NavigationProvider
           }
 
           const command = CREATE_NOTE_COMMAND.forPlaceholder(
-            Location.forObjectWithRange(documentUri, o.link),
-            this.workspace.defaultExtension,
-            {
-              onFileExists: 'open',
-            }
+            Location.forObjectWithRange(documentUri, o.link)
           );
 
           const documentLink = new vscode.DocumentLink(

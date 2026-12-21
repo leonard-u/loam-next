@@ -178,10 +178,7 @@ describe('a Logseq graph', () => {
       range: link.range,
       data: link,
     };
-    await createNote(
-      { notePath: 'Neu/Seite.md', sourceLink: source } as any,
-      foam
-    );
+    await createNote({ sourceLink: source });
     expect(
       fs.readFileSync(path.join(root, 'pages', 'Neu___Seite.md'), 'utf8')
     ).toEqual('- ');

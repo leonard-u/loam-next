@@ -1,10 +1,7 @@
 import { uniqWith } from 'lodash';
 import * as vscode from 'vscode';
 import { fromVsCodeUri, toVsCodeRange } from '../../utils/vsc-utils';
-import {
-  ConfigurationMonitor,
-  monitorFoamVsCodeConfig,
-} from '../../config';
+import { ConfigurationMonitor, monitorFoamVsCodeConfig } from '../../config';
 import { ResourceLink, ResourceParser } from '@foam/core';
 import { Foam } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
@@ -12,7 +9,7 @@ import { Range } from '@foam/core';
 import { FoamGraph } from '@foam/core';
 import { OPEN_COMMAND } from './open-resource';
 import { getContentCacheFor } from '../../services/content-cache';
-import { CREATE_NOTE_COMMAND } from '../notes/create-note';
+import { CREATE_NOTE_COMMAND, pageName } from '../notes/create-note';
 import { commandAsURI } from '../../utils/commands';
 import { Location } from '@foam/core';
 import {
@@ -115,20 +112,13 @@ export class HoverProvider implements vscode.HoverProvider {
         : this.workspace.get(targetUri).title;
     }
 
-    const command = CREATE_NOTE_COMMAND.forPlaceholder(
-      Location.forObjectWithRange(documentUri, targetLink),
-      this.workspace.defaultExtension,
-      {
-        askForTemplate: true,
-        onFileExists: 'open',
-      }
-    );
-    const newNoteFromTemplate = new vscode.MarkdownString(
-      `[Create note from template for '${targetUri.getBasename()}'](${commandAsURI(
-        command
+    const source = Location.forObjectWithRange(documentUri, targetLink);
+    const createPage = new vscode.MarkdownString(
+      `[Create page '${pageName(source)}'](${commandAsURI(
+        CREATE_NOTE_COMMAND.forPlaceholder(source)
       ).toString()})`
     );
-    newNoteFromTemplate.isTrusted = {
+    createPage.isTrusted = {
       enabledCommands: FOAM_TOOLTIP_TRUSTED_COMMANDS,
     };
 
@@ -136,7 +126,7 @@ export class HoverProvider implements vscode.HoverProvider {
       contents: [
         mdContent,
         sources.length > 0 ? references : null,
-        targetUri.isPlaceholder() ? newNoteFromTemplate : null,
+        targetUri.isPlaceholder() ? createPage : null,
       ],
       range: toVsCodeRange(targetLink.range),
     };
