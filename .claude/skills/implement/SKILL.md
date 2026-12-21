@@ -43,7 +43,7 @@ order of work.
    a test could read off it, like a webview's content, what completion draws,
    or what survives a reload — gets a UI test, a `*.ui.ts`
    (`docs/dev/testing-conventions.md`). Write it before the change, run it
-   with `yarn workspace loam-next test:ui <file>`, see it fail for the
+   with `yarn workspace lovs test:ui <file>`, see it fail for the
    criterion's reason, make it pass, and change the criterion to
    `_verify: ui_` in the same PR. A `human` criterion that asks for judgment,
    such as "findable" or "legible", stays `human`. Save screenshots of the

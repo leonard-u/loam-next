@@ -1,8 +1,8 @@
 {
-  "name": "loam-next",
-  "displayName": "Loam Next (preview)",
+  "name": "lovs",
+  "displayName": "Lovs",
   "icon": "assets/icon/loam-next.png",
-  "description": "Logseq graphs in VS Code: pages, namespaces, journals, tasks, queries and tables. Built on Foam.",
+  "description": "Logseq loves VS Code",
   "private": true,
   "version": "0.4.0",
   "license": "MIT",
@@ -66,22 +66,25 @@
           "id": "lovs.connections",
           "name": "Connections",
           "icon": "$(references)",
-          "contextualTitle": "Foam"
+          "contextualTitle": "Lovs",
+          "when": "lovs.active"
         },
         {
           "id": "lovs.tags",
           "name": "Tag Explorer",
           "icon": "$(tag)",
-          "contextualTitle": "Foam"
+          "contextualTitle": "Lovs",
+          "when": "lovs.active"
         },
         {
           "id": "lovs.placeholders",
           "name": "Placeholders",
           "icon": "$(debug-disconnect)",
-          "contextualTitle": "Foam"
+          "contextualTitle": "Lovs",
+          "when": "lovs.active"
         }
       ],
-      "logseq": [
+      "lovs": [
         {
           "type": "webview",
           "id": "lovs.calendar",
@@ -114,15 +117,15 @@
     "viewsWelcome": [
       {
         "view": "lovs.tags",
-        "contents": "No tags found. Notes that contain tags will show up here. You may add tags to a note with a hashtag (#tag) or by adding a tag list to the front matter (tags: tag1, tag2)."
+        "contents": "No tags yet. Pages with a tag, like #garden or tags:: garden, show up here."
       },
       {
         "view": "lovs.connections",
-        "contents": "Nothing found for the selected resource and the current filter."
+        "contents": "No links for this page with the current filter."
       },
       {
         "view": "lovs.placeholders",
-        "contents": "No placeholders found for selected resource or workspace."
+        "contents": "No links to missing pages in this page or the graph."
       }
     ],
     "menus": {
@@ -153,7 +156,7 @@
       "editor/context": [
         {
           "command": "lovs.rename-tag",
-          "when": "editorTextFocus && resourceExtname == '.md'",
+          "when": "lovs.active && editorTextFocus && resourceExtname == '.md'",
           "group": "foam",
           "title": "Rename Tag"
         }
@@ -466,7 +469,39 @@
           "when": "false"
         },
         {
-          "command": "lovs.block-refs.add-id",
+          "command": "lovs.create-note",
+          "when": "lovs.active"
+        },
+        {
+          "command": "lovs.set-log-level",
+          "when": "lovs.active"
+        },
+        {
+          "command": "lovs.show-graph",
+          "when": "lovs.active"
+        },
+        {
+          "command": "lovs.open-daily-note",
+          "when": "lovs.active"
+        },
+        {
+          "command": "lovs.open-daily-note-for-date",
+          "when": "lovs.active"
+        },
+        {
+          "command": "lovs.open-random-note",
+          "when": "lovs.active"
+        },
+        {
+          "command": "lovs.search-tag",
+          "when": "lovs.active"
+        },
+        {
+          "command": "lovs.rename-tag",
+          "when": "false"
+        },
+        {
+          "command": "lovs.views.tags-explorer.focus",
           "when": "false"
         }
       ]
@@ -474,302 +509,328 @@
     "commands": [
       {
         "command": "lovs.create-note",
-        "title": "Foam: Create New Note"
+        "title": "Create New Page",
+        "category": "Lovs"
       },
       {
         "command": "lovs.set-log-level",
-        "title": "Foam: Set Log Level"
+        "title": "Set Log Level",
+        "category": "Lovs"
       },
       {
         "command": "lovs.show-graph",
-        "title": "Foam: Show Graph"
+        "title": "Show Graph",
+        "category": "Lovs"
       },
       {
         "command": "lovs.open-daily-note",
-        "title": "Foam: Open Today's Note"
+        "title": "Open Today's Journal",
+        "category": "Lovs"
       },
       {
         "command": "lovs.open-daily-note-for-date",
-        "title": "Foam: Open Daily Note"
+        "title": "Open Journal for Date",
+        "category": "Lovs"
       },
       {
         "command": "lovs.open-random-note",
-        "title": "Foam: Open Random Note"
+        "title": "Open Random Page",
+        "category": "Lovs"
       },
       {
         "command": "lovs.open-resource",
-        "title": "Foam: Open Resource"
+        "title": "Open Resource",
+        "category": "Lovs"
       },
       {
         "command": "lovs.search-tag",
-        "title": "Foam: Search Tag",
+        "title": "Search Tag",
+        "category": "Lovs",
         "icon": "$(search)"
       },
       {
         "command": "lovs.rename-tag",
-        "title": "Foam: Rename Tag",
+        "title": "Rename Tag",
+        "category": "Lovs",
         "icon": "$(edit)"
       },
       {
         "command": "lovs.views.connections.show:backlinks",
         "title": "Show Backlinks",
+        "category": "Lovs",
         "icon": "$(arrow-left)"
       },
       {
         "command": "lovs.views.connections.show:forward-links",
         "title": "Show Links",
+        "category": "Lovs",
         "icon": "$(arrow-right)"
       },
       {
         "command": "lovs.views.connections.show:all-links",
         "title": "Show All",
+        "category": "Lovs",
         "icon": "$(arrow-swap)"
       },
       {
         "command": "lovs.views.connections.include:notes-only",
         "title": "Show notes only",
+        "category": "Lovs",
         "icon": "$(markdown)"
       },
       {
         "command": "lovs.views.connections.include:all",
         "title": "Show all files",
+        "category": "Lovs",
         "icon": "$(file-media)"
       },
       {
         "command": "lovs.views.tags-explorer.show:for-current-file",
         "title": "Show tags in current file",
+        "category": "Lovs",
         "icon": "$(file)"
       },
       {
         "command": "lovs.views.tags-explorer.show:all",
         "title": "Show tags in workspace",
+        "category": "Lovs",
         "icon": "$(files)"
       },
       {
         "command": "lovs.views.tags-explorer.group-by:folder",
         "title": "Group By Folder",
+        "category": "Lovs",
         "icon": "$(list-tree)"
       },
       {
         "command": "lovs.views.tags-explorer.group-by:off",
         "title": "Flat list",
+        "category": "Lovs",
         "icon": "$(list-flat)"
       },
       {
         "command": "lovs.views.tags-explorer.expand-all",
         "title": "Expand all",
+        "category": "Lovs",
         "icon": "$(expand-all)"
       },
       {
         "command": "lovs.views.tags-explorer.focus",
         "title": "Focus on tag",
+        "category": "Lovs",
         "icon": "$(symbol-number)"
       },
       {
         "command": "lovs.views.placeholders.show:for-current-file",
         "title": "Show placeholders in current file",
+        "category": "Lovs",
         "icon": "$(file)"
       },
       {
         "command": "lovs.views.placeholders.show:all",
         "title": "Show placeholders in workspace",
+        "category": "Lovs",
         "icon": "$(files)"
       },
       {
         "command": "lovs.views.placeholders.group-by:folder",
         "title": "Group By Folder",
+        "category": "Lovs",
         "icon": "$(list-tree)"
       },
       {
         "command": "lovs.views.placeholders.group-by:off",
         "title": "Flat list",
+        "category": "Lovs",
         "icon": "$(list-flat)"
       },
       {
         "command": "lovs.views.placeholders.expand-all",
         "title": "Expand all",
+        "category": "Lovs",
         "icon": "$(expand-all)"
       },
       {
         "command": "lovs.completion-move-cursor",
-        "title": "Foam: Move cursor after completion"
+        "title": "Move cursor after completion",
+        "category": "Lovs"
       },
       {
         "command": "lovs.search",
         "title": "Search Pages and Blocks",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.show-tasks",
         "title": "Show Open Tasks",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.previous-journal",
         "title": "Previous Journal",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.next-journal",
         "title": "Next Journal",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.toggle-collapsed",
         "title": "Toggle Collapsed",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.cycle-task",
         "title": "Cycle Task Marker",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.set-task",
         "title": "Set Task Marker…",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.table.insert",
         "title": "Insert Table",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.table.format",
         "title": "Format Table",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.table.add-column",
         "title": "Add Table Column",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.table.next-cell",
         "title": "Next Table Cell",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.table.previous-cell",
         "title": "Previous Table Cell",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.insert-timestamp",
         "title": "Insert Timestamp",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.schedule",
         "title": "Schedule",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.deadline",
         "title": "Set Deadline",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.copy-block-ref",
         "title": "Copy Block Reference",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.insert-template",
         "title": "Insert Template…",
-        "category": "Logseq",
+        "category": "Lovs",
         "icon": "$(note)"
       },
       {
         "command": "lovs.agenda.refresh",
         "title": "Refresh Agenda",
-        "category": "Logseq",
+        "category": "Lovs",
         "icon": "$(refresh)"
       },
       {
         "command": "lovs.namespaces.reveal",
         "title": "Show Current Page in Namespaces",
-        "category": "Logseq",
+        "category": "Lovs",
         "icon": "$(target)"
       },
       {
         "command": "lovs.pomodoro.toggle",
         "title": "Start or Pause Pomodoro",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.pomodoro.stop",
         "title": "Stop Pomodoro",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.open-page",
         "title": "Open Page",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.rename-page",
         "title": "Rename Page…",
-        "category": "Logseq",
+        "category": "Lovs",
         "icon": "$(edit)"
       },
       {
         "command": "lovs.toggle-live-preview",
         "title": "Toggle Live Preview",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.pages.sort",
         "title": "Sort Pages…",
-        "category": "Logseq",
+        "category": "Lovs",
         "icon": "$(list-ordered)"
       },
       {
         "command": "lovs.pages.toggle-orphans",
         "title": "Show Only Orphan Pages / All Pages",
-        "category": "Logseq",
+        "category": "Lovs",
         "icon": "$(filter)"
       },
       {
         "command": "lovs.pages.toggle-journals",
         "title": "Include Journals in All Pages",
-        "category": "Logseq",
+        "category": "Lovs",
         "icon": "$(calendar)"
       },
       {
         "command": "lovs.outliner.indent",
         "title": "Indent Block",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.outliner.outdent",
         "title": "Outdent Block",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.outliner.move-up",
         "title": "Move Block Up",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.outliner.move-down",
         "title": "Move Block Down",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.outliner.enter",
         "title": "New Block",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.outliner.soft-break",
         "title": "New Line in Block",
-        "category": "Logseq"
+        "category": "Lovs"
       },
       {
         "command": "lovs.outliner.backspace",
         "title": "Delete Empty Block",
-        "category": "Logseq"
+        "category": "Lovs"
       }
     ],
     "configuration": {
@@ -965,11 +1026,13 @@
     "keybindings": [
       {
         "command": "lovs.open-daily-note",
-        "key": "alt+d"
+        "key": "alt+d",
+        "when": "lovs.active"
       },
       {
         "command": "lovs.open-daily-note-for-date",
-        "key": "alt+h"
+        "key": "alt+h",
+        "when": "lovs.active"
       },
       {
         "command": "lovs.search",
@@ -1044,8 +1107,8 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "logseq",
-          "title": "Logseq",
+          "id": "lovs",
+          "title": "Lovs",
           "icon": "assets/logseq-views.svg"
         }
       ]
@@ -1082,11 +1145,11 @@
     "watch": "nodemon --watch 'src/**/*.ts' --watch '../foam-core/src/**/*.ts' --watch '../foam-graph/src/**/*.ts' --exec 'yarn build:webview && yarn build' --ext ts",
     "tag-release": "node ../../scripts/tag-release.js vscode",
     "package": "npx @vscode/vsce@4.1.0 package --yarn",
-    "publish:vscode": "npx @vscode/vsce@4.1.0 publish --oidc --skip-duplicate --packagePath loam-next-$npm_package_version.vsix",
-    "publish:openvsx": "npx ovsx@1.3.0 publish loam-next-$npm_package_version.vsix --skip-duplicate",
+    "publish:vscode": "npx @vscode/vsce@4.1.0 publish --oidc --skip-duplicate --packagePath lovs-$npm_package_version.vsix",
+    "publish:openvsx": "npx ovsx@1.3.0 publish lovs-$npm_package_version.vsix --skip-duplicate",
     "release": "node release.js",
     "open-in-browser": "vscode-test-web --quality=stable --browser=chromium --extensionDevelopmentPath=. ",
-    "install-extension": "code --install-extension ./loam-next-$npm_package_version.vsix",
+    "install-extension": "code --install-extension ./lovs-$npm_package_version.vsix",
     "vscode:start-debugging": "yarn clean && yarn watch",
     "vscode:prepublish": "node esbuild.js --platform=node --production && node esbuild.js --platform=web --production"
   },

@@ -78,7 +78,7 @@ test('takes the README screenshots', async () => {
   await settle();
   await vscode.screenshot('journal');
 
-  await vscode.runCommand('Logseq: Search Pages and Blocks');
+  await vscode.runCommand('Lovs: Search Pages and Blocks');
   await page
     .getByRole('textbox', { name: /^Search pages and blocks/ })
     .waitFor();

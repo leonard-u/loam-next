@@ -18,7 +18,7 @@ const DRAWN = { timeout: 15_000 };
 // specs/1787-graph-hide-controls AC-7
 test('the controls panel is still hidden after the window is reloaded', async () => {
   const vscode = await openVSCode({ files: NOTES });
-  await vscode.runCommand('Foam: Show Graph');
+  await vscode.runCommand('Lovs: Show Graph');
   let graph = await vscode.webview('lovs-graph');
   await graph.getByRole('button', { name: 'Hide the controls panel' }).click();
   await expect
@@ -39,7 +39,7 @@ test('the controls panel is still hidden after the window is reloaded', async ()
       { ...DRAWN, message: 'the reloaded window has the same workspace' }
     )
     .toBe(true);
-  await vscode.runCommand('Foam: Show Graph');
+  await vscode.runCommand('Lovs: Show Graph');
 
   graph = await vscode.webview('lovs-graph');
   await expect
@@ -64,7 +64,7 @@ test('the controls panel is still hidden after the window is reloaded', async ()
 
 test('the show control takes its colours from the colour theme', async () => {
   const vscode = await openVSCode({ files: NOTES });
-  await vscode.runCommand('Foam: Show Graph');
+  await vscode.runCommand('Lovs: Show Graph');
   const graph = await vscode.webview('lovs-graph');
   await graph.getByRole('button', { name: 'Hide the controls panel' }).click();
   const show = graph.getByRole('button', { name: 'Show the controls panel' });

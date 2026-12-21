@@ -73,7 +73,7 @@ export async function journalText(
   );
   if (!template) {
     vscode.window.showWarningMessage(
-      `Logseq: The journal template "${name}" was not found.`
+      `Lovs: The journal template "${name}" was not found.`
     );
     return undefined;
   }
@@ -110,7 +110,7 @@ export async function insertTemplate(
   const lines = await renderTemplate(foam, graph, template, indent, page);
   if (!lines.length) {
     vscode.window.showInformationMessage(
-      `Logseq: The template "${template.name}" is empty.`
+      `Lovs: The template "${template.name}" is empty.`
     );
     return;
   }
@@ -140,7 +140,7 @@ export function registerTemplates(
         const templates = await listTemplates(index);
         if (!templates.length) {
           vscode.window.showInformationMessage(
-            'Logseq: No templates. Mark a block with template:: <name> to make one.'
+            'Lovs: No templates. Mark a block with template:: <name> to make one.'
           );
           return;
         }

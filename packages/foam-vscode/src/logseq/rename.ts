@@ -346,7 +346,7 @@ export function registerRename(
           const page = uri && foam.workspace.find(fromVsCodeUri(uri));
           if (!page || graph.journalDate(page.uri)) {
             vscode.window.showInformationMessage(
-              'Logseq: Open a page to rename it. Journals cannot be renamed.'
+              'Lovs: Open a page to rename it. Journals cannot be renamed.'
             );
             return;
           }
@@ -373,7 +373,7 @@ export function registerRename(
         try {
           await renamePage(foam, graph, name, newName);
         } catch (e) {
-          vscode.window.showErrorMessage(`Logseq: ${e.message}`);
+          vscode.window.showErrorMessage(`Lovs: ${e.message}`);
         }
       }
     ),

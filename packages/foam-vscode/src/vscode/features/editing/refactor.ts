@@ -104,9 +104,7 @@ export default async function activate(
 
       if (!isDirectory) {
         if (
-          foam.graph
-            .getBacklinks(foamOldUri)
-            .some(c => c.link.type === 'link')
+          foam.graph.getBacklinks(foamOldUri).some(c => c.link.type === 'link')
         ) {
           hasMarkdownBacklinks = true;
         }
@@ -153,7 +151,7 @@ export default async function activate(
         .map(f => vscode.workspace.asRelativePath(f.newUri))
         .join(', ');
       vscode.window.showErrorMessage(
-        `Foam couldn't update the links to ${renamed}. Check the logs for error details.`
+        `Lovs couldn't update the links to ${renamed}. Check the logs for error details.`
       );
     }
 
@@ -181,7 +179,7 @@ export default async function activate(
       if (vsCodeMarkdownSetting === 'never') {
         void vscode.window
           .showInformationMessage(
-            "Foam updated your wikilinks. To also update standard markdown links on rename, enable VS Code's built-in setting.",
+            "Lovs updated your wikilinks. To also update standard markdown links on rename, enable VS Code's built-in setting.",
             'Enable',
             'Dismiss'
           )

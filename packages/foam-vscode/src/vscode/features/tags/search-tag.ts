@@ -4,7 +4,7 @@ import { TagItem } from './tags-explorer';
 
 const SEARCH_TAG_COMMAND = {
   command: 'lovs.search-tag',
-  title: 'Foam: Search Tag',
+  title: 'Search Tag',
 };
 
 /**

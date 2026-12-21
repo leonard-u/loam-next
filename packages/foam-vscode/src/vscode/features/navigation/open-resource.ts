@@ -25,7 +25,7 @@ export interface OpenResourceArgs {
 
 export const OPEN_COMMAND = {
   command: 'lovs.open-resource',
-  title: 'Foam: Open Resource',
+  title: 'Open Resource',
 
   forURI: (uri: URI): CommandDescriptor<OpenResourceArgs> => {
     return {
@@ -49,7 +49,7 @@ async function openResource(workspace: FoamWorkspace, args?: OpenResourceArgs) {
 
   if (isNone(item)) {
     vscode.window.showInformationMessage(
-      'Foam: No note matches the given URI.'
+      'Lovs: No page matches the given URI.'
     );
     return;
   }

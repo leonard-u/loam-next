@@ -239,7 +239,7 @@ export async function activate(context: ExtensionContext) {
           ].some(setting => e.affectsConfiguration(setting))
         ) {
           window.showInformationMessage(
-            'Foam: Reload the window to use the updated settings'
+            'Lovs: Reload the window to use the updated settings'
           );
         }
       })

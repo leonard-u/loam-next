@@ -80,7 +80,7 @@ async function insertTable(editor: vscode.TextEditor) {
   const rest = bullet ? `${bullet[1]}  ` : first;
   if (!bullet && text.trim()) {
     vscode.window.showInformationMessage(
-      'Logseq: Put the cursor in an empty block first.'
+      'Lovs: Put the cursor in an empty block first.'
     );
     return;
   }

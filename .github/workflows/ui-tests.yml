@@ -30,7 +30,7 @@ jobs:
       - name: Build Packages
         run: yarn build
       - name: Run the UI tests
-        run: xvfb-run --auto-servernum --server-args='-screen 0 1600x1000x24' yarn workspace loam-next test:ui
+        run: xvfb-run --auto-servernum --server-args='-screen 0 1600x1000x24' yarn workspace lovs test:ui
       - name: Keep the screenshots for a look
         if: always()
         uses: actions/upload-artifact@v7

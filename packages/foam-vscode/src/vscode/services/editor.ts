@@ -140,7 +140,7 @@ function soleMarkdownUri(uris: Uri[]): Uri | undefined {
  * label first  then progressively shorter space-delimited suffixes — longest (most
  * specific) first, so "Preview my note.md" matches `my note.md` before
  * `note.md`. Suffixes must end with an extension to avoid retargeting on
- * arbitrary webview titles (e.g. "Foam Graph" must not match `Graph.md`).
+ * arbitrary webview titles (e.g. "Lovs Graph" must not match `Graph.md`).
  */
 function labelToFileNameCandidates(label: string): string[] {
   const words = label.split(' ');

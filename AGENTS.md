@@ -42,7 +42,7 @@ Yarn v1 workspaces + Lerna. Node 22 (`.nvmrc`): `nvm use` from the repo root is 
 
 From the repo root, each runs across every package via Lerna: `yarn build`, `yarn watch`, `yarn clean`, `yarn reset` (clean, install, build), `yarn test:unit`, `yarn test:e2e`, `yarn test`, `yarn lint`, `yarn bench`, `yarn format`.
 
-Per package: `yarn workspace <name> <script>`, where `<name>` is `@foam/core`, `loam-next` (in `packages/foam-vscode`) or `@foam/graph-view`.
+Per package: `yarn workspace <name> <script>`, where `<name>` is `@foam/core`, `lovs` (in `packages/foam-vscode`) or `@foam/graph-view`.
 
 In `foam-vscode`:
 

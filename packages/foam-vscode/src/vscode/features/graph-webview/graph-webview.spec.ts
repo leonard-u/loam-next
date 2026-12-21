@@ -28,7 +28,7 @@ describe('Graph Panel', () => {
     // Find the graph panel - should be beside (to the right of) column 1
     const graphPanel = vscode.window.tabGroups.all
       .flatMap(group => group.tabs)
-      .find(tab => tab.label === 'Foam Graph');
+      .find(tab => tab.label === 'Lovs Graph');
 
     expect(graphPanel).toBeDefined();
     // ViewColumn.Beside creates a new column to the right, so it should be > column 1
@@ -48,7 +48,7 @@ describe('Graph Panel', () => {
     // Find the graph panel
     const graphPanel = vscode.window.tabGroups.all
       .flatMap(group => group.tabs)
-      .find(tab => tab.label === 'Foam Graph');
+      .find(tab => tab.label === 'Lovs Graph');
 
     expect(graphPanel).toBeDefined();
     expect(graphPanel?.group.viewColumn).toBe(vscode.ViewColumn.One);
@@ -68,7 +68,7 @@ describe('Graph Panel', () => {
 
     let graphPanel = vscode.window.tabGroups.all
       .flatMap(group => group.tabs)
-      .find(tab => tab.label === 'Foam Graph');
+      .find(tab => tab.label === 'Lovs Graph');
 
     expect(graphPanel).toBeDefined();
     const originalGraphColumn = graphPanel?.group.viewColumn;
@@ -92,7 +92,7 @@ describe('Graph Panel', () => {
     // Find the graph panel - it should still be in its original column
     graphPanel = vscode.window.tabGroups.all
       .flatMap(group => group.tabs)
-      .find(tab => tab.label === 'Foam Graph');
+      .find(tab => tab.label === 'Lovs Graph');
 
     expect(graphPanel).toBeDefined();
     expect(graphPanel?.group.viewColumn).toBe(originalGraphColumn);
@@ -115,7 +115,7 @@ describe('Graph Panel', () => {
 
     let graphPanel = vscode.window.tabGroups.all
       .flatMap(group => group.tabs)
-      .find(tab => tab.label === 'Foam Graph');
+      .find(tab => tab.label === 'Lovs Graph');
 
     expect(graphPanel).toBeDefined();
     const originalGraphColumn = graphPanel?.group.viewColumn;
@@ -141,7 +141,7 @@ describe('Graph Panel', () => {
 
     graphPanel = vscode.window.tabGroups.all
       .flatMap(group => group.tabs)
-      .find(tab => tab.label === 'Foam Graph');
+      .find(tab => tab.label === 'Lovs Graph');
 
     // Graph should still be in its original column, not replaced readme.md
     expect(graphPanel?.group.viewColumn).toBe(originalGraphColumn);

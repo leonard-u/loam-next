@@ -63,7 +63,7 @@ export function registerJournal(
     const uri = adjacentJournal(foam, graph, from, direction);
     if (!uri) {
       vscode.window.showInformationMessage(
-        `Logseq: No ${direction < 0 ? 'earlier' : 'later'} journal.`
+        `Lovs: No ${direction < 0 ? 'earlier' : 'later'} journal.`
       );
       return;
     }

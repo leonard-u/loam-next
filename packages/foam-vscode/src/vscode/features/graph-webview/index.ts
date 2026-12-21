@@ -19,7 +19,7 @@ import {
 } from './view-state-store';
 
 export const GRAPH_VIEW_TYPE = 'lovs-graph';
-const GRAPH_PANEL_TITLE = 'Foam Graph';
+const GRAPH_PANEL_TITLE = 'Lovs Graph';
 const GRAPH_PANEL_TITLE_PREFIX = `${GRAPH_PANEL_TITLE}: `;
 
 function graphPanelTitle(view?: string): string {

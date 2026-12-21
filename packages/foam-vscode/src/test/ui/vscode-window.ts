@@ -158,7 +158,7 @@ export class VSCodeWindow {
     const deadline = Date.now() + 60_000;
     for (;;) {
       try {
-        await this.runCommand('Logseq: Search Pages and Blocks', 5_000);
+        await this.runCommand('Lovs: Search Pages and Blocks', 5_000);
         break;
       } catch (error) {
         if (Date.now() > deadline) throw error;
@@ -309,7 +309,7 @@ export class VSCodeWindow {
   async screenshotLog() {
     await this.page.keyboard.press('Escape');
     await this.runCommand('Output: Show Output Channels');
-    await this.page.keyboard.type('Foam');
+    await this.page.keyboard.type('Lovs');
     await this.page.keyboard.press('Enter');
     await this.page.waitForTimeout(1500);
     await this.screenshot('failure-log');

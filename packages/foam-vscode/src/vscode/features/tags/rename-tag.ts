@@ -16,7 +16,7 @@ const RENAME_TAG_COMMAND = {
   /** VS Code command identifier */
   command: 'lovs.rename-tag',
   /** Display name shown in command palette */
-  title: 'Foam: Rename Tag',
+  title: 'Rename Tag',
 };
 
 /**

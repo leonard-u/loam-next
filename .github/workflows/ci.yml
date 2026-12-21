@@ -75,7 +75,7 @@ jobs:
       - name: Test @foam/graph-view
         run: yarn workspace @foam/graph-view test
       - name: Test foam-vscode
-        run: xvfb-run --auto-servernum yarn workspace loam-next test
+        run: xvfb-run --auto-servernum yarn workspace lovs test
 
   performance:
     name: Performance Benchmark
@@ -132,13 +132,13 @@ jobs:
       - name: Compare @foam/core
         run: yarn workspace @foam/core bench:compare
       - name: Benchmark foam-vscode
-        run: yarn workspace loam-next bench
+        run: yarn workspace lovs bench
       - name: Compare foam-vscode
-        run: yarn workspace loam-next bench:compare
+        run: yarn workspace lovs bench:compare
       - name: Seed baselines if missing
         # Runs even if a comparison failed, so a first run always establishes
         # both baselines; the post-job cache save then persists them.
         if: always()
         run: |
           yarn workspace @foam/core bench:seed
-          yarn workspace loam-next bench:seed
+          yarn workspace lovs bench:seed

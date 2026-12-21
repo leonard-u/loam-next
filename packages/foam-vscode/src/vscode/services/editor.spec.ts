@@ -107,10 +107,7 @@ describe('formatMarkdownTooltip', () => {
     const md = formatMarkdownTooltip('some note content');
     expect(md.isTrusted).not.toBe(true);
     expect((md.isTrusted as any).enabledCommands).toEqual(
-      expect.arrayContaining([
-        'lovs.open-resource',
-        'lovs.create-note',
-      ])
+      expect.arrayContaining(['lovs.open-resource', 'lovs.create-note'])
     );
   });
 
@@ -186,7 +183,7 @@ describe('pickTabUri', () => {
     it('falls back to the active text editor when the label is not a note', () => {
       expect(
         pickTabUri(
-          { input: { viewType: 'some-webview' }, label: 'Foam Graph' },
+          { input: { viewType: 'some-webview' }, label: 'Lovs Graph' },
           { activeUri: uri },
           ws
         )
@@ -196,7 +193,7 @@ describe('pickTabUri', () => {
     it('returns undefined when the label is not a note and nothing else is active', () => {
       expect(
         pickTabUri(
-          { input: { viewType: 'some-webview' }, label: 'Foam Graph' },
+          { input: { viewType: 'some-webview' }, label: 'Lovs Graph' },
           undefined,
           ws
         )
@@ -273,10 +270,10 @@ describe('pickTabUri', () => {
         const wsWithGraph = createTestWorkspace();
         const graphNote = createTestNote({ uri: '/notes/Graph.md' });
         wsWithGraph.set(graphNote);
-        // "Foam Graph" must not retarget the panels to the note `Graph.md`
+        // "Lovs Graph" must not retarget the panels to the note `Graph.md`
         expect(
           pickTabUri(
-            { input: { viewType: 'lovs-graph' }, label: 'Foam Graph' },
+            { input: { viewType: 'lovs-graph' }, label: 'Lovs Graph' },
             undefined,
             wsWithGraph
           )
@@ -333,7 +330,7 @@ describe('pickTabUri', () => {
       it('does not apply the visible-editor fallback to unrelated webview tabs', () => {
         const otherWebview = {
           input: { viewType: 'lovs-graph' },
-          label: 'Foam Graph',
+          label: 'Lovs Graph',
         };
         expect(
           pickTabUri(otherWebview, { visibleUris: [uri] })

@@ -155,7 +155,7 @@ export function registerNamespaces(
       const node = uri && provider.nodeFor(fromVsCodeUri(uri));
       if (!node) {
         vscode.window.showInformationMessage(
-          'Logseq: This page is not part of a namespace.'
+          'Lovs: This page is not part of a namespace.'
         );
         return;
       }

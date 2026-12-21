@@ -11,11 +11,11 @@ export interface VsCodeLogger extends ILogger, IDisposable {
 }
 
 export class VsCodeOutputLogger extends BaseLogger implements VsCodeLogger {
-  private channel = window.createOutputChannel('Foam');
+  private channel = window.createOutputChannel('Lovs');
 
   constructor() {
     super(getFoamLoggerLevel());
-    this.channel.appendLine('Foam Logging: ' + getFoamLoggerLevel());
+    this.channel.appendLine('Lovs: ' + getFoamLoggerLevel());
   }
 
   log(lvl: LogLevel, msg?: any, ...extra: any[]): void {

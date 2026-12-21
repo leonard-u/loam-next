@@ -229,7 +229,7 @@ export function registerSearch(
     vscode.commands.registerCommand('lovs.show-tasks', async () => {
       const items = taskItems(await index.getPages());
       if (!items.length) {
-        vscode.window.showInformationMessage('Logseq: No open tasks.');
+        vscode.window.showInformationMessage('Lovs: No open tasks.');
         return;
       }
       openItem(

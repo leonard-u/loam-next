@@ -87,7 +87,7 @@ export const toVsCodeWorkspaceEdit = (
 
 /**
  * Converts a platform-agnostic LintIssue to a VS Code Diagnostic.
- * Severity is always Warning; source is always 'Foam'.
+ * Severity is always Warning; source is always 'Lovs'.
  * relatedInfo entries are mapped directly using their message field.
  */
 export const lintIssueToDiagnostic = (issue: LintIssue): Diagnostic => {
@@ -97,7 +97,7 @@ export const lintIssueToDiagnostic = (issue: LintIssue): Diagnostic => {
     DiagnosticSeverity.Warning
   );
   diagnostic.code = issue.code;
-  diagnostic.source = 'Foam';
+  diagnostic.source = 'Lovs';
   if (issue.relatedInfo) {
     diagnostic.relatedInformation = issue.relatedInfo.map(
       info =>

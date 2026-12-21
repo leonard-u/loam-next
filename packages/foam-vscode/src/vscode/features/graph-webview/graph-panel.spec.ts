@@ -362,7 +362,10 @@ describe('graph data folders (#452)', () => {
     const inA = createTestNote({ uri: '/a/notes/one.md' });
     const inB = createTestNote({ uri: '/b/notes/two.md' });
     workspace.set(inA).set(inB);
-    const foam = { workspace, graph: FoamGraph.fromWorkspace(workspace) } as any;
+    const foam = {
+      workspace,
+      graph: FoamGraph.fromWorkspace(workspace),
+    } as any;
     const panel = {
       webview: { postMessage: vi.fn() },
     } as unknown as vscode.WebviewPanel;
@@ -387,11 +390,11 @@ describe('graph data folders (#452)', () => {
 
 describe('viewNameFromPanelTitle', () => {
   it('extracts the view name from a named panel title', () => {
-    expect(viewNameFromPanelTitle('Foam Graph: Journal')).toBe('Journal');
+    expect(viewNameFromPanelTitle('Lovs Graph: Journal')).toBe('Journal');
   });
 
   it('maps the nameless panel title to the Default bucket', () => {
-    expect(viewNameFromPanelTitle('Foam Graph')).toBe('Default');
+    expect(viewNameFromPanelTitle('Lovs Graph')).toBe('Default');
   });
 });
 
@@ -423,7 +426,7 @@ describe('graph view state persistence', () => {
   // gets its own (empty) state, not this one's
   it('restores saved state for the view it was saved under', async () => {
     const memento = new MapBasedMemento();
-    const journal = makeStatePanel('Foam Graph: Journal');
+    const journal = makeStatePanel('Lovs Graph: Journal');
     await createWebviewMessageHandler(
       journal,
       makeFoam(),
@@ -434,7 +437,7 @@ describe('graph view state persistence', () => {
       payload: { viewName: 'Journal', state: { labelMaxLength: 10 } },
     });
 
-    const reopened = makeStatePanel('Foam Graph: Journal');
+    const reopened = makeStatePanel('Lovs Graph: Journal');
     await createWebviewMessageHandler(
       reopened,
       makeFoam(),
@@ -446,7 +449,7 @@ describe('graph view state persistence', () => {
       payload: { viewName: 'Journal', state: { labelMaxLength: 10 } },
     });
 
-    const other = makeStatePanel('Foam Graph: Other');
+    const other = makeStatePanel('Lovs Graph: Other');
     await createWebviewMessageHandler(
       other,
       makeFoam(),
@@ -465,7 +468,7 @@ describe('graph view state persistence', () => {
     const memento = new MapBasedMemento();
     // the panel was already switched to Default while this save, made in
     // Journal, was still debounced in the webview
-    const panel = makeStatePanel('Foam Graph');
+    const panel = makeStatePanel('Lovs Graph');
     await createWebviewMessageHandler(
       panel,
       makeFoam(),
@@ -485,7 +488,7 @@ describe('graph view state persistence', () => {
     const memento = new MapBasedMemento();
     await saveViewState(memento, 'Default', { labelMaxLength: 10 });
 
-    const panel = makeStatePanel('Foam Graph');
+    const panel = makeStatePanel('Lovs Graph');
     await createWebviewMessageHandler(
       panel,
       makeFoam(),
@@ -529,9 +532,14 @@ describe('graph view state persistence', () => {
       Default: { labelMaxLength: 12 },
       Future: { someNewThing: true },
     });
-    const panel = makeStatePanel('Foam Graph');
+    const panel = makeStatePanel('Lovs Graph');
 
-    await createWebviewMessageHandler(panel, makeFoam(), memento, undefined)({
+    await createWebviewMessageHandler(
+      panel,
+      makeFoam(),
+      memento,
+      undefined
+    )({
       type: 'webviewDidResetViewState',
       payload: { viewName: 'Journal' },
     });
@@ -577,7 +585,11 @@ describe('postRestyledView', () => {
         if (key === 'style') return { background: '#000000' };
         if (key === 'views')
           return [
-            { name: 'Clean', show: { tag: { enabled: false } }, groups: [group] },
+            {
+              name: 'Clean',
+              show: { tag: { enabled: false } },
+              groups: [group],
+            },
           ];
         return undefined;
       },
@@ -605,11 +617,11 @@ describe('retargetGraphPanel', () => {
   it('restores the target view state when the view changes', async () => {
     const memento = new MapBasedMemento();
     await saveViewState(memento, 'Journal', { labelMaxLength: 10 });
-    const panel = makeStatePanel('Foam Graph');
+    const panel = makeStatePanel('Lovs Graph');
 
     retargetGraphPanel(panel, memento, {}, 'Journal');
 
-    expect(panel.title).toBe('Foam Graph: Journal');
+    expect(panel.title).toBe('Lovs Graph: Journal');
     expect(panel.webview.postMessage).toHaveBeenCalledWith({
       type: 'didRestoreViewState',
       payload: { viewName: 'Journal', state: { labelMaxLength: 10 } },
@@ -618,7 +630,7 @@ describe('retargetGraphPanel', () => {
 
   it('sends an empty state when the target view has none saved', () => {
     const memento = new MapBasedMemento();
-    const panel = makeStatePanel('Foam Graph: Journal');
+    const panel = makeStatePanel('Lovs Graph: Journal');
 
     retargetGraphPanel(panel, memento, {}, undefined);
 
@@ -630,7 +642,7 @@ describe('retargetGraphPanel', () => {
 
   it('does not restore when re-invoked for the already-open view', () => {
     const memento = new MapBasedMemento();
-    const panel = makeStatePanel('Foam Graph: Journal');
+    const panel = makeStatePanel('Lovs Graph: Journal');
 
     retargetGraphPanel(panel, memento, {}, 'Journal');
 

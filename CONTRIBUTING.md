@@ -20,7 +20,7 @@ Loam Next keeps Foam's layout, so that changes from Foam can still be merged.
 
 ## Tests and checks
 
-- `yarn workspace @foam/core test` and `yarn workspace loam-next test:unit` run the tests.
+- `yarn workspace @foam/core test` and `yarn workspace lovs test:unit` run the tests.
 - `yarn lint` runs the linter; Prettier formats the code with the settings in `package.json`.
 - A bug fix starts with a test that fails without it.
 

@@ -14,7 +14,7 @@ const sectionCommitCharacters = ['|'];
 
 const COMPLETION_CURSOR_MOVE = {
   command: 'lovs.completion-move-cursor',
-  title: 'Foam: Move cursor after completion',
+  title: 'Move cursor after completion',
 };
 
 // The command for a completion that inserts `text` at `start`

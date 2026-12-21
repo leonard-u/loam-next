@@ -6,7 +6,7 @@
     {
       "label": "watch: foam-vscode",
       "type": "shell",
-      "command": "source ~/.nvm/nvm.sh && nvm use && yarn workspace loam-next watch",
+      "command": "source ~/.nvm/nvm.sh && nvm use && yarn workspace lovs watch",
       "problemMatcher": {
         "owner": "typescript",
         "fileLocation": ["relative", "${workspaceFolder}"],
