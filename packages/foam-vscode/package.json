@@ -676,10 +676,6 @@
         "title": "Foam: Go to Note"
       },
       {
-        "command": "foam-vscode.lint",
-        "title": "Foam: Lint Workspace (Experimental)"
-      },
-      {
         "command": "foam-vscode.create-note-from-template",
         "title": "Foam: Create New Note From Template"
       },

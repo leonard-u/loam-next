@@ -311,16 +311,7 @@ export type {
 } from './export/target';
 
 // Lint
-export {
-  lintNote,
-  lintWorkspace,
-  computeNoteEdits,
-  missingHeadingRule,
-  staleDefinitionsRule,
-  WorkspaceLintResult,
-} from './lint/lint';
-export type { LintRule, LintIssue, LintRelatedInfo, WikilinkDefinitionSetting } from './lint/lint';
-export { generateHeading } from './lint/generate-headings';
+export type { LintIssue, LintRelatedInfo } from './lint/lint';
 export {
   generateLinkReferences,
   LINK_REFERENCE_DEFINITION_HEADER,
