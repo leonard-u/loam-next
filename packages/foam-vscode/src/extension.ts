@@ -8,6 +8,7 @@ import {
   FileType,
   Uri,
   extensions,
+  commands,
   WorkspaceFolder,
 } from 'vscode';
 import {
@@ -35,6 +36,7 @@ import { createMatcherAndDataStore } from './vscode/services/editor';
 import { buildWorkspaceWatchGlob } from './vscode/utils/watch-glob';
 import { detectLogseqGraph, excludesOf } from './logseq/active-graph';
 import { UnreadableGraphConfig } from './logseq/graph-folder';
+import { otherExtensionNotice } from './logseq/other-extensions';
 
 export async function activate(context: ExtensionContext) {
   const logger = new VsCodeOutputLogger();
@@ -42,15 +44,6 @@ export async function activate(context: ExtensionContext) {
   exposeLogger(context, logger);
 
   Config.setDefaultConfig(new VsCodeFoamConfig());
-  // Both register the same commands, so the second one to start would fail
-  const foamId = 'foam.foam-vscode';
-  const ownId = context.extension?.id ?? foamId;
-  if (ownId !== foamId && extensions.getExtension(foamId)) {
-    window.showErrorMessage(
-      'This extension contains Foam and cannot run next to it. Disable the Foam extension for this workspace, then reload the window.'
-    );
-    return;
-  }
   try {
     Logger.info('Starting Foam');
 
@@ -245,6 +238,8 @@ export async function activate(context: ExtensionContext) {
       })
     );
 
+    showOtherExtensionNotice(context);
+
     return {
       extendMarkdownIt: (md: markdownit) => {
         return feats.reduce((acc: markdownit, r) => {
@@ -254,9 +249,34 @@ export async function activate(context: ExtensionContext) {
       foam,
     };
   } catch (e) {
-    Logger.error('An error occurred while bootstrapping Foam', e);
+    Logger.error('An error occurred while starting Lovs', e);
     window.showErrorMessage(
-      `An error occurred while bootstrapping Foam. ${e.stack}`
+      `An error occurred while starting Lovs. ${e.stack}`
     );
   }
+}
+
+const NOTICE_DISMISSED_KEY = 'lovs.otherExtensionNotice.dismissed';
+
+/** Points out Foam or Loam enabled next to Lovs, unless dismissed here */
+function showOtherExtensionNotice(context: ExtensionContext) {
+  const notice = otherExtensionNotice(
+    id => extensions.getExtension(id) !== undefined,
+    context.workspaceState.get(NOTICE_DISMISSED_KEY, false)
+  );
+  if (!notice) {
+    return;
+  }
+  const show = 'Show in Extensions';
+  const dismiss = "Don't show again";
+  window.showWarningMessage(notice.message, show, dismiss).then(choice => {
+    if (choice === show) {
+      commands.executeCommand(
+        'workbench.extensions.search',
+        notice.ids.map(id => `@id:${id}`).join(' ')
+      );
+    } else if (choice === dismiss) {
+      context.workspaceState.update(NOTICE_DISMISSED_KEY, true);
+    }
+  });
 }
