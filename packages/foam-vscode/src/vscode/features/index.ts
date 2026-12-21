@@ -8,7 +8,6 @@ import preview from './preview';
 import graphWebview from './graph-webview';
 import lint from './lint';
 import ai from './ai';
-import smartFolders from './smart-folders';
 import logseq from '../../logseq';
 
 export const features: FoamFeature[] = [
@@ -17,7 +16,6 @@ export const features: FoamFeature[] = [
   navigation,
   notes,
   tags,
-  smartFolders,
   preview,
   graphWebview,
   lint,

@@ -3,14 +3,10 @@
 import MarkdownIt from 'markdown-it';
 import markdownItFootnote from 'markdown-it-footnote';
 import {
-  FoamQueryRenderEvent,
   FoamWorkspace,
-  FoamGraph,
   Resource,
   ResourceParser,
   RenderContext,
-  ToHref,
-  URI,
   createRenderContext,
 } from '@foam/core';
 import { default as markdownItFoamTags } from './tag-highlight';
@@ -19,7 +15,6 @@ import { default as markdownItRemoveLinkReferences } from './remove-wikilink-ref
 import { default as markdownItWikilinkEmbed } from './wikilink-embed';
 import { default as escapeWikilinkPipes } from './escape-wikilink-pipes';
 import { default as markdownItBlockAnchorIds } from './block-anchor-ids';
-import { default as markdownItFoamQuery } from './foam-query-renderer';
 import { LinkResolver } from './wikilink-navigation';
 
 /**
@@ -29,20 +24,10 @@ import { LinkResolver } from './wikilink-navigation';
  */
 export interface FoamMarkdownItOptions {
   workspace: FoamWorkspace;
-  graph: FoamGraph;
   parser: ResourceParser;
   linkResolver: LinkResolver;
-  /** Resolves the active resource for `$current` and self-fragment embeds. */
+  /** Resolves the active resource for self-fragment embeds. */
   getCurrentResource: () => Resource | null;
-  /** Trust gate for foam-query JS execution. Defaults to `() => false`. */
-  isTrusted?: () => boolean;
-  /**
-   * Builds the `href` value for note links emitted by foam-query results.
-   * Returning `null` renders the title as plain text — used by the report
-   * to drop links to notes outside the report set. Defaults to a stub that
-   * returns the bare URI path, suitable for tests and the CLI.
-   */
-  toHref?: ToHref;
   /** Whether the host is a virtual workspace (no local FS). Defaults to false. */
   isVirtualWorkspace?: () => boolean;
   /** Whether to render `[^id]` footnotes. Defaults to true. */
@@ -56,34 +41,22 @@ export interface FoamMarkdownItOptions {
   /** Shared render context — pass one in to span multiple invocations,
    * otherwise a fresh one is created. */
   renderContext?: RenderContext;
-  /** Forwarded to `markdownItFoamQuery`. See its docstring. */
-  onDidRender?: (event: FoamQueryRenderEvent) => string;
   /**
-   * Returns the instance that renders note embeds and foam-query
-   * source-derived cells. It is called during a render, so it must be safe
-   * to re-enter. Defaults to a fresh instance built by this factory from the
-   * same options.
+   * Returns the instance that renders note embeds. It is called during a
+   * render, so it must be safe to re-enter. Defaults to a fresh instance
+   * built by this factory from the same options.
    */
   createInnerMd?: () => markdownit;
-  /**
-   * Host-supplied installers that run on every markdown-it instance produced
-   * by this factory — including the inner instances it builds when
-   * `createInnerMd` is not given. Use this for plugins that must apply
-   * uniformly across the pipeline (e.g. the report's image inliner,
-   * id-scoping, link rewriting), not for one-shot extensions that should only
-   * run on the outer instance.
-   */
-  extensions?: ((md: markdownit) => void)[];
 }
 
 /**
  * Builds a markdown-it instance carrying the full Foam pipeline:
  * pipe-escape → footnotes → embed → tags → navigation → reference cleanup
- * → block anchors → foam-query.
+ * → block anchors.
  *
  * The caller can either pass in an existing `md` to extend or omit it to get
- * a fresh one. Inner renders (for embeds and queries) go through
- * `createInnerMd`, by default fresh instances built from the same options.
+ * a fresh one. Inner renders (for embeds) go through `createInnerMd`, by
+ * default fresh instances built from the same options.
  */
 export function createFoamMarkdownIt(
   options: FoamMarkdownItOptions,
@@ -91,20 +64,15 @@ export function createFoamMarkdownIt(
 ): markdownit {
   const {
     workspace,
-    graph,
     parser,
     linkResolver,
     directoryMode,
     getCurrentResource,
-    isTrusted = () => false,
-    toHref = (uri: URI) => uri.path,
     isVirtualWorkspace,
     getEmbedNoteType,
     footnotes = true,
     innerMdOptions = { html: true },
     renderContext = createRenderContext(),
-    onDidRender,
-    extensions,
   } = options;
 
   const md = target ?? MarkdownIt(innerMdOptions);
@@ -142,22 +110,5 @@ export function createFoamMarkdownIt(
   });
   r = markdownItRemoveLinkReferences(r, workspace);
   r = markdownItBlockAnchorIds(r);
-  r = markdownItFoamQuery(r, workspace, graph, {
-    isTrusted,
-    toHref,
-    getCurrentResource,
-    createInnerMd,
-    parser,
-    renderContext,
-    onDidRender,
-  });
-  // Run host extensions LAST so they can override or wrap behaviour from the
-  // base Foam plugins. Default inner instances pick these up via the
-  // recursive call in `createInnerMd` (the spread carries `extensions` along)
-  // — important for the report renderer's image inliner, id-scoping, and link
-  // rewriting, which must apply inside embedded notes too.
-  if (extensions) {
-    for (const ext of extensions) ext(r);
-  }
   return r;
 }

@@ -1,12 +1,12 @@
 import { bench, describe } from 'vitest';
-import { createMarkdownParser, FoamGraph, Resource, URI } from '@foam/core';
+import { createMarkdownParser, Resource } from '@foam/core';
 import { createTestWorkspace, createTestNote } from '@foam/core/test';
 import { createFoamMarkdownIt } from './foam-markdown-it';
 
 /**
  * Scaling benchmark for the FULL preview render pipeline — every Foam markdown-it
  * plugin composed by `createFoamMarkdownIt` (pipe-escape, footnotes, embed,
- * tags, navigation, reference cleanup, block anchors, foam-query).
+ * tags, navigation, reference cleanup, block anchors).
  *
  * It measures two independent axes, because different plugins scale on different
  * things (see #1689):
@@ -32,14 +32,11 @@ function buildPipeline(notes: Resource[], current: Resource) {
   for (const n of notes) {
     workspace.set(n);
   }
-  const graph = FoamGraph.fromWorkspace(workspace);
   return createFoamMarkdownIt({
     workspace,
-    graph,
     parser,
     linkResolver,
     getCurrentResource: () => current,
-    toHref: (uri: URI) => uri.path,
   });
 }
 

@@ -57,3 +57,13 @@ export function withFoldedForm(text: string): string {
   const folded = foldForMatching(text);
   return folded === text.toLowerCase() ? text : `${text} ${folded}`;
 }
+
+/** Escapes the five HTML special characters, for text and attribute values. */
+export function escapeHtml(text: string): string {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}

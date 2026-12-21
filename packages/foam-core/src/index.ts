@@ -123,61 +123,9 @@ export type {
 export { prepareDailyNote } from './templates/daily-note-creation';
 export type { DailyNoteCreation } from './templates/daily-note-creation';
 
-// Query
-export type {
-  QueryFilter,
-  QueryDescriptor,
-  ResourceView,
-  SourceReader,
-  SelectInput,
-  SelectEntry,
-} from './query/index';
-export {
-  parseFilter,
-  QueryResult,
-  executeQuery,
-  ALL_QUERY_FIELDS,
-  requiresSource,
-  beautifyFieldLabel,
-  normalizeSelectEntry,
-  tryBuildUserRegex,
-} from './query/index';
-export { renderDqlQuery } from './query/dql';
-export type { RenderDqlQueryOptions } from './query/dql';
-export type { Query, ParseQueryResult } from './query/saved';
-export {
-  parseQuery,
-  serializeQuery,
-  idFromQueryFilename,
-  filenameFromQueryId,
-  humanizeQueryId,
-  sanitizeQueryId,
-} from './query/saved';
-export type { LoadedQuery, QueryDataStoreOps } from './query/saved-store';
-export {
-  QueryStore,
-  QUERIES_DIR,
-  QUERIES_GLOB,
-  createQueryDataStore,
-} from './query/saved-store';
-export {
-  escapeHtml,
-  noteLink,
-  renderList,
-  renderTable,
-  renderCount,
-  renderResults,
-} from './query/html';
-export type {
-  FoamQueryRenderEvent,
-  MarkdownRenderer,
-  MarkdownRenderOptions,
-  QueryRender,
-  QueryResultShape,
-  ToHref,
-} from './query/html';
-export type { RenderContext } from './query/render-context';
-export { createRenderContext } from './query/render-context';
+// Rendering
+export type { RenderContext } from './services/render-context';
+export { createRenderContext } from './services/render-context';
 
 // Config
 export type { IFoamConfig, LegacyDailyNoteSettings } from './config';
@@ -194,7 +142,12 @@ export type { ILogger, LogLevel, LogLevelThreshold } from './utils/log';
 export { toSlug } from './utils/slug';
 export { convertDateformatToDayjs } from './utils/date-format';
 export { calendarDate, parseIsoDate, formatIsoDate } from './utils/date';
-export { isSubsequence, foldForMatching, withFoldedForm } from './utils/string';
+export {
+  isSubsequence,
+  foldForMatching,
+  withFoldedForm,
+  escapeHtml,
+} from './utils/string';
 export { extractHashtags, extractTagsFromProp, HASHTAG_REGEX } from './utils/hashtags';
 export {
   getExcerpt,

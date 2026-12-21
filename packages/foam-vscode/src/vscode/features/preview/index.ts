@@ -1,8 +1,8 @@
 /*global markdownit:readonly*/
 
 import * as vscode from 'vscode';
-import { Config, Foam, URI, createRenderContext } from '@foam/core';
-import { fromVsCodeUri, toVsCodeUri } from '../../utils/vsc-utils';
+import { Config, Foam, createRenderContext } from '@foam/core';
+import { fromVsCodeUri } from '../../utils/vsc-utils';
 import { createFoamMarkdownIt } from './foam-markdown-it';
 import { createVsCodeLinkResolver } from './link-resolvers';
 import { getFoamVsCodeConfig } from '../../config';
@@ -17,7 +17,7 @@ export default async function activate(
   const foam = await foamPromise;
 
   // Refresh the markdown preview whenever the workspace changes so that
-  // foam-query embed blocks show up-to-date results in real time.
+  // embedded pages show their current content.
   context.subscriptions.push(
     foam.workspace.onDidAdd(() =>
       vscode.commands.executeCommand('markdown.preview.refresh')
@@ -33,16 +33,14 @@ export default async function activate(
   return {
     extendMarkdownIt: (md: markdownit) => {
       const ws = foam.workspace;
-      const graph = foam.graph;
       const parser = foam.services.parser;
 
-      // One render context per `extendMarkdownIt` call — shared between the
-      // embed and query plugins so embed↔query cycles get caught.
+      // One render context per `extendMarkdownIt` call, so embeds that embed
+      // each other are caught.
       const renderContext = createRenderContext();
 
-      // For `$current` in foam-query and for self-fragment embeds. The
-      // context's top wins so a foam-query inside note B's body sees B,
-      // not the active editor's note.
+      // For self-fragment embeds. The context's top wins so an embed inside
+      // note B's body sees B, not the active editor's note.
       const getCurrentResource = () => {
         const stack = renderContext.current();
         if (stack.length > 0) {
@@ -55,22 +53,11 @@ export default async function activate(
       return createFoamMarkdownIt(
         {
           workspace: ws,
-          graph,
           parser,
           linkResolver: createVsCodeLinkResolver(),
           // Read once, like the markdown provider's copy in extension.ts.
           directoryMode: Config.getLinksDirectoryMode(),
           getCurrentResource,
-          isTrusted: () => vscode.workspace.isTrusted,
-          // Build the full href shape the preview webview expects:
-          // a leading-slash workspace-relative path, percent-encoded.
-          // The URI's fragment is dropped here because foam-query result
-          // titles always link to the note as a whole — they don't carry a
-          // section target. If that changes, append `#${uri.fragment}`.
-          toHref: (uri: URI) =>
-            encodeURI(
-              `/${vscode.workspace.asRelativePath(toVsCodeUri(uri), false)}`
-            ),
           isVirtualWorkspace: () => isVirtualWorkspace(),
           getEmbedNoteType: () =>
             getFoamVsCodeConfig<string>(CONFIG_EMBED_NOTE_TYPE),

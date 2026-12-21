@@ -23,27 +23,6 @@ describe('open-resource command', () => {
     await closeEditors();
   });
 
-  it('URI param has precedence over filter', async () => {
-    const noteA = await createFile('Note A for open command');
-    await waitForNoteInFoamWorkspace(noteA.uri);
-
-    const command: CommandDescriptor<OpenResourceArgs> = {
-      name: OPEN_COMMAND.command,
-      params: {
-        uri: noteA.uri,
-        filter: { title: 'note 1' },
-      },
-    };
-    await commands.executeCommand(command.name, command.params);
-
-    await waitForExpect(() => {
-      expect(window.activeTextEditor).toBeTruthy();
-      expect(window.activeTextEditor.document.uri.path).toEqual(noteA.uri.path);
-    });
-
-    await deleteFile(noteA.uri);
-  });
-
   it('URI param accept URI object, or path', async () => {
     const noteA = await createFile('Note A for open command');
     await waitForNoteInFoamWorkspace(noteA.uri);
@@ -76,22 +55,6 @@ describe('open-resource command', () => {
     await deleteFile(noteA.uri);
   });
 
-  it('User is notified if no resource is found with filter', async () => {
-    const spy = vi.spyOn(window, 'showInformationMessage');
-
-    const command: CommandDescriptor<OpenResourceArgs> = {
-      name: OPEN_COMMAND.command,
-      params: {
-        filter: { title: 'note 1 with no existing title' },
-      },
-    };
-    await commands.executeCommand(command.name, command.params);
-
-    await waitForExpect(() => {
-      expect(spy).toHaveBeenCalled();
-    });
-  });
-
   it('User is notified if no resource is found with URI', async () => {
     const spy = vi.spyOn(window, 'showInformationMessage');
 
@@ -106,32 +69,6 @@ describe('open-resource command', () => {
     await waitForExpect(() => {
       expect(spy).toHaveBeenCalled();
     });
-  });
-
-  it('filter with multiple results will show a quick pick', async () => {
-    const noteA = await createFile('Note A for filter test');
-    const noteB = await createFile('Note B for filter test');
-    await waitForNoteInFoamWorkspace(noteA.uri);
-    await waitForNoteInFoamWorkspace(noteB.uri);
-
-    const spy = vi
-      .spyOn(window, 'showQuickPick')
-      .mockImplementationOnce(vi.fn(() => Promise.resolve(undefined)));
-
-    const command: CommandDescriptor<OpenResourceArgs> = {
-      name: OPEN_COMMAND.command,
-      params: {
-        filter: { title: '.*' },
-      },
-    };
-    await commands.executeCommand(command.name, command.params);
-
-    await waitForExpect(() => {
-      expect(spy).toHaveBeenCalled();
-    });
-
-    await deleteFile(noteA.uri);
-    await deleteFile(noteB.uri);
   });
 
   it('opens the note in the editor associated with Markdown (#1742)', async () => {

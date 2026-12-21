@@ -123,9 +123,8 @@ export const markdownItWikilinkEmbed = (
           `;
         };
 
-        // The URI on the stack may have been pushed by another embed or by
-        // a foam-query rendering this note's body — either way, recursing
-        // would loop.
+        // The URI on the stack was pushed by an outer embed; recursing would
+        // loop.
         if (!isSelfRefFragment && renderContext.has(includedNote.uri)) {
           return cycleWarning();
         }

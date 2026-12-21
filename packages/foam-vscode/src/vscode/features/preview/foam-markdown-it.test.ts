@@ -1,4 +1,4 @@
-import { createMarkdownParser, FoamGraph } from '@foam/core';
+import { createMarkdownParser } from '@foam/core';
 import { createTestWorkspace } from '@foam/core/test';
 import { createFoamMarkdownIt } from './foam-markdown-it';
 
@@ -9,7 +9,6 @@ describe('createFoamMarkdownIt', () => {
     const workspace = createTestWorkspace();
     return createFoamMarkdownIt({
       workspace,
-      graph: FoamGraph.fromWorkspace(workspace),
       parser: createMarkdownParser([]),
       linkResolver: () => ({}),
       getCurrentResource: () => null,
@@ -51,7 +50,6 @@ describe('heading text seen by the VS Code outline', () => {
     const workspace = createTestWorkspace();
     const md = createFoamMarkdownIt({
       workspace,
-      graph: FoamGraph.fromWorkspace(workspace),
       parser: createMarkdownParser([]),
       linkResolver: () => ({}),
       getCurrentResource: () => null,

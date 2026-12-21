@@ -462,8 +462,8 @@ content-card![[note-e#Section 2]]`);
   });
 
   it('refuses to recurse into an embed of a URI already on the shared render context', async () => {
-    // Simulates the case where another plugin (e.g. foam-query rendering a
-    // `body` cell for note A) has already pushed A onto the context. The
+    // Simulates the case where an outer render has already pushed A onto the
+    // context. The
     // embed plugin must see that A is being rendered, emit a cycle warning,
     // and not recursively render A's body again. Without this, an A→body
     // containing ![[A]] would overflow the stack.

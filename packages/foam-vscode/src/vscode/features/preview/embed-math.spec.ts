@@ -71,11 +71,4 @@ describe('Math in embedded notes', () => {
     expect(html).not.toContain('$x+1$');
   });
 
-  it('renders math in foam-query body cells', async () => {
-    const html = await renderPreview(
-      '```foam-query\nfilter: "#embed-math"\nselect: [body]\n```'
-    );
-    expect(html).toContain('class="katex"');
-    expect(html).not.toContain('$x+1$');
-  });
 });

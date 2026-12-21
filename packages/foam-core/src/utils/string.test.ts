@@ -1,4 +1,9 @@
-import { foldForMatching, isSubsequence, withFoldedForm } from './string';
+import {
+  escapeHtml,
+  foldForMatching,
+  isSubsequence,
+  withFoldedForm,
+} from './string';
 
 describe('isSubsequence', () => {
   it('returns true when every query char appears in order', () => {
@@ -77,5 +82,11 @@ describe('withFoldedForm', () => {
   it('returns text without accents as it is, whatever its case', () => {
     expect(withFoldedForm('Plain Note')).toBe('Plain Note');
     expect(withFoldedForm('東京')).toBe('東京');
+  });
+});
+
+describe('escapeHtml', () => {
+  it('escapes the five HTML special characters so output is safe inside both double- and single-quoted attributes', () => {
+    expect(escapeHtml(`& < > " '`)).toBe('&amp; &lt; &gt; &quot; &#39;');
   });
 });
