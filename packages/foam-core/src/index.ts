@@ -325,8 +325,8 @@ export type { FoamErrorCode } from './common/errors';
 
 // Commands (high-level workspace operations)
 export { uriToWorkspacePath, getRootUriFor } from './commands/workspace';
-export { listTags, getOrphans } from './commands/list';
-export type { NoteItem, TagItem, OrphansOptions } from './commands/list';
+export { listTags } from './commands/list';
+export type { NoteItem, TagItem } from './commands/list';
 export { traverseGraph } from './commands/links';
 export type {
   TraversalDirection,

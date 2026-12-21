@@ -76,18 +76,6 @@
           "contextualTitle": "Foam"
         },
         {
-          "id": "foam-vscode.notes-explorer",
-          "name": "Notes",
-          "icon": "$(notebook)",
-          "contextualTitle": "Foam"
-        },
-        {
-          "id": "foam-vscode.orphans",
-          "name": "Orphans",
-          "icon": "$(debug-gripper)",
-          "contextualTitle": "Foam"
-        },
-        {
           "id": "foam-vscode.placeholders",
           "name": "Placeholders",
           "icon": "$(debug-disconnect)",
@@ -146,10 +134,6 @@
       {
         "view": "foam-vscode.connections",
         "contents": "Nothing found for the selected resource and the current filter."
-      },
-      {
-        "view": "foam-vscode.orphans",
-        "contents": "No orphans found. Notes that have no backlinks nor links will show up here."
       },
       {
         "view": "foam-vscode.placeholders",
@@ -247,16 +231,6 @@
           "group": "navigation@2"
         },
         {
-          "command": "foam-vscode.views.orphans.group-by:folder",
-          "when": "view == foam-vscode.orphans && foam-vscode.views.orphans.group-by == 'off'",
-          "group": "navigation@1"
-        },
-        {
-          "command": "foam-vscode.views.orphans.group-by:off",
-          "when": "view == foam-vscode.orphans && foam-vscode.views.orphans.group-by == 'folder'",
-          "group": "navigation@1"
-        },
-        {
           "command": "foam-vscode.views.tags-explorer.show:for-current-file",
           "when": "view == foam-vscode.tags-explorer && foam-vscode.views.tags-explorer.show == 'all'",
           "group": "navigation@1"
@@ -305,41 +279,6 @@
           "command": "foam-vscode.views.placeholders.expand-all",
           "when": "view == foam-vscode.placeholders",
           "group": "navigation@3"
-        },
-        {
-          "command": "foam-vscode.views.notes-explorer.connections:toggle",
-          "when": "view == foam-vscode.notes-explorer",
-          "group": "navigation@1"
-        },
-        {
-          "command": "foam-vscode.views.notes-explorer.include:notes-only",
-          "when": "view == foam-vscode.notes-explorer && foam-vscode.views.notes-explorer.include == 'all'",
-          "group": "navigation@2"
-        },
-        {
-          "command": "foam-vscode.views.notes-explorer.include:all",
-          "when": "view == foam-vscode.notes-explorer && foam-vscode.views.notes-explorer.include == 'notes-only'",
-          "group": "navigation@2"
-        },
-        {
-          "command": "foam-vscode.views.notes-explorer.view:toggle",
-          "when": "view == foam-vscode.notes-explorer",
-          "group": "navigation@3"
-        },
-        {
-          "command": "foam-vscode.views.notes-explorer.set-filter",
-          "when": "view == foam-vscode.notes-explorer",
-          "group": "navigation@4"
-        },
-        {
-          "command": "foam-vscode.views.notes-explorer.clear-filter",
-          "when": "view == foam-vscode.notes-explorer && foam-vscode.views.notes-explorer.filter-active",
-          "group": "navigation@5"
-        },
-        {
-          "command": "foam-vscode.views.notes-explorer.collapse-all",
-          "when": "view == foam-vscode.notes-explorer && foam-vscode.views.notes-explorer.view-mode != 'flat'",
-          "group": "navigation@6"
         },
         {
           "command": "foam-vscode.views.smart-folders.create",
@@ -418,22 +357,6 @@
         },
         {
           "command": "foam-vscode.views.connections.include:all",
-          "when": "false"
-        },
-        {
-          "command": "foam-vscode.views.notes-explorer.include:notes-only",
-          "when": "false"
-        },
-        {
-          "command": "foam-vscode.views.notes-explorer.include:all",
-          "when": "false"
-        },
-        {
-          "command": "foam-vscode.views.orphans.group-by:folder",
-          "when": "false"
-        },
-        {
-          "command": "foam-vscode.views.orphans.group-by:off",
           "when": "false"
         },
         {
@@ -694,11 +617,6 @@
         "title": "Foam: Build Embeddings Index"
       },
       {
-        "command": "foam-vscode.views.orphans.group-by:folder",
-        "title": "Group By Folder",
-        "icon": "$(list-tree)"
-      },
-      {
         "command": "foam-vscode.views.connections.show:backlinks",
         "title": "Show Backlinks",
         "icon": "$(arrow-left)"
@@ -722,11 +640,6 @@
         "command": "foam-vscode.views.connections.include:all",
         "title": "Show all files",
         "icon": "$(file-media)"
-      },
-      {
-        "command": "foam-vscode.views.orphans.group-by:off",
-        "title": "Flat list",
-        "icon": "$(list-flat)"
       },
       {
         "command": "foam-vscode.views.tags-explorer.show:for-current-file",
@@ -782,41 +695,6 @@
         "command": "foam-vscode.views.placeholders.expand-all",
         "title": "Expand all",
         "icon": "$(expand-all)"
-      },
-      {
-        "command": "foam-vscode.views.notes-explorer.include:notes-only",
-        "title": "Show notes only",
-        "icon": "$(markdown)"
-      },
-      {
-        "command": "foam-vscode.views.notes-explorer.include:all",
-        "title": "Show all files",
-        "icon": "$(file-media)"
-      },
-      {
-        "command": "foam-vscode.views.notes-explorer.collapse-all",
-        "title": "Collapse all",
-        "icon": "$(collapse-all)"
-      },
-      {
-        "command": "foam-vscode.views.notes-explorer.set-filter",
-        "title": "Filter Notes",
-        "icon": "$(filter)"
-      },
-      {
-        "command": "foam-vscode.views.notes-explorer.clear-filter",
-        "title": "Clear Filter",
-        "icon": "$(filter-filled)"
-      },
-      {
-        "command": "foam-vscode.views.notes-explorer.connections:toggle",
-        "title": "Toggle Connections",
-        "icon": "$(arrow-swap)"
-      },
-      {
-        "command": "foam-vscode.views.notes-explorer.view:toggle",
-        "title": "Toggle: Hierarchy / Flat List",
-        "icon": "$(list-tree)"
       },
       {
         "command": "foam-vscode.completion-move-cursor",
@@ -1222,13 +1100,6 @@
             "string",
             "null"
           ]
-        },
-        "foam.orphans.exclude": {
-          "type": [
-            "array"
-          ],
-          "default": [],
-          "markdownDescription": "Specifies the list of glob patterns that will be excluded from the orphans report. To ignore the all the content of a given folder, use `**<folderName>/**/*`"
         },
         "foam.placeholders.exclude": {
           "type": [

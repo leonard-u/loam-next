@@ -3,8 +3,6 @@ import { Foam } from '@foam/core';
 import { FoamFeatureResult } from '../../../types';
 import { getTemplates } from '../../services/template-service';
 import createNote from './create-note';
-import notesExplorer from './notes-explorer';
-import orphans from './orphans';
 import placeholders from './placeholders';
 import backlinks from './connections';
 
@@ -13,8 +11,6 @@ export default async function activate(
   foamPromise: Promise<Foam>
 ): Promise<FoamFeatureResult> {
   await createNote(context, foamPromise);
-  await notesExplorer(context, foamPromise);
-  await orphans(context, foamPromise);
   await placeholders(context, foamPromise);
   await backlinks(context, foamPromise);
 
