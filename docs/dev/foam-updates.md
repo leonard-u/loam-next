@@ -12,5 +12,21 @@ Loam Next started from Foam `vscode@0.51.0` and has moved on, so Foam releases a
    git show <commit>
    ```
 
-3. Bring each fix over with a failing test first, like any other bug fix. Where the files still match Foam's, `git show <commit> | git apply --3way` can do the first pass.
+3. Bring each fix over with a failing test first, like any other bug fix. Where the files still match Foam's, a patch can do the first pass; rename Foam's names in it first (see below):
+
+   ```
+   git show <commit> > fix.patch
+   node scripts/apply-name-map.mjs --patch fix.patch
+   git apply --3way fix.patch
+   ```
+
 4. Set `FOAM_VERSION` to the release you went through and close the issue.
+
+## Foam's names
+
+Foam's commands, settings, views, context keys and stored state are called `lovs.*` here. [`scripts/foam-name-map.json`](../../scripts/foam-name-map.json) lists each old name with its new one, and `scripts/apply-name-map.mjs` applies the list:
+
+- `node scripts/apply-name-map.mjs` rewrites the tracked source of `packages/foam-core` and `packages/foam-vscode` (not graph-view, test data, changelogs or docs). This made the renaming commit; running it again changes nothing.
+- `node scripts/apply-name-map.mjs --patch <file>` rewrites a patch from Foam, as in step 3.
+
+Most rows match a whole name only, so `foam.files` does not touch `foam.files.exclude`; rows of kind `snippet` match plain text, for names built at runtime. When Lovs gains or loses a name that came from Foam, add or keep its row by hand.

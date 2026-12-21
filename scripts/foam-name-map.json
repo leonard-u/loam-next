@@ -1,0 +1,612 @@
+[
+  {
+    "kind": "command",
+    "old": "foam-vscode.create-note",
+    "new": "lovs.create-note"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.set-log-level",
+    "new": "lovs.set-log-level"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.show-graph",
+    "new": "lovs.show-graph"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.open-daily-note",
+    "new": "lovs.open-daily-note"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.open-daily-note-for-date",
+    "new": "lovs.open-daily-note-for-date"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.open-random-note",
+    "new": "lovs.open-random-note"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.open-resource",
+    "new": "lovs.open-resource"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.search-tag",
+    "new": "lovs.search-tag"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.rename-tag",
+    "new": "lovs.rename-tag"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.connections.show:backlinks",
+    "new": "lovs.views.connections.show:backlinks"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.connections.show:forward-links",
+    "new": "lovs.views.connections.show:forward-links"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.connections.show:all-links",
+    "new": "lovs.views.connections.show:all-links"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.connections.include:notes-only",
+    "new": "lovs.views.connections.include:notes-only"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.connections.include:all",
+    "new": "lovs.views.connections.include:all"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.tags-explorer.show:for-current-file",
+    "new": "lovs.views.tags-explorer.show:for-current-file"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.tags-explorer.show:all",
+    "new": "lovs.views.tags-explorer.show:all"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.tags-explorer.group-by:folder",
+    "new": "lovs.views.tags-explorer.group-by:folder"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.tags-explorer.group-by:off",
+    "new": "lovs.views.tags-explorer.group-by:off"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.tags-explorer.expand-all",
+    "new": "lovs.views.tags-explorer.expand-all"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.tags-explorer.focus",
+    "new": "lovs.views.tags-explorer.focus"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.placeholders.show:for-current-file",
+    "new": "lovs.views.placeholders.show:for-current-file"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.placeholders.show:all",
+    "new": "lovs.views.placeholders.show:all"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.placeholders.group-by:folder",
+    "new": "lovs.views.placeholders.group-by:folder"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.placeholders.group-by:off",
+    "new": "lovs.views.placeholders.group-by:off"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.views.placeholders.expand-all",
+    "new": "lovs.views.placeholders.expand-all"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.completion-move-cursor",
+    "new": "lovs.completion-move-cursor"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.search",
+    "new": "lovs.search"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.show-tasks",
+    "new": "lovs.show-tasks"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.previous-journal",
+    "new": "lovs.previous-journal"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.next-journal",
+    "new": "lovs.next-journal"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.toggle-collapsed",
+    "new": "lovs.toggle-collapsed"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.cycle-task",
+    "new": "lovs.cycle-task"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.set-task",
+    "new": "lovs.set-task"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.table.insert",
+    "new": "lovs.table.insert"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.table.format",
+    "new": "lovs.table.format"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.table.add-column",
+    "new": "lovs.table.add-column"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.table.next-cell",
+    "new": "lovs.table.next-cell"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.table.previous-cell",
+    "new": "lovs.table.previous-cell"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.insert-timestamp",
+    "new": "lovs.insert-timestamp"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.schedule",
+    "new": "lovs.schedule"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.deadline",
+    "new": "lovs.deadline"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.copy-block-ref",
+    "new": "lovs.copy-block-ref"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.insert-template",
+    "new": "lovs.insert-template"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.agenda.refresh",
+    "new": "lovs.agenda.refresh"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.namespaces.reveal",
+    "new": "lovs.namespaces.reveal"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.pomodoro.toggle",
+    "new": "lovs.pomodoro.toggle"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.pomodoro.stop",
+    "new": "lovs.pomodoro.stop"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.open-page",
+    "new": "lovs.open-page"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.rename-page",
+    "new": "lovs.rename-page"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.toggle-live-preview",
+    "new": "lovs.toggle-live-preview"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.pages.sort",
+    "new": "lovs.pages.sort"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.pages.toggle-orphans",
+    "new": "lovs.pages.toggle-orphans"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.pages.toggle-journals",
+    "new": "lovs.pages.toggle-journals"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.outliner.indent",
+    "new": "lovs.outliner.indent"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.outliner.outdent",
+    "new": "lovs.outliner.outdent"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.outliner.move-up",
+    "new": "lovs.outliner.move-up"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.outliner.move-down",
+    "new": "lovs.outliner.move-down"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.outliner.enter",
+    "new": "lovs.outliner.enter"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.outliner.soft-break",
+    "new": "lovs.outliner.soft-break"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.outliner.backspace",
+    "new": "lovs.outliner.backspace"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.open-dated-note",
+    "new": "lovs.open-dated-note"
+  },
+  {
+    "kind": "command",
+    "old": "foam-vscode.show-whats-new",
+    "new": "lovs.show-whats-new"
+  },
+  {
+    "kind": "command",
+    "old": "logseq.block-refs.add-id",
+    "new": "lovs.block-refs.add-id"
+  },
+  {
+    "kind": "command",
+    "old": "foam:compute-identifier",
+    "new": "lovs:compute-identifier"
+  },
+  {
+    "kind": "command",
+    "old": "foam:replace-text",
+    "new": "lovs:replace-text"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.files.exclude",
+    "new": "lovs.files.exclude"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.files.include",
+    "new": "lovs.files.include"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.files.attachmentExtensions",
+    "new": "lovs.files.attachmentExtensions"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.logging.level",
+    "new": "lovs.logging.level"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.links.sync.enable",
+    "new": "lovs.links.sync.enable"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.links.hover.enable",
+    "new": "lovs.links.hover.enable"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.footnotes.enable",
+    "new": "lovs.footnotes.enable"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.placeholders.exclude",
+    "new": "lovs.placeholders.exclude"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.dateSnippets.afterCompletion",
+    "new": "lovs.dateSnippets.afterCompletion"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.graph.style",
+    "new": "lovs.graph.style"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.graph.views",
+    "new": "lovs.graph.views"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.graph.onStartup",
+    "new": "lovs.graph.onStartup"
+  },
+  {
+    "kind": "setting",
+    "old": "foam.graph.navigateToPreview",
+    "new": "lovs.graph.navigateToPreview"
+  },
+  {
+    "kind": "setting",
+    "old": "logseq.timestamp.format",
+    "new": "lovs.timestamp.format"
+  },
+  {
+    "kind": "setting",
+    "old": "logseq.pomodoro.workMinutes",
+    "new": "lovs.pomodoro.workMinutes"
+  },
+  {
+    "kind": "setting",
+    "old": "logseq.pomodoro.breakMinutes",
+    "new": "lovs.pomodoro.breakMinutes"
+  },
+  {
+    "kind": "setting",
+    "old": "logseq.outliner",
+    "new": "lovs.outliner"
+  },
+  {
+    "kind": "setting",
+    "old": "logseq.livePreview",
+    "new": "lovs.livePreview"
+  },
+  {
+    "kind": "view",
+    "old": "foam-vscode.connections",
+    "new": "lovs.connections"
+  },
+  {
+    "kind": "view",
+    "old": "foam-vscode.tags-explorer",
+    "new": "lovs.tags"
+  },
+  {
+    "kind": "view",
+    "old": "foam-vscode.placeholders",
+    "new": "lovs.placeholders"
+  },
+  {
+    "kind": "view",
+    "old": "logseq.calendar",
+    "new": "lovs.calendar"
+  },
+  {
+    "kind": "view",
+    "old": "logseq.agenda",
+    "new": "lovs.agenda"
+  },
+  {
+    "kind": "view",
+    "old": "logseq.references",
+    "new": "lovs.references"
+  },
+  {
+    "kind": "view",
+    "old": "logseq.namespaces",
+    "new": "lovs.namespaces"
+  },
+  {
+    "kind": "view",
+    "old": "logseq.pages",
+    "new": "lovs.pages"
+  },
+  {
+    "kind": "color",
+    "old": "foam.placeholder",
+    "new": "lovs.placeholder"
+  },
+  {
+    "kind": "context",
+    "old": "foam-vscode.views.connections.show",
+    "new": "lovs.views.connections.show"
+  },
+  {
+    "kind": "context",
+    "old": "foam-vscode.views.connections.include",
+    "new": "lovs.views.connections.include"
+  },
+  {
+    "kind": "context",
+    "old": "foam-vscode.views.tags-explorer.show",
+    "new": "lovs.views.tags-explorer.show"
+  },
+  {
+    "kind": "context",
+    "old": "foam-vscode.views.tags-explorer.group-by",
+    "new": "lovs.views.tags-explorer.group-by"
+  },
+  {
+    "kind": "context",
+    "old": "foam-vscode.views.placeholders.show",
+    "new": "lovs.views.placeholders.show"
+  },
+  {
+    "kind": "context",
+    "old": "foam-vscode.views.placeholders.group-by",
+    "new": "lovs.views.placeholders.group-by"
+  },
+  {
+    "kind": "context",
+    "old": "logseq.active",
+    "new": "lovs.active"
+  },
+  {
+    "kind": "context",
+    "old": "logseq.inTable",
+    "new": "lovs.inTable"
+  },
+  {
+    "kind": "context",
+    "old": "foam.resource",
+    "new": "lovs.resource"
+  },
+  {
+    "kind": "state",
+    "old": "foam.whatsNew.lastSeen",
+    "new": "lovs.whatsNew.lastSeen"
+  },
+  {
+    "kind": "state",
+    "old": "foam.graph.viewState",
+    "new": "lovs.graph.viewState"
+  },
+  {
+    "kind": "state",
+    "old": "foam.links.sync.markdownLinkNotificationShown",
+    "new": "lovs.links.sync.markdownLinkNotificationShown"
+  },
+  {
+    "kind": "state",
+    "old": "logseq.recentPages",
+    "new": "lovs.recentPages"
+  },
+  {
+    "kind": "state",
+    "old": "foam-cache-version",
+    "new": "lovs-cache-version"
+  },
+  {
+    "kind": "snippet",
+    "old": "GRAPH_VIEW_TYPE = 'foam-graph'",
+    "new": "GRAPH_VIEW_TYPE = 'lovs-graph'"
+  },
+  {
+    "kind": "snippet",
+    "old": "onWebviewPanel:foam-graph",
+    "new": "onWebviewPanel:lovs-graph"
+  },
+  {
+    "kind": "snippet",
+    "old": "viewType: 'foam-graph'",
+    "new": "viewType: 'lovs-graph'"
+  },
+  {
+    "kind": "snippet",
+    "old": "webview('foam-graph')",
+    "new": "webview('lovs-graph')"
+  },
+  {
+    "kind": "snippet",
+    "old": "`foam-vscode.views.${",
+    "new": "`lovs.views.${"
+  },
+  {
+    "kind": "snippet",
+    "old": "`logseq.${",
+    "new": "`lovs.${"
+  },
+  {
+    "kind": "snippet",
+    "old": "`foam.${",
+    "new": "`lovs.${"
+  },
+  {
+    "kind": "snippet",
+    "old": "'foam.' +",
+    "new": "'lovs.' +"
+  },
+  {
+    "kind": "snippet",
+    "old": "config.foam.",
+    "new": "config.lovs."
+  },
+  {
+    "kind": "snippet",
+    "old": "config.logseq.",
+    "new": "config.lovs."
+  },
+  {
+    "kind": "snippet",
+    "old": "getConfiguration('foam')",
+    "new": "getConfiguration('lovs')"
+  },
+  {
+    "kind": "snippet",
+    "old": "getConfiguration('foam.graph')",
+    "new": "getConfiguration('lovs.graph')"
+  },
+  {
+    "kind": "snippet",
+    "old": "getConfiguration('foam.placeholders')",
+    "new": "getConfiguration('lovs.placeholders')"
+  },
+  {
+    "kind": "snippet",
+    "old": "getConfiguration('foam.logging')",
+    "new": "getConfiguration('lovs.logging')"
+  },
+  {
+    "kind": "snippet",
+    "old": "getConfiguration('logseq')",
+    "new": "getConfiguration('lovs')"
+  },
+  {
+    "kind": "snippet",
+    "old": "getConfiguration('logseq.pomodoro')",
+    "new": "getConfiguration('lovs.pomodoro')"
+  }
+]
