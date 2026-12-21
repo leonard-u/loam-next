@@ -181,9 +181,10 @@ extension has users. Before the first release, it breaks nobody.
 ## Open Questions
 
 - **Is "Lovs" free on the VS Code Marketplace?** It was not found on Open VSX,
-  npm or GitHub (2026-12-20); the Marketplace search was not checked. Leonard
-  searches it before creating the publisher. Extension IDs include the
-  publisher, so another "Lovs" would only confuse, not block.
+  npm or GitHub (2026-12-20); the Marketplace was not searched. The
+  Marketplace requires display names to be unique, so a taken "Lovs" would
+  block publishing. Leonard searches the Marketplace before phase 2 starts;
+  phase 2 waits for the answer, because it writes the name everywhere.
 
 ## Dependencies
 
@@ -264,8 +265,10 @@ entry (G11).
 
 Four phases, in this order; removing first leaves less to rename (Alternative
 O). Each phase is a branch `restructure/phase-<n>` cut from `origin/main`.
-Each numbered item of the Detailed Implementation Plan is one commit (in
-phase 1, item 3 to 11 each remove one feature), built and tested locally
+Each numbered item of the Detailed Implementation Plan is one commit that
+builds and passes on its own (in phase 1, items 3 to 11 each remove one
+feature; in phase 3, items 24 and 25 are one commit, because moved folders
+do not build until imports follow), built and tested locally
 (`yarn build`, unit tests, lint), then pushed to the branch with Leonard's
 go-ahead so CI, the real-VS-Code tests and the UI tests run on it (item 2
 makes the workflows run on these branches). When a phase is green, it lands on
@@ -276,8 +279,9 @@ makes the workflows run on these branches). When a phase is green, it lands on
 
 1.  **Safety net first.** The UI tests of features that stay (graph,
     Connections, link completion) open folders that are not Logseq graphs.
-    Since Loam Next only starts in a graph, they would fail; CI does not run
-    them today (only the screenshot UI test runs). They
+    Outside a graph, Loam Next runs Foam's side, not the Logseq one these
+    tests will check after phase 1; and CI does not run them today (only the
+    screenshot UI test runs). They
     move onto the demo graph in `test-data/demo-graph` and into CI before
     anything is removed, so a removal that breaks a kept feature shows up.
 2.  **Remove features**, one commit each: the feature folder, its registration
@@ -314,12 +318,12 @@ makes the workflows run on these branches). When a phase is green, it lands on
   `lovs.<x>`; every setting `foam.<x>` or `logseq.<x>` becomes `lovs.<x>`;
   view IDs, the sidebar container (`logseq` becomes `lovs`, titled "Lovs"),
   context keys (`logseq.active` becomes `lovs.active`) and stored state keys
-  follow the same rule. A handful of names are exceptions to the rule (item
-  17). Every command gets the palette category "Lovs", and every view, menu
-  entry and keybinding the condition `lovs.active`. The rule and its
-  exceptions live in one data file, `scripts/foam-name-map.json`, which a
-  script (`scripts/apply-name-map.mjs`) applies to the repository, and later
-  to a Foam patch; the file stays for porting Foam fixes.
+  follow the same rule, with three exceptions (item 17). Every command gets
+  the palette category "Lovs" and a palette entry, and every view, keybinding
+  and menu entry that can show outside a Lovs view gets the condition
+  `lovs.active`. The full old → new list is committed as data,
+  `scripts/foam-name-map.json`; a script (`scripts/apply-name-map.mjs`)
+  applies it to the repository in one commit, and later to a Foam patch.
 - **Code that reads settings** (`getFoamVsCodeConfig` and the Logseq layer's
   own reads) reads the `lovs` section.
 - **Start-up guard becomes a notice:** today's hard stop when Foam is installed
@@ -550,9 +554,9 @@ the tagline. The others:
   name. Mitigation: they live only as repository secrets, are scoped to
   publishing, are used only in the Release workflow's publish step, and
   expire; Leonard renews them.
-- **The name is taken on the Marketplace** (Open Questions). Mitigation:
-  checked before the publisher is created; renaming then costs one more run
-  of the name script.
+- **The name is taken on the Marketplace** (Open Questions), which would block
+  publishing. Mitigation: checked before phase 2, so a new name costs nothing
+  but this document's edits.
 - **A user has a graph inside a multi-folder workspace** and expects other
   folders to be pages. Mitigation: the user guide says only the graph folder
   is loaded (Alternative M).
@@ -634,7 +638,7 @@ to that day's journal) stay, because they already produce Logseq journal links.
   kept as a workflow artifact.
 - `.github/workflows/ci.yml`: also run on pushes to `restructure/**`.
 
-### Phase 1, step 2: remove features (one commit per bullet)
+### Phase 1, step 2: remove features (one commit per item)
 
 #### 3. Foam templates (Delete / Modify)
 
@@ -793,8 +797,9 @@ to that day's journal) stay, because they already produce Logseq journal links.
   as today in a graph.
 - `create-note.ts`: _Create New Note_ without a source link asks for a page
   name and creates the page the Logseq way (`graph.uriForNewPage`), instead
-  of Foam's template and new-note path. This and the journal-on-start default
-  (item 15) are the two behaviour changes in phase 1; tests cover both.
+  of Foam's template and new-note path. A test covers it. (G4 lists every
+  deliberate change; phase 1 makes this one, the journal default of item 15,
+  the folder handling of item 13 and the freed `ctrl+alt+p` of item 8.)
 - Foam-only helpers left without callers (Foam daily-note naming, template
   lookup in `vscode/src/vscode/services/note-factory.ts`, the template engine
   in `core/src/templates/`) go in step 6 if nothing else uses them.
@@ -853,46 +858,63 @@ to that day's journal) stay, because they already produce Logseq journal links.
 
 #### 17. `scripts/foam-name-map.json`, `scripts/apply-name-map.mjs` (Create)
 
-- **Type / Scope**: data file and script, kept.
-- **Proposed Changes**: the map holds the rule (prefixes `foam-vscode.`,
-  `foam.`, `logseq.` become `lovs.`) and its exceptions: view container
-  `logseq` → `lovs`, view `foam-vscode.tags-explorer` → `lovs.tags`, webview
-  panel type `foam-graph` → `lovs-graph`. The script expands the rule against
-  the names declared in `vscode/package.json` and the stored state keys listed
-  in the map (today `foam.whatsNew.lastSeen`, `foam.graph.viewState`,
+- **Type / Scope**: data file and script, kept. This commit changes nothing
+  else.
+- **Proposed Changes**: `foam-name-map.json` is the explicit old → new list,
+  written once from the manifest as it is at the start of phase 2 and then
+  kept by hand. Rule: prefixes `foam-vscode.`, `foam.`, `logseq.` become
+  `lovs.`. Exceptions: view container `logseq` → `lovs`, view
+  `foam-vscode.tags-explorer` → `lovs.tags`, webview panel type `foam-graph`
+  → `lovs-graph`. It lists every command, setting, view and context key, the
+  stored state keys (today `foam.whatsNew.lastSeen`, `foam.graph.viewState`,
   `foam.links.sync.markdownLinkNotificationShown`, `logseq.recentPages`,
   `foam-cache-version`; found by searching for `globalState` and
-  `workspaceState`) into an explicit old → new list, refuses to run if two old names map to one new
-  name (none do in 0.4.0: 85 commands, 38 settings, 12 views checked), and
-  replaces only those exact names, never bare prefixes, in source, tests,
-  manifest and, later, a Foam patch. Phase 3 adds folder and package rows.
-  `docs/dev/foam-updates.md` explains how to use it.
+  `workspaceState`), and the literal settings-section reads
+  (`getConfiguration('foam')`, `getConfiguration('foam.graph')` and the
+  like) as exact snippets. Because the list is stored, not derived, it still
+  works on a Foam patch after the rename. `apply-name-map.mjs` replaces only
+  those exact strings, never bare prefixes, in source, tests and manifest, or
+  in a patch file given to it. Collisions are checked by the name test (item
+  20a); none exist in 0.4.0 (85 commands, 38 settings, 12 views checked).
+  Phase 3 adds folder and package rows. `docs/dev/foam-updates.md` explains
+  how to use it.
 
-#### 18. `vscode/package.json` (Modify)
+#### 18. Run the name script (Modify, generated)
 
-- The journal commands `foam-vscode.open-daily-note` and
-  `foam-vscode.open-daily-note-for-date` become `lovs.open-daily-note` and
-  `lovs.open-daily-note-for-date`, titled "Open Today's Journal" and "Open
+- One commit that only holds the output of `apply-name-map.mjs`: every old
+  name in `vscode/package.json`, `vscode/src`, `core/src` and their tests
+  becomes its new name, including `getFoamVsCodeConfig` reading `lovs`, the
+  Logseq layer's settings reads, `executeCommand` calls, `when` clauses
+  (`config.logseq.*` becomes `config.lovs.*`), tree view IDs, the webview
+  panel type and stored state keys. Builds and passes on its own. Being
+  generated, it can be redone by running the script again (rollback).
+
+#### 19. `vscode/package.json` by hand (Modify)
+
+- The journal commands `lovs.open-daily-note` and
+  `lovs.open-daily-note-for-date` are titled "Open Today's Journal" and "Open
   Journal for Date"; their keybindings (`alt+d`, `alt+h`) stay.
 - `name` `lovs`, `displayName` `Lovs`, `description` "Logseq loves VS Code",
-  every ID renamed, `category` "Lovs" on every command, `lovs.active` in the
-  `when` of every view, menu entry and keybinding (today Connections, Tag
-  Explorer, Placeholders, the `rename-tag` editor menu entry, 24 palette
-  entries and the `alt+d`/`alt+h` bindings have none; entries hidden with
-  `when: false` stay without it), a `commandPalette` entry for every command
-  (24 have none today and so show in every folder), `config.logseq.*` in `when` clauses becomes
-  `config.lovs.*`, view container
-  `lovs` titled "Lovs", `activationEvents` `onWebviewPanel:lovs-graph` and
-  `workspaceContains:logseq/config.edn`; `repository`, `bugs`, `homepage`
-  point to `github.com/leonard-u/lovs`; scripts use `lovs-<version>.vsix`.
+  `category` "Lovs" on every command, view container `lovs` titled "Lovs";
+  `repository`, `bugs`, `homepage` point to `github.com/leonard-u/lovs`;
+  scripts use `lovs-<version>.vsix`.
+- A `commandPalette` entry for each of the 24 commands that have none today
+  (they show in every folder): `when: lovs.active`, or `when: false` for
+  commands meant only for menus and code.
+- `lovs.active` in the `when` of every view (Connections, Tag Explorer and
+  Placeholders have no condition today), every keybinding (`alt+d`/`alt+h`
+  have none) and every menu entry that can show outside a Lovs view (the
+  `rename-tag` editor menu entry has none). Entries already limited to a Lovs
+  view (`view == lovs.…`) need nothing more, since that view is itself
+  limited. All 62 existing palette entries already have a condition.
 
-#### 18a. Sidebar icon and search button (Create / Modify)
+#### 19a. Sidebar icon and search button (Create / Modify)
 
 - Create `vscode/assets/icon/lovs-activity.svg`: the sprout-on-soil icon as a
   single-colour 24×24 outline, as VS Code requires for the Activity Bar.
-- `vscode/package.json`: the `lovs` view container uses it; a `view/title`
-  menu entry puts a magnifier button for `lovs.search` at the top of the
-  sidebar.
+- `vscode/package.json`: the `lovs` view container uses it. (VS Code has no
+  title menu for a whole container, so the search button sits on the views,
+  below.)
 - Search keeps `ctrl+alt+k` (Leonard, 2026-12-20); `ctrl+alt+p` is freed by
   item 8 and left unassigned.
 - **One sidebar:** the views `foam-vscode.connections`,
@@ -909,18 +931,6 @@ to that day's journal) stay, because they already produce Logseq journal links.
   `lovs.search`, calendar → `lovs.open-daily-note`, new file →
   `lovs.create-note`, graph → `lovs.show-graph`. The UI test checks they are
   reachable with Calendar collapsed.
-
-#### 19. All source and test files that use an old ID (Modify)
-
-- Every use of an old name in `vscode/src` and `core/src` (command IDs,
-  setting keys, `getConfiguration('foam' | 'logseq' | 'foam.<section>')`,
-  context keys) changes by running the script of item 17. Includes `vscode/src/vscode/config.ts` (`getFoamVsCodeConfig`
-  reads `lovs`), the Logseq layer's own settings reads, `executeCommand`
-  calls, `when` clauses, tree view IDs, webview panel type and stored state
-  keys. Settings sections read with
-  `getConfiguration('foam' | 'logseq' | 'foam.<section>')` are not names the
-  script can replace exactly; they are changed by hand, about a dozen places,
-  and the name test (item 20a) finds any left over.
 
 #### 20. `vscode/src/extension.ts` (Modify)
 
@@ -940,12 +950,13 @@ to that day's journal) stay, because they already produce Logseq journal links.
 - **Proposed Changes**: reads `vscode/package.json` and fails when a command,
   setting, view, view container, context key, webview panel type or stored
   state key (from the name map) is outside `lovs.*`; when a command lacks
-  category "Lovs" or a `commandPalette` entry; when a view, menu entry or keybinding lacks
-  `lovs.active` in its `when` (`when: false` excepted); when a `when` uses
+  category "Lovs" or a `commandPalette` entry; when a view, keybinding or menu
+  entry not limited to a Lovs view lacks `lovs.active` in its `when`
+  (`when: false` excepted); when a `when` uses
   `config.foam.` or `config.logseq.`; when a menu or keybinding names an
   undeclared command; when a declared `lovs.*` setting is read nowhere in
   `vscode/src` (allowlist for keys built at runtime); and when the name map of
-  item 17 maps two old names to one new name. Scans `vscode/src` (excluding
+  item 17 maps two old names to one new name (the only collision check). Scans `vscode/src` (excluding
   tests) for `getConfiguration('foam` / `'logseq`, `foam-vscode.` and
   `config.foam.`, with an allowlist for the notice's extension IDs.
 
@@ -970,7 +981,7 @@ lovs`, `lovs-<version>.vsix`, screenshot names `lovs-*.png`.
 
 ### Phase 3: layout
 
-#### 24. Package folders (Move)
+#### 24. Package folders (Move; one commit with item 25)
 
 - `git mv packages/foam-core packages/core`,
   `git mv packages/foam-vscode packages/vscode`,
@@ -1032,11 +1043,14 @@ lovs`, `lovs-<version>.vsix`, screenshot names `lovs-*.png`.
 
 #### 29b. Benchmarks for the Logseq layer (Create)
 
-- `packages/core/test/logseq-fixtures.ts`: builds, in memory with the existing
-  helpers in `packages/core/test/test-utils.ts`, a graph of a given size:
-  pages with nested blocks, tasks, tags, properties, block references,
-  namespaces, and one journal per day. Also writable to a temporary folder
-  for the manual check before 0.5.0.
+- `packages/core/test/test-utils.ts` (Modify): add `createLogseqTestGraph`,
+  which builds in memory, with the existing helpers there, a graph of a given
+  size: pages with nested blocks, tasks, tags, properties, block references,
+  namespaces, and one journal per day. It goes in `test-utils.ts` because
+  that is what `@lovs/core/test` exports, so the extension's benchmark can
+  use it too. For the manual check before 0.5.0, the same pages are written
+  to a folder once by hand (a few lines in the check's notes, not a kept
+  tool).
 - Benchmarks, each over several sizes (for example 500, 1,000, 2,000 and
   5,000 pages), the pattern of the existing
   `core/src/model/workspace-graph.bench.ts`:
@@ -1073,6 +1087,8 @@ lovs`, `lovs-<version>.vsix`, screenshot names `lovs-*.png`.
   tests (`ui-tests.yml`) on every step pushed to a `restructure/**` branch;
   screenshots differ only by the changes listed in G4.
 - **Names**: `names.test.ts` (item 20a) passes from phase 2 on and stays.
+- **Before phase 2**: Leonard has searched the VS Code Marketplace for
+  "Lovs" and found no extension with that display name (Open Questions).
 - **Benchmarks**: `yarn bench` includes block parsing, live preview, search
   matching and the block index from phase 4 on (item 29b).
 - **Not runnable in the cloud sandbox where this is implemented:** the
@@ -1088,8 +1104,6 @@ lovs`, `lovs-<version>.vsix`, screenshot names `lovs-*.png`.
     in the release notes).
   - Keyboard shortcuts: every Lovs default compared with VS Code's own
     defaults on Windows; clashes changed or documented.
-  - "Lovs" searched on the VS Code Marketplace before the publisher is
-    created (Open Questions).
   - Lovs and the Logseq app open on the same graph: a change in either
     appears in the other.
 
