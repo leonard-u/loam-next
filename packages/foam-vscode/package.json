@@ -66,17 +66,20 @@
           "type": "webview",
           "id": "lovs.calendar",
           "name": "Calendar",
-          "when": "lovs.active"
+          "when": "lovs.active",
+          "initialSize": 100
         },
         {
           "id": "lovs.agenda",
           "name": "Agenda",
-          "when": "lovs.active"
+          "when": "lovs.active",
+          "initialSize": 30
         },
         {
           "id": "lovs.references",
           "name": "Linked References",
-          "when": "lovs.active"
+          "when": "lovs.active",
+          "initialSize": 30
         },
         {
           "id": "lovs.connections",
