@@ -33,6 +33,17 @@ test('the Lovs icon opens the sidebar, and its views carry the main buttons', as
     expect(await expanded(view), `${view} starts collapsed`).toBe('false');
   }
 
+  const calendar = await vscode.webview('#weeks');
+  await expect
+    .poll(
+      () =>
+        calendar.evaluate(
+          () => document.scrollingElement!.scrollHeight <= window.innerHeight
+        ),
+      { ...DRAWN, message: 'the whole month fits without scrolling' }
+    )
+    .toBe(true);
+
   await header('Calendar').click();
   await header('Agenda').hover();
 
