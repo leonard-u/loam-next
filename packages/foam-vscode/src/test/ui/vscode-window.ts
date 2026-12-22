@@ -138,13 +138,31 @@ export class VSCodeWindow {
    * Waits until VS Code has registered Lovs' contributions. The palette
    * lists the commands registered when it opens, so a command run before
    * then is not found. Commands are registered with the views, which are
-   * drawn in the Lovs sidebar, opened here.
+   * drawn in the Lovs sidebar, opened here with its Activity Bar icon (not
+   * the "Lovs Graph" editor tab). A click on the icon when it is already
+   * selected would close the sidebar, so it is clicked only when not.
    */
   async waitForFoamContributions() {
-    await this.runCommand('View: Show Lovs');
-    await this.page
-      .getByRole('button', { name: /^Connections/ })
-      .waitFor({ timeout: 60_000 });
+    const icon = this.page
+      .locator('.part.activitybar')
+      .getByRole('tab', { name: /^Lovs/ });
+    const connections = this.page.getByRole('button', {
+      name: /^Connections/,
+    });
+    // After a reload VS Code may restore another sidebar after our click
+    const deadline = Date.now() + 60_000;
+    while (!(await connections.isVisible())) {
+      if (Date.now() > deadline) {
+        throw new Error('The Lovs sidebar with Connections did not show');
+      }
+      if (
+        (await icon.isVisible()) &&
+        (await icon.getAttribute('aria-selected')) !== 'true'
+      ) {
+        await icon.click();
+      }
+      await this.page.waitForTimeout(500);
+    }
   }
 
   /**

@@ -13,7 +13,10 @@ test('the Lovs icon opens the sidebar, and its views carry the main buttons', as
   const { page } = vscode;
   await vscode.runCommand('View: Show Explorer');
 
-  await page.getByRole('tab', { name: /^Lovs/ }).click();
+  await page
+    .locator('.part.activitybar')
+    .getByRole('tab', { name: /^Lovs/ })
+    .click();
 
   const header = (view: string) =>
     page.getByRole('button', { name: new RegExp(`^${view}`) }).first();
