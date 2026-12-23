@@ -1,17 +1,14 @@
 {
-  "name": "foam",
+  "name": "lovs-repository",
   "version": "0.2.0",
-  "description": "Foam",
-  "repository": "git@github.com:foambubble/foam.git",
+  "description": "Lovs: work on a Logseq graph in VS Code",
+  "repository": "https://github.com/leonard-u/lovs",
   "license": "MIT",
   "private": "true",
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
-    "changeset": "changeset",
-    "version-packages": "changeset version",
-    "tag-release": "node scripts/tag-release.js",
     "package-extension": "yarn workspace lovs package",
     "install-extension": "yarn workspace lovs install-extension",
     "reset": "yarn && yarn clean && yarn build",
@@ -27,7 +24,6 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.31.0",
     "husky": "^9.1.7",
     "lerna": "^8.2.2"
   },

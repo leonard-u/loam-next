@@ -2,6 +2,8 @@
 
 Work on a Logseq graph of Markdown files in VS Code. Built on [Foam](https://github.com/foambubble/foam) by Jani Eväkallio and contributors, and inspired by [Loam](https://github.com/CiceroIsBack/loam) by CiceroIsBack. Not affiliated with Logseq, Foam or Loam.
 
+[Getting started](https://github.com/leonard-u/lovs/blob/main/docs/user/getting-started.md) · [Features](https://github.com/leonard-u/lovs/blob/main/docs/user/features.md) · [Settings](https://github.com/leonard-u/lovs/blob/main/docs/user/settings.md)
+
 It starts when the folder you open holds `logseq/config.edn`. The journal title format, folders, hidden files and task workflow are read from there. Graphs of the Logseq database version are not supported.
 
 ![A journal with the live preview, the calendar and the agenda](https://raw.githubusercontent.com/leonard-u/lovs/main/packages/vscode/assets/screenshots/lovs-journal.png)

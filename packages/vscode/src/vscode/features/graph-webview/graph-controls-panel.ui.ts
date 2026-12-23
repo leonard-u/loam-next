@@ -15,7 +15,7 @@ const VIEW_STATE_SAVED_MS = 1000;
 
 const DRAWN = { timeout: 15_000 };
 
-// specs/1787-graph-hide-controls AC-7
+// From Foam's spec for issue #1787 (hide the graph controls), criterion AC-7
 test('the controls panel is still hidden after the window is reloaded', async () => {
   const vscode = await openVSCode({ files: NOTES });
   await vscode.runCommand('Lovs: Show Graph');

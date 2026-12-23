@@ -165,8 +165,8 @@ export class FoamWorkspace implements IDisposable {
    * Turns an absolute resource URI into a workspace-relative path with a leading
    * slash (e.g. `/projects/note.md`, or `/` for a note at the root). Falls back
    * to the URI's absolute path when it lies under no workspace root. This is the
-   * form documented for query `path`/`folder` fields and matched by `path:`
-   * filters — see docs/user/features/foam-queries.md.
+   * form used for query `path`/`folder` fields and matched by `path:`
+   * filters.
    */
   relativePath(uri: URI): string {
     const root = this.findContainingRoot(uri.path);

@@ -24,7 +24,6 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && yarn check:portability",
     "check:portability": "tsc -p tsconfig.portability.json && node check-bundle.js",
-    "tag-release": "node ../../scripts/tag-release.js core",
     "clean": "rimraf out",
     "test": "yarn test:unit && yarn test:e2e",
     "test:unit": "vitest run",

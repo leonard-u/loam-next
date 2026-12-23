@@ -79,7 +79,7 @@ Lint is oxlint (`yarn lint`; the pre-push hook runs it too). Formatting is Prett
 
 **Separate domain logic from VS Code bindings everywhere, not only in core.** In `packages/vscode`, `src/lint/` and `src/daily-note/` are domain code with no `vscode` import; `src/vscode/` is the adapter that reads config, registers commands and providers, and calls in. Domain functions take explicit parameters — the VS Code layer reads `getFoamVsCodeConfig` and passes values in; the domain function never reads config itself. A thin `vscode` dependency (progress, logging) doesn't make a file VS Code-specific: replace that one import with a small interface rather than moving the whole file into the adapter layer.
 
-**Changes don't carry changeset fragments.** Leave `.changeset/` alone: fragments are written at release time from the history on `main`, following `docs/dev/releasing-foam.md`. That includes its rule that a `@lovs/core` bump also lists `lovs`, which bundles core and so isn't cascaded by Changesets.
+**Changes don't touch the changelog.** `packages/vscode/CHANGELOG.md` is written when a release is cut, from the history on `main`, following `docs/dev/releasing.md`.
 
 **URIs throughout, paths only at the edges.** Domain code takes and returns `URI`, not path strings — consistent with `FoamWorkspace.find(uri)`, `FoamGraph.getLinks(uri)`, `Resource.uri`.
 
@@ -88,9 +88,9 @@ function listOrphans(workspace, graph, rootUri: URI): NoteItem[]; // ✅
 function listOrphans(workspace, graph, rootDir: string): NoteItem[]; // ❌
 ```
 
-Path strings appear only at I/O boundaries (`IDataStore` converting URI ↔ fs path), external wire formats (CLI args, MCP inputs, JSON), and human-readable display fields alongside the URI.
+Path strings appear only at I/O boundaries (`IDataStore` converting URI ↔ fs path), external wire formats (JSON, webview messages), and human-readable display fields alongside the URI.
 
-`URI.file(path)` is for paths on the local file system, so it's fine in the CLI, the MCP server and tests. Don't use it in `packages/vscode` source: a VS Code workspace may be virtual or in the browser, where `file:` is the wrong scheme. Take URIs from VS Code (`fromVsCodeUri`) or derive them from one (`root.joinPath(...)`, `root.forPath(...)`).
+`URI.file(path)` is for paths on the local file system, so it's fine in tests and benchmarks. Don't use it in `packages/vscode` source: a VS Code workspace may be virtual or in the browser, where `file:` is the wrong scheme. Take URIs from VS Code (`fromVsCodeUri`) or derive them from one (`root.joinPath(...)`, `root.forPath(...)`).
 
 **Static imports only.** No `await import(...)` or `import(...)` in source or tests. For late-bound mocks use a top-level `vi.mock`, dependency injection, or an explicit hook.
 
@@ -119,12 +119,14 @@ Things you won't infer quickly from reading:
 
 ## User documentation (`docs/user/`)
 
-Written for people new to Foam who may not be technical. Show how to use a feature, not how it works internally. Lead with the most common use case, use concrete examples, and keep it short — users won't read verbose docs, and every sentence must convey something new.
+Written for people new to Lovs who may not be technical. Show how to use a feature, not how it works internally. Lead with the most common use case, use concrete examples, and keep it short — users won't read verbose docs, and every sentence must convey something new.
+
+There are three pages: `getting-started.md`, `features.md` and `settings.md`. A new feature or setting goes into the page it belongs to, and into the table in `packages/vscode/README.md`, which is the Marketplace page.
 
 ## Pointers
 
-- Extension settings (`foam.*` namespace): `packages/vscode/package.json`
-- Releases: Actions → Release → Run workflow builds, tests and publishes the `.vsix` for the version in `packages/vscode/package.json`. `docs/dev/releasing-foam.md` is Foam's process; its changeset rules still apply
+- Extension settings (`lovs.*` namespace): `packages/vscode/package.json`
+- Releases: Actions → Release → Run workflow builds, tests and publishes the `.vsix` for the version in `packages/vscode/package.json`. `docs/dev/releasing.md` covers the version, the changelog and publishing to the stores
 - Testing details: `docs/dev/testing-conventions.md`
 - Foam fixes: `FOAM_VERSION` says which Foam release the code is based on; `docs/dev/foam-updates.md` says how to bring newer fixes over
 - GitHub: use `gh`. Reads freely; **never write without being asked**.
