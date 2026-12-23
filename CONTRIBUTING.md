@@ -1,6 +1,6 @@
 # Contributing to Loam Next
 
-Bug reports, ideas and code are welcome. Please use the [issue forms](https://github.com/leonard-u/loam-next/issues/new/choose) for bugs and feature requests.
+Bug reports, ideas and code are welcome. Please use the [issue forms](https://github.com/leonard-u/lovs/issues/new/choose) for bugs and feature requests.
 
 ## Set up
 

@@ -4,7 +4,7 @@ Work on a Logseq graph of Markdown files in VS Code. Built on [Foam](https://git
 
 It starts when the folder you open holds `logseq/config.edn`. The journal title format, folders, hidden files and task workflow are read from there. Graphs of the Logseq database version are not supported.
 
-![A journal with the live preview, the calendar and the agenda](https://raw.githubusercontent.com/leonard-u/loam-next/main/packages/vscode/assets/screenshots/lovs-journal.png)
+![A journal with the live preview, the calendar and the agenda](https://raw.githubusercontent.com/leonard-u/lovs/main/packages/vscode/assets/screenshots/lovs-journal.png)
 
 ## What it does
 
@@ -32,9 +32,9 @@ It starts when the folder you open holds `logseq/config.edn`. The journal title 
 
 Backlinks, the graph and the panels come from Foam.
 
-![Search across pages and blocks](https://raw.githubusercontent.com/leonard-u/loam-next/main/packages/vscode/assets/screenshots/lovs-search.png)
+![Search across pages and blocks](https://raw.githubusercontent.com/leonard-u/lovs/main/packages/vscode/assets/screenshots/lovs-search.png)
 
-![A page with a query, block properties and its linked references](https://raw.githubusercontent.com/leonard-u/loam-next/main/packages/vscode/assets/screenshots/lovs-page.png)
+![A page with a query, block properties and its linked references](https://raw.githubusercontent.com/leonard-u/lovs/main/packages/vscode/assets/screenshots/lovs-page.png)
 
 ## Queries
 

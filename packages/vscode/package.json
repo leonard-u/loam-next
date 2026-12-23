@@ -9,12 +9,12 @@
   "publisher": "loam-next-dev",
   "repository": {
     "type": "git",
-    "url": "https://github.com/leonard-u/loam-next"
+    "url": "https://github.com/leonard-u/lovs"
   },
   "bugs": {
-    "url": "https://github.com/leonard-u/loam-next/issues"
+    "url": "https://github.com/leonard-u/lovs/issues"
   },
-  "homepage": "https://github.com/leonard-u/loam-next#readme",
+  "homepage": "https://github.com/leonard-u/lovs#readme",
   "engines": {
     "vscode": "^1.110.0"
   },

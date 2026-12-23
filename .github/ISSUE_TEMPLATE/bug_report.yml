@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a problem. Please check the [open and closed issues](https://github.com/leonard-u/loam-next/issues?q=is%3Aissue) first, in case it is known already.
+        Thanks for reporting a problem. Please check the [open and closed issues](https://github.com/leonard-u/lovs/issues?q=is%3Aissue) first, in case it is known already.
 
         Loam Next supports Logseq graphs of Markdown files. Graphs of the Logseq database version are not supported.
   - type: textarea

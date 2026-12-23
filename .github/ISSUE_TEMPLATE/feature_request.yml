@@ -5,7 +5,7 @@ body:
     attributes:
       value: |
         This issue form is for requesting features only!
-        If you want to report a bug, please use the [bug report](https://github.com/leonard-u/loam-next/issues/new?template=bug_report.yml) form. If Logseq or one of its plugins does what you ask for, say which.
+        If you want to report a bug, please use the [bug report](https://github.com/leonard-u/lovs/issues/new?template=bug_report.yml) form. If Logseq or one of its plugins does what you ask for, say which.
   - type: textarea
     validations:
       required: true

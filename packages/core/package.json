@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/leonard-u/loam-next.git",
+    "url": "git+https://github.com/leonard-u/lovs.git",
     "directory": "packages/core"
   },
   "main": "out/src/index.js",
