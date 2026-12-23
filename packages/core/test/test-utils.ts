@@ -270,10 +270,17 @@ export function createLogseqTestGraph(pages: number): {
   return { root, graph: new LogseqGraph(root), dataStore, texts };
 }
 
-/** Writes the files of {@link createLogseqTestGraph} to the folder `dir` */
+/**
+ * Writes the files of {@link createLogseqTestGraph} to the folder `dir`, with
+ * an empty `logseq/config.edn` so that the extension starts in it
+ */
 export function writeLogseqTestGraph(pages: number, dir: string): void {
   const root = URI.file(dir);
-  for (const { path, text } of logseqTestPages(pages)) {
+  const files = [
+    { path: 'logseq/config.edn', text: '{}\n' },
+    ...logseqTestPages(pages),
+  ];
+  for (const { path, text } of files) {
     const uri = root.joinPath(path);
     fs.mkdirSync(uri.getDirectory().toFsPath(), { recursive: true });
     fs.writeFileSync(uri.toFsPath(), text);
