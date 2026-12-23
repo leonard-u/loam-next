@@ -284,7 +284,8 @@ go-ahead so CI, the real-VS-Code tests and the UI tests run on it (item 2
 makes the workflows run on these branches). When a phase is green, it lands on
 `main` by rebase and fast-forward, as `AGENTS.md` requires. The last commit
 of each phase is recorded here, to start from if a later phase has to be
-redone: phase 1 ends at `5d797ff`, phase 2 at `4b5b122`.
+redone: phase 1 ends at `5d797ff`, phase 2 at `4b5b122`, phase 3 at
+`5dbac3b`.
 
 ### Phase 1: remove what Lovs does not use
 
