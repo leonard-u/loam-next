@@ -8,6 +8,7 @@ import { MarkdownResourceProvider } from '../src/services/markdown-provider';
 import { Resource } from '../src/model/note';
 import { createMarkdownParser } from '../src/services/markdown-parser';
 import { IDataStore } from '../src/services/datastore';
+import { LogseqGraph } from '../src/logseq/graph';
 
 export { default as waitForExpect } from 'wait-for-expect';
 
@@ -202,3 +203,79 @@ export const getRandomURI = () =>
 
 export const readFileFromFs = async (uri: URI) =>
   (await fs.promises.readFile(uri.toFsPath())).toString();
+
+/** The `id::` of the first block on page `i` of a Logseq test graph */
+const logseqTestBlockId = (i: number) =>
+  `00000000-0000-4000-8000-${i.toString(16).padStart(12, '0')}`;
+
+/**
+ * The files of a Logseq graph of `pages` pages, a fifth of them journals,
+ * relative to the graph folder. Every page has nested blocks, tasks, tags,
+ * properties, a block reference and links to other pages; every fourth other
+ * page sits in a namespace. The same `pages` always gives the same files.
+ */
+function logseqTestPages(pages: number): Array<{ path: string; text: string }> {
+  const journals = Math.floor(pages / 5);
+  const name = (i: number) =>
+    i < journals ? null : i % 4 === 0 ? `Area ${i % 5}/Page ${i}` : `Page ${i}`;
+  const linkable = (i: number) =>
+    name(i) ?? name(journals + (i % (pages - journals)));
+  return Array.from({ length: pages }, (_, i) => {
+    const page = name(i);
+    const path =
+      page === null
+        ? `journals/${new Date(Date.UTC(2024, 0, 1 + i))
+            .toISOString()
+            .slice(0, 10)
+            .replace(/-/g, '_')}.md`
+        : `pages/${page.replace('/', '___')}.md`;
+    const text = [
+      `type:: ${page === null ? 'journal' : 'note'}`,
+      `tags:: topic-${i % 10}`,
+      '',
+      `- Notes on [[${linkable((i + 1) % pages)}]] and the garden #tag-${
+        i % 10
+      }`,
+      `  id:: ${logseqTestBlockId(i)}`,
+      `\t- TODO Water the plants for [[${linkable((i + 7) % pages)}]]`,
+      '\t  priority:: high',
+      `\t- See ((${logseqTestBlockId((i + pages - 1) % pages)}))`,
+      '\t\t- A plain line with **bold** text and a [link](https://example.com)',
+      '- DONE Read about #garden design',
+      `\t- LATER Plan the next step for [[${linkable((i + 13) % pages)}]]`,
+      '',
+    ].join('\n');
+    return { path, text };
+  });
+}
+
+/**
+ * A Logseq graph of `pages` pages in an in-memory data store, for benchmarks
+ * and tests. `texts` maps each file's path to its text.
+ */
+export function createLogseqTestGraph(pages: number): {
+  root: URI;
+  graph: LogseqGraph;
+  dataStore: InMemoryDataStore;
+  texts: Map<string, string>;
+} {
+  const root = URI.file('/logseq-graph');
+  const dataStore = new InMemoryDataStore();
+  const texts = new Map<string, string>();
+  for (const { path, text } of logseqTestPages(pages)) {
+    const uri = root.joinPath(path);
+    dataStore.set(uri, text);
+    texts.set(uri.path, text);
+  }
+  return { root, graph: new LogseqGraph(root), dataStore, texts };
+}
+
+/** Writes the files of {@link createLogseqTestGraph} to the folder `dir` */
+export function writeLogseqTestGraph(pages: number, dir: string): void {
+  const root = URI.file(dir);
+  for (const { path, text } of logseqTestPages(pages)) {
+    const uri = root.joinPath(path);
+    fs.mkdirSync(uri.getDirectory().toFsPath(), { recursive: true });
+    fs.writeFileSync(uri.toFsPath(), text);
+  }
+}

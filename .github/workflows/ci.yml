@@ -91,7 +91,7 @@ jobs:
       # — the next run finds no baseline and reseeds. Mirrors the CACHE_VERSION
       # convention used for the dependency cache.
       # v2: workspace bench regrouped by operation (benchmark keys changed)
-      PERF_CACHE_VERSION: v2
+      PERF_CACHE_VERSION: v3
     steps:
       - uses: actions/checkout@v7
       - name: Setup Node
