@@ -1,7 +1,8 @@
 # Lovs: restructuring Loam Next before the first Marketplace release
 
 - **Author:** leonard-u (Leonard), who maintains Loam Next
-- **Status:** Approved
+- **Status:** Implemented. Phases 1 to 4 are on `main` (2026-12-23); the
+  release of 0.5.0 waits for the checks before 0.5.0 and the store accounts.
 - **Date:** 2026-12-20, approved 2026-12-21 after an Elephant-Goldfish review
   (stages 5 to 9). Gaps the review could not settle on paper are caught by
   the per-commit checks during implementation.

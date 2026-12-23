@@ -52,7 +52,7 @@
     "colors": [
       {
         "id": "lovs.placeholder",
-        "description": "Color of foam placeholders.",
+        "description": "Color of links to pages that do not exist yet.",
         "defaults": {
           "dark": "editorWarning.foreground",
           "light": "editorWarning.foreground",
@@ -903,7 +903,7 @@
       }
     ],
     "configuration": {
-      "title": "Foam",
+      "title": "Lovs",
       "properties": {
         "lovs.files.exclude": {
           "type": [
@@ -933,7 +933,7 @@
             "**/.cache/**/*",
             "**/__pycache__/**/*"
           ],
-          "description": "Specifies the list of globs that will be excluded by Foam (e.g. they will not be considered when creating the graph). To exclude all the content of a given folder, use `<folderName>/**/*`. This setting is combined with 'files.exclude'."
+          "description": "Specifies the list of globs that will be excluded by Lovs (e.g. they will not be considered when creating the graph). To exclude all the content of a given folder, use `<folderName>/**/*`. This setting is combined with 'files.exclude'."
         },
         "lovs.files.include": {
           "type": [
@@ -942,7 +942,7 @@
           "default": [
             "**/*"
           ],
-          "description": "Specifies the list of glob patterns for files to include in Foam. Files must match at least one include pattern and not match any exclude patterns. Use this to limit Foam to specific directories (e.g., [\"notes/**\"]) or file types (e.g., [\"**/*.md\"]). Defaults to all files."
+          "description": "Specifies the list of glob patterns for files to include in Lovs. Files must match at least one include pattern and not match any exclude patterns. Use this to limit Lovs to specific directories (e.g., [\"notes/**\"]) or file types (e.g., [\"**/*.md\"]). Defaults to all files."
         },
         "lovs.files.attachmentExtensions": {
           "type": "string",
@@ -971,7 +971,7 @@
           "default": true
         },
         "lovs.footnotes.enable": {
-          "description": "Enable Foam's footnote support: preview rendering, hover, go to definition and highlighting of `[^id]` references. Turn off if another extension handles footnotes. The preview picks up a change after reloading the window.",
+          "description": "Enable footnote support: preview rendering, hover, go to definition and highlighting of `[^id]` references. Turn off if another extension handles footnotes. The preview picks up a change after reloading the window.",
           "type": "boolean",
           "default": true
         },
@@ -999,7 +999,7 @@
         },
         "lovs.graph.style": {
           "type": "object",
-          "description": "Custom graph styling settings. An example is present in the documentation.",
+          "description": "Colours, fonts and lines of the graph, for example `{ \"background\": \"#202020\", \"fontSize\": 12, \"node\": { \"note\": \"#888888\", \"tag\": \"#ff6f61\" } }`. Keys: `background`, `fontSize`, `fontFamily`, `lineColor`, `lineWidth`, `particleWidth`, `highlightedForeground`, `node` (a colour per node type: `note`, `placeholder`, `tag`) and `nodeStyle` (per node type: `shape` circle, diamond or square; `outline` solid or dashed; `size`).",
           "default": {}
         },
         "lovs.graph.views": {

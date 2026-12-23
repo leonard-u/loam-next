@@ -25,7 +25,7 @@ jobs:
           latest=$(gh api repos/foambubble/foam/tags --paginate --jq '.[].name' | grep '^vscode@' | sort -V | tail -n 1)
           newest=$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n 1)
           if [ "$newest" = "$current" ]; then
-            echo "Loam Next is on $current, Foam's newest is $latest."
+            echo "Lovs is on $current, Foam's newest is $latest."
             exit 0
           fi
           title="Foam $latest is out"
@@ -33,7 +33,7 @@ jobs:
             echo "There is already an issue for $latest."
             exit 0
           fi
-          gh issue create --title "$title" --body "Foam released \`$latest\`; Loam Next is based on \`$current\`.
+          gh issue create --title "$title" --body "Foam released \`$latest\`; Lovs is based on \`$current\`.
 
           - Changelog: https://github.com/foambubble/foam/blob/$latest/packages/foam-vscode/CHANGELOG.md
           - Commits: https://github.com/foambubble/foam/compare/$current...$latest

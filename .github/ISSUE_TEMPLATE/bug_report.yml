@@ -1,12 +1,12 @@
 name: Bug report
-description: Something in Loam Next does not work as it should
+description: Something in Lovs does not work as it should
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for reporting a problem. Please check the [open and closed issues](https://github.com/leonard-u/lovs/issues?q=is%3Aissue) first, in case it is known already.
 
-        Loam Next supports Logseq graphs of Markdown files. Graphs of the Logseq database version are not supported.
+        Lovs supports Logseq graphs of Markdown files. Graphs of the Logseq database version are not supported.
   - type: textarea
     id: description
     attributes:
@@ -46,8 +46,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Loam Next version
-      placeholder: e.g. 0.3.0
+      label: Lovs version
+      placeholder: e.g. 0.5.0
     validations:
       required: true
   - type: input

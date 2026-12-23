@@ -50,7 +50,7 @@ async function pickDate(
     prompt:
       'A date such as 2026-12-24, 24.12., +3d, fri, with an optional time',
     validateInput: text =>
-      parsePlanningInput(text, today) ? null : 'Not a date Loam Next knows',
+      parsePlanningInput(text, today) ? null : 'Not a date Lovs knows',
   });
   return typed === undefined ? undefined : parsePlanningInput(typed, today);
 }

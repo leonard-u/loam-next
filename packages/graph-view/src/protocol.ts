@@ -137,7 +137,7 @@ export interface BuiltinTypeConfig {
 /**
  * A named, pre-configured graph view.
  * Also used as raw command args for `lovs.show-graph`.
- * Merge order: foam.graph.style → named view → inline config.
+ * Merge order: lovs.graph.style → named view → inline config.
  */
 export interface GraphViewConfig {
   name?: string;

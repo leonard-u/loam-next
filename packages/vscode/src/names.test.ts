@@ -177,6 +177,39 @@ describe('Lovs names', () => {
     expect(news.filter((name, i) => news.indexOf(name) !== i)).toEqual([]);
   });
 
+  it('calls the extension Lovs in the texts users read', () => {
+    const readable = new Set([
+      'title',
+      'name',
+      'label',
+      'description',
+      'markdownDescription',
+      'enumDescriptions',
+      'markdownEnumDescriptions',
+      'deprecationMessage',
+    ]);
+    const texts = (value: unknown, key = ''): string[] =>
+      typeof value === 'string'
+        ? readable.has(key)
+          ? [value]
+          : []
+        : value && typeof value === 'object'
+          ? Object.entries(value).flatMap(([k, v]) =>
+              texts(v, Array.isArray(value) ? key : k)
+            )
+          : [];
+    expect({
+      manifest: texts(contributes).filter(text =>
+        /Loam Next|\bFoam\b/.test(text)
+      ),
+      source: sources.flatMap(({ file, text }) =>
+        [...text.matchAll(/['"`][^'"`\n]*Loam Next[^'"`\n]*['"`]/g)].map(
+          match => `${file}: ${match[0]}`
+        )
+      ),
+    }).toEqual({ manifest: [], source: [] });
+  });
+
   it('uses no Foam or Logseq names in string literals of the source', () => {
     const allowed = (file: string, literal: string) =>
       literal === 'foam.foam-vscode' &&
