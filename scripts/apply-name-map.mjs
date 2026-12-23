@@ -41,6 +41,12 @@ const rules = [...map]
     if (kind === 'snippet') {
       return text => text.split(old).join(replacement);
     }
+    if (kind === 'folder' || kind === 'package') {
+      // A path prefix: `@foam/core/x` and `packages/foam-core/src` match,
+      // `@foam/core-x` does not
+      const pattern = new RegExp(`${escape(old)}(?![A-Za-z0-9_.\\-])`, 'g');
+      return text => text.replace(pattern, () => replacement);
+    }
     throw new Error(`Unknown kind "${kind}" for ${old}`);
   });
 
@@ -70,10 +76,10 @@ if (patchAt !== -1) {
     'git',
     [
       'ls-files',
-      'packages/foam-core/src/',
-      'packages/foam-core/test/',
-      'packages/foam-vscode/src/',
-      'packages/foam-vscode/package.json',
+      'packages/core/src/',
+      'packages/core/test/',
+      'packages/vscode/src/',
+      'packages/vscode/package.json',
     ],
     { cwd: root, encoding: 'utf8' }
   )

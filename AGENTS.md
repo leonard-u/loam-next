@@ -42,9 +42,9 @@ Yarn v1 workspaces + Lerna. Node 22 (`.nvmrc`): `nvm use` from the repo root is 
 
 From the repo root, each runs across every package via Lerna: `yarn build`, `yarn watch`, `yarn clean`, `yarn reset` (clean, install, build), `yarn test:unit`, `yarn test:e2e`, `yarn test`, `yarn lint`, `yarn bench`, `yarn format`.
 
-Per package: `yarn workspace <name> <script>`, where `<name>` is `@foam/core`, `lovs` (in `packages/foam-vscode`) or `@foam/graph-view`.
+Per package: `yarn workspace <name> <script>`, where `<name>` is `@lovs/core`, `lovs` (in `packages/vscode`) or `@lovs/graph-view`.
 
-In `foam-vscode`:
+In `packages/vscode`:
 
 |                             |                                                                                       |
 | --------------------------- | ------------------------------------------------------------------------------------- |
@@ -66,8 +66,8 @@ Lint is oxlint (`yarn lint`; the pre-push hook runs it too). Formatting is Prett
 `*.test.ts` are unit tests (Vitest, Node). `*.spec.ts` are integration tests needing the VS Code extension host. Both live alongside the code in `src/`. A test is integration if it depends on `vscode`, directly or transitively. A `*.spec.ts` starting with `/* @unit-ready */` can run against the mock `vscode` module — those run in both `test:unit` and `test:e2e`, intentionally. `*.ui.ts` are UI tests that drive a real VS Code window, for `_verify: ui_` criteria; CI doesn't run them, so run any you add or change. Details in `docs/dev/testing-conventions.md`.
 
 - When a feature has a domain layer and a VS Code adapter, domain behavior (what is detected, which edits are produced) goes in `*.test.ts` and adapter plumbing (diagnostics collection, code actions, editor edits) in `*.spec.ts`. Don't re-assert domain results in the spec.
-- Keep mocking minimal. Never mock anything in `packages/foam-core`. Write code that's testable without mocks; use real I/O in temp directories when needed.
-- Use the helpers in `packages/foam-vscode/src/test/` (`test-utils.ts`, `test-utils-vscode.ts`, `test-datastore.ts`) and `packages/foam-core/test/`.
+- Keep mocking minimal. Never mock anything in `packages/core`. Write code that's testable without mocks; use real I/O in temp directories when needed.
+- Use the helpers in `packages/vscode/src/test/` (`test-utils.ts`, `test-utils-vscode.ts`, `test-datastore.ts`) and `packages/core/test/`.
 - Set up and tear down inside the test case rather than `beforeEach`, unless that's genuinely clearer.
 - Name test cases after the behavior being verified — they document expected behavior. Cover happy paths and edge cases.
 - When several tests fail, read them all, then fix only the first. Re-run and repeat.
@@ -75,11 +75,11 @@ Lint is oxlint (`yarn lint`; the pre-push hook runs it too). Formatting is Prett
 
 ## Conventions with teeth
 
-**`packages/foam-core` is the platform-agnostic core.** No `vscode` import. No Node `path` — it runs in browser and React Native too, so use the POSIX-safe helpers in `src/utils/path.ts` (`relativeTo`, `joinPath`, `getBasename`, `getExtension`, `getDirectory`).
+**`packages/core` is the platform-agnostic core.** No `vscode` import. No Node `path` — it runs in browser and React Native too, so use the POSIX-safe helpers in `src/utils/path.ts` (`relativeTo`, `joinPath`, `getBasename`, `getExtension`, `getDirectory`).
 
-**Separate domain logic from VS Code bindings everywhere, not only in core.** In `foam-vscode`, `src/lint/` and `src/daily-note/` are domain code with no `vscode` import; `src/vscode/` is the adapter that reads config, registers commands and providers, and calls in. Domain functions take explicit parameters — the VS Code layer reads `getFoamVsCodeConfig` and passes values in; the domain function never reads config itself. A thin `vscode` dependency (progress, logging) doesn't make a file VS Code-specific: replace that one import with a small interface rather than moving the whole file into the adapter layer.
+**Separate domain logic from VS Code bindings everywhere, not only in core.** In `packages/vscode`, `src/lint/` and `src/daily-note/` are domain code with no `vscode` import; `src/vscode/` is the adapter that reads config, registers commands and providers, and calls in. Domain functions take explicit parameters — the VS Code layer reads `getFoamVsCodeConfig` and passes values in; the domain function never reads config itself. A thin `vscode` dependency (progress, logging) doesn't make a file VS Code-specific: replace that one import with a small interface rather than moving the whole file into the adapter layer.
 
-**Changes don't carry changeset fragments.** Leave `.changeset/` alone: fragments are written at release time from the history on `main`, following `docs/dev/releasing-foam.md`. That includes its rule that a `@foam/core` bump also lists `foam-vscode`, which bundles core and so isn't cascaded by Changesets.
+**Changes don't carry changeset fragments.** Leave `.changeset/` alone: fragments are written at release time from the history on `main`, following `docs/dev/releasing-foam.md`. That includes its rule that a `@lovs/core` bump also lists `lovs`, which bundles core and so isn't cascaded by Changesets.
 
 **URIs throughout, paths only at the edges.** Domain code takes and returns `URI`, not path strings — consistent with `FoamWorkspace.find(uri)`, `FoamGraph.getLinks(uri)`, `Resource.uri`.
 
@@ -90,7 +90,7 @@ function listOrphans(workspace, graph, rootDir: string): NoteItem[]; // ❌
 
 Path strings appear only at I/O boundaries (`IDataStore` converting URI ↔ fs path), external wire formats (CLI args, MCP inputs, JSON), and human-readable display fields alongside the URI.
 
-`URI.file(path)` is for paths on the local file system, so it's fine in the CLI, the MCP server and tests. Don't use it in `foam-vscode` source: a VS Code workspace may be virtual or in the browser, where `file:` is the wrong scheme. Take URIs from VS Code (`fromVsCodeUri`) or derive them from one (`root.joinPath(...)`, `root.forPath(...)`).
+`URI.file(path)` is for paths on the local file system, so it's fine in the CLI, the MCP server and tests. Don't use it in `packages/vscode` source: a VS Code workspace may be virtual or in the browser, where `file:` is the wrong scheme. Take URIs from VS Code (`fromVsCodeUri`) or derive them from one (`root.joinPath(...)`, `root.forPath(...)`).
 
 **Static imports only.** No `await import(...)` or `import(...)` in source or tests. For late-bound mocks use a top-level `vi.mock`, dependency injection, or an explicit hook.
 
@@ -106,16 +106,16 @@ Prefer pure functions where practical. Reuse existing helpers and constants inst
 
 ## Non-obvious architecture
 
-Monorepo: `packages/{foam-core,foam-vscode,foam-graph}`.
+Monorepo: `packages/{core,vscode,graph-view}`.
 
 Things you won't infer quickly from reading:
 
 - **FoamWorkspace** uses a reversed trie for resource lookup, which is what makes short-form identifier resolution work.
 - **FoamGraph** creates placeholder resources for broken links — they're real graph nodes, not absences.
 - **ResourceProvider** is the extension point per file type (`MarkdownProvider`, `AttachmentProvider`).
-- **Features** are registered as `(context: ExtensionContext, foamPromise: Promise<Foam>) => void` in `packages/foam-vscode/src/vscode/features/index.ts`.
-- **Lint rules** share one `LintIssue` model (`packages/foam-core/src/lint/lint.ts`). Rules return `LintIssue[]` with messages pre-formatted in the domain layer; `lintIssueToDiagnostic` in `src/vscode/utils/vsc-utils.ts` maps them to VS Code diagnostics with no rule-specific logic. A new rule is a new domain file, not a new adapter.
-- **The graph webview** is a Lit web component in `packages/foam-graph/`. `packages/foam-vscode/static/dataviz/` is gitignored build output, not source. `src/protocol.ts` owns the extension↔webview message contract. The extension resolves `@foam/graph-view/*` via the package `exports` map for typechecking; esbuild resolves the same way at bundle time.
+- **Features** are registered as `(context: ExtensionContext, foamPromise: Promise<Foam>) => void` in `packages/vscode/src/vscode/features/index.ts`.
+- **Lint rules** share one `LintIssue` model (`packages/core/src/lint/lint.ts`). Rules return `LintIssue[]` with messages pre-formatted in the domain layer; `lintIssueToDiagnostic` in `src/vscode/utils/vsc-utils.ts` maps them to VS Code diagnostics with no rule-specific logic. A new rule is a new domain file, not a new adapter.
+- **The graph webview** is a Lit web component in `packages/graph-view/`. `packages/vscode/static/dataviz/` is gitignored build output, not source. `src/protocol.ts` owns the extension↔webview message contract. The extension resolves `@lovs/graph-view/*` via the package `exports` map for typechecking; esbuild resolves the same way at bundle time.
 
 ## User documentation (`docs/user/`)
 
@@ -123,8 +123,8 @@ Written for people new to Foam who may not be technical. Show how to use a featu
 
 ## Pointers
 
-- Extension settings (`foam.*` namespace): `packages/foam-vscode/package.json`
-- Releases: Actions → Release → Run workflow builds, tests and publishes the `.vsix` for the version in `packages/foam-vscode/package.json`. `docs/dev/releasing-foam.md` is Foam's process; its changeset rules still apply
+- Extension settings (`foam.*` namespace): `packages/vscode/package.json`
+- Releases: Actions → Release → Run workflow builds, tests and publishes the `.vsix` for the version in `packages/vscode/package.json`. `docs/dev/releasing-foam.md` is Foam's process; its changeset rules still apply
 - Testing details: `docs/dev/testing-conventions.md`
 - Foam fixes: `FOAM_VERSION` says which Foam release the code is based on; `docs/dev/foam-updates.md` says how to bring newer fixes over
 - GitHub: use `gh`. Reads freely; **never write without being asked**.

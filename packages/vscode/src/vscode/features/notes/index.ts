@@ -1,0 +1,14 @@
+import { ExtensionContext } from 'vscode';
+import { Foam } from '@lovs/core';
+import createNote from './create-note';
+import placeholders from './placeholders';
+import backlinks from './connections';
+
+export default async function activate(
+  context: ExtensionContext,
+  foamPromise: Promise<Foam>
+): Promise<void> {
+  await createNote(context);
+  await placeholders(context, foamPromise);
+  await backlinks(context, foamPromise);
+}

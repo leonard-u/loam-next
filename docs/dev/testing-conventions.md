@@ -154,7 +154,7 @@ test('hovering a wikilink shows the note it links to', async () => {
 
 - **Find things by role and accessible name**, as Playwright's `getByRole` does. VS Code's CSS classes change between versions. The harness in `src/test/ui/vscode-window.ts` is the one place allowed to read VS Code internals, and only where nothing accessible exists.
 - **Assert the behaviour, not the element.** Check what is drawn after the action the criterion describes, not only that a button exists.
-- **Screenshots**: a failing test saves `failure.png` and prints its path. `await vscode.screenshot('name')` saves named ones, which is how a test leaves evidence for a criterion a person judges. They go under `packages/foam-vscode/out/ui-test-results/<file>/<test>/`. A test empties its own folder when it runs, so screenshots from tests you didn't run stay.
+- **Screenshots**: a failing test saves `failure.png` and prints its path. `await vscode.screenshot('name')` saves named ones, which is how a test leaves evidence for a criterion a person judges. They go under `packages/vscode/out/ui-test-results/<file>/<test>/`. A test empties its own folder when it runs, so screenshots from tests you didn't run stay.
 
 Run them from a built checkout (`yarn build`), on a machine with a display. On Linux without one, prefix the command with `xvfb-run`:
 
@@ -165,12 +165,12 @@ yarn workspace lovs test:ui src/vscode/features/notes/connections.ui.ts
 
 UI tests stay out of CI, which is slow enough already. Whoever adds or changes a `.ui.ts`, or the harness they share (`src/test/ui/` or `vitest.ui.config.mts`), runs them, and the whole set runs by hand before a release.
 
-## Graph Webview (`@foam/graph-view`)
+## Graph Webview (`@lovs/graph-view`)
 
 The webview component has its own test stack, separate from the extension tests.
 
 - **Framework**: [Vitest](https://vitest.dev/) with [happy-dom](https://github.com/capricorn86/happy-dom) for a browser-like environment
-- **Location**: Test files live in `packages/foam-graph/src/`
-- **Command**: `yarn workspace @foam/graph-view test`
+- **Location**: Test files live in `packages/graph-view/src/`
+- **Command**: `yarn workspace @lovs/graph-view test`
 
 The webview tests focus on the framework-agnostic library code in `src/lib/` (graph utilities, color logic, painter). Lit component rendering tests can be added as the component grows.

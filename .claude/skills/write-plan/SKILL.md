@@ -59,8 +59,8 @@ and the things you had to decide.
 
    ## AC verification map
 
-   - AC-1 → `packages/foam-core/src/templates/variable-resolver.test.ts`
-   - AC-8 → `packages/foam-vscode/src/vscode/features/notes/create-note.spec.ts`
+   - AC-1 → `packages/core/src/templates/variable-resolver.test.ts`
+   - AC-8 → `packages/vscode/src/vscode/features/notes/create-note.spec.ts`
 
    ## Decisions
 

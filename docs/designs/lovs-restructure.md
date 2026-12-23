@@ -1293,7 +1293,9 @@ ids: string[] } | undefined` returns nothing when dismissed or when neither
   `"private": true`; the others have it), `@lovs/graph-view`, and the
   `devDependencies` of `packages/vscode/package.json`.
 - `scripts/foam-name-map.json` gains the `folder` rows (`foam-core` → `core`,
-  `foam-vscode` → `vscode`, `foam-graph` → `graph-view`) and the `package`
+  `foam-vscode` → `vscode`, `foam-graph` → `graph-view`, each written with its
+  `packages/` prefix so the extension ID `foam.foam-vscode` and the
+  `<foam-graph>` element keep their names) and the `package`
   rows (`@foam/core` → `@lovs/core`, `@foam/graph-view` →
   `@lovs/graph-view`); running the script rewrites the imports in source and
   tests.
@@ -1322,7 +1324,10 @@ ids: string[] } | undefined` returns nothing when dismissed or when neither
   hand. Reviewed and tested like any fix.
 - Check: the same `git grep` finds nothing outside `docs/`, `specs/`,
   changelogs, the name map and this design document (`docs/` and `specs/`
-  are replaced in phase 4).
+  are replaced in phase 4), apart from names that are not folders or
+  packages: Foam's extension ID, the `<foam-graph>` and `<foam-graph-canvas>`
+  elements, links into Foam's repository, the changeset fragments (phase 4)
+  and the names test's patterns for old names.
 
 #### 29. Repository rename (Leonard, then Modify)
 

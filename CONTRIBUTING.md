@@ -14,13 +14,13 @@ You need [Node.js 22](https://nodejs.org/) (`.nvmrc` selects it if you use nvm) 
 
 Loam Next keeps Foam's layout, so that changes from Foam can still be merged.
 
-- `packages/foam-core/src/logseq`: Logseq support without VS Code (page names, dates, blocks, queries, tables, templates, outliner).
-- `packages/foam-vscode/src/logseq`: the VS Code side (commands, sidebar views, editor features).
+- `packages/core/src/logseq`: Logseq support without VS Code (page names, dates, blocks, queries, tables, templates, outliner).
+- `packages/vscode/src/logseq`: the VS Code side (commands, sidebar views, editor features).
 - Everything else is Foam, with small hooks for Logseq.
 
 ## Tests and checks
 
-- `yarn workspace @foam/core test` and `yarn workspace lovs test:unit` run the tests.
+- `yarn workspace @lovs/core test` and `yarn workspace lovs test:unit` run the tests.
 - `yarn lint` runs the linter; Prettier formats the code with the settings in `package.json`.
 - A bug fix starts with a test that fails without it.
 

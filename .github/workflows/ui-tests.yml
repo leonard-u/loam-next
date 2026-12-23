@@ -2,7 +2,7 @@ name: UI tests
 
 # Runs every UI test (`*.ui.ts`) in a real VS Code window. One of them takes the
 # README's screenshots from the demo graph in
-# packages/foam-vscode/test-data/demo-graph; on main they are committed when
+# packages/vscode/test-data/demo-graph; on main they are committed when
 # they changed, elsewhere they are kept as an artifact.
 on:
   workflow_dispatch:
@@ -36,16 +36,16 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ui-test-results
-          path: packages/foam-vscode/out/ui-test-results
+          path: packages/vscode/out/ui-test-results
           if-no-files-found: ignore
           retention-days: 14
       - name: Commit changed screenshots
         if: github.ref == 'refs/heads/main'
         run: |
-          for file in packages/foam-vscode/out/ui-test-results/screenshots/*/*.png; do
-            cp "$file" "packages/foam-vscode/assets/screenshots/lovs-$(basename "$file")"
+          for file in packages/vscode/out/ui-test-results/screenshots/*/*.png; do
+            cp "$file" "packages/vscode/assets/screenshots/lovs-$(basename "$file")"
           done
-          git add packages/foam-vscode/assets/screenshots
+          git add packages/vscode/assets/screenshots
           if git diff --cached --quiet; then
             echo "The screenshots did not change."
             exit 0
@@ -56,7 +56,7 @@ jobs:
         if: failure() && github.ref == 'refs/heads/main'
         run: |
           mkdir -p /tmp/failed
-          find packages/foam-vscode/out/ui-test-results -name '*.png' -exec cp {} /tmp/failed/ \;
+          find packages/vscode/out/ui-test-results -name '*.png' -exec cp {} /tmp/failed/ \;
           git switch --orphan screenshots-failed
           cp /tmp/failed/*.png .
           git add -- *.png

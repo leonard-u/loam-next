@@ -29,7 +29,7 @@ jobs:
       - name: Run oxlint
         uses: oxc-project/oxlint-action@v3.0.0
         with:
-          working-directory: packages/foam-vscode
+          working-directory: packages/vscode
           config: .oxlintrc.json
           all-files: 'true'
 
@@ -62,19 +62,19 @@ jobs:
       - name: Restore VS Code test instance
         uses: actions/cache@v6
         with:
-          path: packages/foam-vscode/.vscode-test
-          key: ${{ runner.os }}-vscode-${{ hashFiles('packages/foam-vscode/src/test/support/vscode-version.ts') }}-${{ secrets.CACHE_VERSION }}
+          path: packages/vscode/.vscode-test
+          key: ${{ runner.os }}-vscode-${{ hashFiles('packages/vscode/src/test/support/vscode-version.ts') }}-${{ secrets.CACHE_VERSION }}
       - name: Install Dependencies
         run: yarn
       - name: Build Packages
         run: yarn build
       # Unit tests only: core's test:e2e is its benchmarks, which the
       # Performance Benchmark job already runs and compares.
-      - name: Test @foam/core
-        run: yarn workspace @foam/core test:unit
-      - name: Test @foam/graph-view
-        run: yarn workspace @foam/graph-view test
-      - name: Test foam-vscode
+      - name: Test @lovs/core
+        run: yarn workspace @lovs/core test:unit
+      - name: Test @lovs/graph-view
+        run: yarn workspace @lovs/graph-view test
+      - name: Test lovs
         run: xvfb-run --auto-servernum yarn workspace lovs test
 
   performance:
@@ -108,8 +108,8 @@ jobs:
       - name: Install Dependencies
         run: yarn
       - name: Build
-        # foam-vscode's bench renders the real preview pipeline; both packages'
-        # benches resolve @foam/core to source under vitest, but building keeps
+        # lovs's bench renders the real preview pipeline; both packages'
+        # benches resolve @lovs/core to source under vitest, but building keeps
         # consumers consistent.
         run: yarn build
       - name: Restore performance baselines
@@ -121,24 +121,24 @@ jobs:
         uses: actions/cache@v6
         with:
           path: |
-            packages/foam-core/out/perf/perf-baseline.json
-            packages/foam-vscode/out/perf/perf-baseline.json
+            packages/core/out/perf/perf-baseline.json
+            packages/vscode/out/perf/perf-baseline.json
           key: perf-baseline-${{ runner.os }}-${{ env.PERF_CACHE_VERSION }}
       # Each package: run the bench once, then compare (scaling shape always +
       # baseline if present) and seed the baseline on a cache miss. bench:compare
       # fails the job on a >2x regression or a worse-than-expected scaling shape.
-      - name: Benchmark @foam/core
-        run: yarn workspace @foam/core bench
-      - name: Compare @foam/core
-        run: yarn workspace @foam/core bench:compare
-      - name: Benchmark foam-vscode
+      - name: Benchmark @lovs/core
+        run: yarn workspace @lovs/core bench
+      - name: Compare @lovs/core
+        run: yarn workspace @lovs/core bench:compare
+      - name: Benchmark lovs
         run: yarn workspace lovs bench
-      - name: Compare foam-vscode
+      - name: Compare lovs
         run: yarn workspace lovs bench:compare
       - name: Seed baselines if missing
         # Runs even if a comparison failed, so a first run always establishes
         # both baselines; the post-job cache save then persists them.
         if: always()
         run: |
-          yarn workspace @foam/core bench:seed
+          yarn workspace @lovs/core bench:seed
           yarn workspace lovs bench:seed

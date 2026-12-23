@@ -5,8 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PACKAGES = [
-  { dir: 'packages/foam-vscode', tagPrefix: 'vscode' },
-  { dir: 'packages/foam-core', tagPrefix: 'core' },
+  { dir: 'packages/vscode', tagPrefix: 'vscode' },
+  { dir: 'packages/core', tagPrefix: 'core' },
 ];
 
 const repoRoot = path.resolve(__dirname, '..');

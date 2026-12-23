@@ -8,8 +8,8 @@ node_modules
 *.log
 out
 dist
-packages/foam-vscode/static/dataviz/
-packages/foam-vscode/src/features/panels/dataviz/graph-protocol.ts
+packages/vscode/static/dataviz/
+packages/vscode/src/features/panels/dataviz/graph-protocol.ts
 .test-workspace
 .agent
 .tmp

@@ -1,7 +1,7 @@
 name: Release
 
 # Run by hand: Actions → Release → Run workflow. Releases the version in
-# packages/foam-vscode/package.json, so bump that first.
+# packages/vscode/package.json, so bump that first.
 on:
   workflow_dispatch:
     inputs:
@@ -26,22 +26,22 @@ jobs:
           node-version: '22'
       - name: Read version
         id: version
-        run: echo "version=$(node -p "require('./packages/foam-vscode/package.json').version")" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(node -p "require('./packages/vscode/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Stop if the release exists
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.version.outputs.version }}
         run: |
           if gh release view "$TAG" > /dev/null 2>&1; then
-            echo "::error::$TAG is already released. Bump the version in packages/foam-vscode/package.json."
+            echo "::error::$TAG is already released. Bump the version in packages/vscode/package.json."
             exit 1
           fi
       - name: Install Dependencies
         run: yarn install --frozen-lockfile
       - name: Build Packages
         run: yarn build
-      - name: Test @foam/core
-        run: yarn workspace @foam/core test:unit
+      - name: Test @lovs/core
+        run: yarn workspace @lovs/core test:unit
       - name: Test lovs
         run: xvfb-run --auto-servernum yarn workspace lovs test
       - name: Package
@@ -54,5 +54,5 @@ jobs:
         run: |
           flags=()
           if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
-          gh release create "v$VERSION" "packages/foam-vscode/lovs-$VERSION.vsix" \
+          gh release create "v$VERSION" "packages/vscode/lovs-$VERSION.vsix" \
             --target "$GITHUB_SHA" --title "Lovs $VERSION" --generate-notes "${flags[@]}"

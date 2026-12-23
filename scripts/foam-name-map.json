@@ -608,5 +608,30 @@
     "kind": "snippet",
     "old": "command:foam-vscode.",
     "new": "command:lovs."
+  },
+  {
+    "kind": "folder",
+    "old": "packages/foam-core",
+    "new": "packages/core"
+  },
+  {
+    "kind": "folder",
+    "old": "packages/foam-vscode",
+    "new": "packages/vscode"
+  },
+  {
+    "kind": "folder",
+    "old": "packages/foam-graph",
+    "new": "packages/graph-view"
+  },
+  {
+    "kind": "package",
+    "old": "@foam/core",
+    "new": "@lovs/core"
+  },
+  {
+    "kind": "package",
+    "old": "@foam/graph-view",
+    "new": "@lovs/graph-view"
   }
 ]
