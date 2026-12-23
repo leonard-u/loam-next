@@ -151,7 +151,8 @@ extension has users. Before the first release, it breaks nobody.
   store accounts (Dependencies).
 - **G10 One sidebar:** every view of the extension (Calendar, Agenda, Linked
   References, Connections, Namespaces, All Pages, Tag Explorer, Placeholders)
-  is in the Lovs sidebar, whose Activity Bar icon is a single-colour sprout;
+  is in the Lovs sidebar, whose Activity Bar icon is a single-colour outline
+  of a heart heading a Logseq outline;
   Calendar, Agenda and Linked References start open, the rest collapsed; the
   header of each open view has buttons for search, today's journal, new page
   and the graph.
@@ -189,11 +190,11 @@ extension has users. Before the first release, it breaks nobody.
 
 ## Open Questions
 
-- **Is "Lovs" free on the VS Code Marketplace?** It was not found on Open VSX,
-  npm or GitHub (2026-12-20); the Marketplace was not searched. The
-  Marketplace requires display names to be unique, so a taken "Lovs" would
-  block publishing. Leonard searches the Marketplace before phase 2 starts;
-  phase 2 waits for the answer, because it writes the name everywhere.
+None. The one question, whether "Lovs" is free on the VS Code Marketplace, is
+answered: it was not found on Open VSX, npm or GitHub (2026-12-20), and
+Leonard searched the Marketplace before phase 2 and found no extension with
+that display name. The Marketplace requires display names to be unique, so a
+taken "Lovs" would have blocked publishing.
 
 ## Dependencies
 
@@ -1186,7 +1187,9 @@ Phase 2 starts only after Leonard has searched the VS Code Marketplace for
 
 - Create `vscode/assets/icon/lovs-activity.svg`: the sprout-on-soil icon as a
   single-colour 24×24 outline, as VS Code recommends for the Activity Bar; the
-  `lovs` container uses it. Delete `vscode/assets/logseq-views.svg`.
+  `lovs` container uses it. (After phase 2, both icons were redrawn as a heart
+  heading a Logseq outline; the designs considered are in
+  `docs/designs/icon-alternatives/`.) Delete `vscode/assets/logseq-views.svg`.
 - Search keeps `ctrl+alt+k` (Leonard, 2026-12-20); `ctrl+alt+p` stays unused.
 - The views `lovs.connections`, `lovs.tags` and `lovs.placeholders` move from
   the `explorer` container to `lovs`.
