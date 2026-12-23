@@ -29,7 +29,7 @@ Today's journal opens with the graph. `Alt+D` brings you back to it, and the cal
 
 ## Search
 
-`Ctrl+Alt+K` searches page names, aliases and the text of every block. Typing `gard pl` finds "Garden plans". Pick **New page** to create a page with the name you typed.
+`Ctrl+Alt+K` searches page names, aliases and the text of every block. Typing `gar pla` finds "Garden plans". Pick **New page** to create a page with the name you typed.
 
 ## Tasks and agenda
 
