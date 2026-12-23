@@ -9,6 +9,10 @@ on:
         description: Mark as a pre-release
         type: boolean
         default: true
+      publish:
+        description: Publish to the VS Code Marketplace and Open VSX
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -56,3 +60,28 @@ jobs:
           if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
           gh release create "v$VERSION" "packages/vscode/lovs-$VERSION.vsix" \
             --target "$GITHUB_SHA" --title "Lovs $VERSION" --generate-notes "${flags[@]}"
+
+  publish:
+    name: Publish to the stores
+    needs: release
+    if: inputs.publish
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    # Both stores trust this workflow through OIDC; see docs/dev/releasing.md
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Install Dependencies
+        run: yarn install --frozen-lockfile
+      - name: Build Packages
+        run: yarn build
+      - name: Publish
+        env:
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: yarn workspace lovs release

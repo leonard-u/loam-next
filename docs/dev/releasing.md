@@ -27,7 +27,7 @@ A release is cut from `main` by the [Release workflow](../../.github/workflows/r
    git push
    ```
 
-6. Run the workflow: Actions → Release → Run workflow, or `gh workflow run release.yml --ref main`. Leave **Mark as a pre-release** on for a test build. The run stops if the version is already released.
+6. Run the workflow: Actions → Release → Run workflow, or `gh workflow run release.yml --ref main`. Leave **Mark as a pre-release** on for a test build. Turn on **Publish to the VS Code Marketplace and Open VSX** to upload the version to both stores after the GitHub release, as a pre-release if the release is one. The run stops if the version is already released.
 
 ## The changelog
 
@@ -56,7 +56,7 @@ For example:
 
 ## Publishing to the stores
 
-`packages/vscode/release.js` cleans, builds, packages and uploads the extension to the VS Code Marketplace and Open VSX. Both uploads use trusted publishing: the stores trust GitHub's OIDC token from `.github/workflows/release.yml` in `leonard-u/lovs`, so no token is stored. It therefore runs only in a workflow job with the `id-token: write` permission. A store that already has the version is skipped, so a rerun after a partial failure completes the other upload.
+The workflow's `publish` job runs `packages/vscode/release.js`, which cleans, builds, packages and uploads the extension to the VS Code Marketplace and Open VSX. Both uploads use trusted publishing: the stores trust GitHub's OIDC token from `.github/workflows/release.yml` in `leonard-u/lovs`, so no token is stored. It therefore runs only in a workflow job with the `id-token: write` permission. A store that already has the version is skipped, so a rerun after a partial failure completes the other upload.
 
 Setting it up once:
 
@@ -64,3 +64,5 @@ Setting it up once:
 - **Open VSX:** sign the Eclipse Foundation Publisher Agreement, create the namespace, and add `leonard-u/lovs` with workflow `release.yml` as its trusted publisher.
 
 Renaming the repository or the workflow file breaks publishing until both entries are updated.
+
+Until the publisher exists and `publisher` in `packages/vscode/package.json` holds its ID instead of the placeholder `loam-next-dev`, leave **Publish** off.

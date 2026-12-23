@@ -1,5 +1,18 @@
 # Change Log
 
+## 0.5.0
+
+Loam Next is now **Lovs**.
+
+- Commands are under "Lovs" in the Command Palette, and settings under `lovs.*`. Settings under `foam.*` and `logseq.*` are no longer read; set them again under `lovs.*`
+- All views are in the Lovs sidebar, opened by the heart in the Activity Bar
+- Today's journal opens with the graph (`lovs.journal.openOnStartup`)
+- **Create New Page** asks for a name and creates a Logseq page; hovering a link to a missing page offers to create it
+- Renaming a page also moves its file
+- In a multi-root workspace, Lovs finds the graph in any folder and loads only that one
+- A notice appears when Foam or Loam is enabled in the same workspace
+- Removed: note templates, Smart Folders and Foam queries, link reference definitions, link-style conversion, HTML export, the Lint command, the Notes and Orphans views, Go to Note (use search, `Ctrl+Alt+K`), the AI features, telemetry, and the command-line tool and MCP server
+
 ## 0.4.0
 
 - Block references: `((id))` shows the block's text, hover shows the block, `F12` jumps to it; `{{embed}}` in the preview; `((` searches blocks; Copy Block Reference
